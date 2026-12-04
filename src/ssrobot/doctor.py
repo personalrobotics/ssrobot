@@ -87,7 +87,7 @@ def doctor(
         source = load_any(package)
     except SsrobotError as e:
         add("manifest", e.code, f"{e.code} at {e.path or '-'}: {e.message}")
-        for name in ("resources", "semantics", "capabilities", "wheel"):
+        for name in ("resources", "semantics", "capabilities", "planning", "wheel"):
             checks.append(
                 DoctorCheck(
                     name=name,
@@ -115,6 +115,7 @@ def doctor(
         f"{len(d.commands)} command capabilities and {len(d.channels)} channels, "
         "all declared explicitly",
     )
+    checks.append(_planning(source))
     if wheel is None:
         checks.append(
             DoctorCheck(
@@ -125,6 +126,43 @@ def doctor(
         code, detail = _check_wheel(source, Path(wheel))
         add("wheel", code, detail)
     return DoctorReport(robot=d.name, checks=tuple(checks))
+
+
+def _planning(source: RobotPackage) -> DoctorCheck:
+    """Whether every manipulator can be planned: timing needs each of its joints'
+    velocity and acceleration limits. Not a failure, since a package may only describe a
+    robot; it says which joints keep planning from applying."""
+    d = source.description
+    untimed = {
+        m.name: [
+            j
+            for j in d.group(m.group).joints
+            if d.joint(j).limits.velocity is None or d.joint(j).limits.acceleration is None
+        ]
+        for m in d.manipulators
+    }
+    untimed = {m: joints for m, joints in untimed.items() if joints}
+    if d.manipulators and not untimed:
+        return DoctorCheck(
+            name="planning",
+            outcome=CheckOutcome.PASSED,
+            detail=f"every joint of {len(d.manipulators)} manipulator(s) declares the "
+            "velocity and acceleration limits timing needs",
+        )
+    g = guidance("undeclared_limits")
+    return DoctorCheck(
+        name="planning",
+        outcome=CheckOutcome.NOT_APPLICABLE,
+        detail="no manipulators"
+        if not d.manipulators
+        else "planning would refuse (undeclared_limits): "
+        + "; ".join(f"{m}: {', '.join(js)}" for m, js in untimed.items())
+        + " declare no velocity or acceleration limit",
+        code=None if not d.manipulators else "undeclared_limits",
+        why=None if not d.manipulators else g.why,
+        next=None if not d.manipulators else g.next,
+        see=None if not d.manipulators else g.see,
+    )
 
 
 def _expected_files(source: RobotPackage) -> list[str]:

@@ -132,6 +132,10 @@ open_positions = [0.03999987144670518, 0.03999987144670517]     # one per joint,
 closed_positions = [1.2855329453159447e-07, 1.2855329453119205e-07]
 ```
 
+A gripper lists every joint its fingers move, including a passive joint that follows
+another through a coupling or equality constraint. A MuJoCo profile lists the gripper's
+actuators, which may be fewer than its joints (see *Profile* in [mujoco.md](mujoco.md)).
+
 - **Meaning.** Where the joints settle when the gripper is commanded fully open from
   closed, and fully closed on nothing from open, in joint units, in the order of
   `joints`, passive linkage joints included.
@@ -461,6 +465,7 @@ guidance.
 | `schema_mismatch` | The file declares a different record, so it is not this kind of file. | Start the manifest with `schema = "ssrobot.package"`, or run `ssrobot init MODEL`. | [packages.md#manifest](#manifest) |
 | `shape_mismatch` | A value with the wrong number of entries cannot be matched to joints. | Give one value per joint of the group, in the group's order. | [packages.md#manifest](#manifest) |
 | `srdf_mismatch` | An SRDF written for another robot would attach the wrong semantics. | Use the SRDF whose robot name matches the URDF's. | [packages.md#urdf-and-srdf](#urdf-and-srdf) |
+| `undeclared_limits` | A planner times a motion from each joint's velocity and acceleration limits, and MJCF cannot express them, nor URDF an acceleration; a guessed limit could exceed the hardware's. | Declare `velocity` and `acceleration` in `[[semantics.joint_limits]]` for each joint named, from the hardware's specification, then rerun `ssrobot doctor PACKAGE`. | [packages.md#joint-limits](#joint-limits) |
 | `unknown_field` | An unrecognized field is usually a misspelling; ignoring it would drop intent. | Correct or remove the field at the reported path, then rerun `ssrobot doctor PACKAGE`. | [packages.md#manifest](#manifest) |
 | `unknown_package` | A package:// URI must name this robot, or the file could come from another package. | Name the robot as the model's package:// URIs do (`ssrobot init MODEL --robot NAME`), or correct the URIs. | [packages.md#paths](#paths) |
 | `unknown_reference` | The name refers to nothing declared, and ssrobot will not guess a substitute. | Declare the referenced entity, or correct the name to one that `ssrobot inspect` lists. | [packages.md#manifest](#manifest) |

@@ -284,6 +284,14 @@ REFUSALS: dict[str, Guidance] = {
         "Keep the candidate in include or in exclude, not both.",
         _ANSWERS,
     ),
+    "undeclared_limits": Guidance(
+        "A planner times a motion from each joint's velocity and acceleration limits, and "
+        "MJCF cannot express them, nor URDF an acceleration; a guessed limit could exceed "
+        "the hardware's.",
+        "Declare `velocity` and `acceleration` in `[[semantics.joint_limits]]` for each "
+        "joint named, from the hardware's specification, " + _RERUN + ".",
+        _LIMITS,
+    ),
     "manifest_exists": Guidance(
         "Replacing a different manifest would discard the author's work.",
         "Write elsewhere with `--output PATH`, or replace it with `--force`.",

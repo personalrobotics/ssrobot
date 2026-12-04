@@ -31,7 +31,7 @@ from ssrobot.errors import SsrobotError
 from ssrobot.inference import CandidateChoice
 from ssrobot.manifest_toml import render_manifest
 from ssrobot.package import RobotPackage
-from ssrobot.refusals import guidance
+from ssrobot.refusals import DOCS, guidance
 
 OK, INVALID, UNANSWERED, EXISTS = 0, 1, 2, 3
 
@@ -78,9 +78,7 @@ def prompt(
     templates = [
         t
         for t in Template
-        if ask(f"Apply the {t.value!r} template ({(t.__doc__ or '').split('.')[0]})? [y/N]: ")
-        .strip()
-        .lower()
+        if ask(f"Apply the {t.value!r} template, which adds {t.adds}? [y/N]: ").strip().lower()
         in ("y", "yes")
     ]
     return AuthoringAnswers(
@@ -123,6 +121,13 @@ def _init(args: argparse.Namespace) -> int:
     print(f"{status}: {target}")
     if package is not None:
         _summary(package)
+        if not package.description.commands and not package.description.channels:
+            print(
+                "note: the package declares no commands or channels, so no runtime can "
+                "command or observe the robot. Apply the 'commands' and 'joint_channels' "
+                "templates, or declare them: see "
+                f"{DOCS}docs/packages.md#manifest"
+            )
     return OK
 
 
@@ -167,6 +172,9 @@ def _summary(package: RobotPackage) -> None:
 
 
 def _inspect(args: argparse.Namespace) -> int:
+    # A directory of that name wins over an installed package, so say which is read.
+    where = "package directory" if Path(args.package).is_dir() else "installed package"
+    print(f"reading {where} {args.package}")
     package = load_any(args.package)
     if args.json is not None:
         args.json.write_text(dumps(package.report()) + "\n", encoding="utf-8")
