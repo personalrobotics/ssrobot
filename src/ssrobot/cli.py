@@ -20,6 +20,7 @@ from ssrobot.authoring import (
     DecisionKind,
     Draft,
     Template,
+    ToolFrameChoice,
     answer,
     draft,
     finalize,
@@ -63,9 +64,20 @@ def prompt(
     robot = None
     include: list[CandidateChoice] = []
     exclude: list[str] = []
+    tool_frames: list[ToolFrameChoice] = []
     for x in d.unresolved:
         if x.kind is DecisionKind.ROBOT:
             robot = ask(f"{x.question} [{x.value}]: ").strip() or x.value
+            continue
+        if x.kind is DecisionKind.TOOL_FRAME:
+            chain = x.id.split(":", 1)[1]
+            if chain in exclude:
+                continue
+            say(x.question)
+            frame = ""
+            while frame not in x.alternatives:
+                frame = ask(f"  Tool frame, one of {', '.join(x.alternatives)}: ").strip()
+            tool_frames.append(ToolFrameChoice(candidate=chain, frame=frame))
             continue
         say(x.question)
         if x.alternatives:
@@ -82,7 +94,11 @@ def prompt(
         in ("y", "yes")
     ]
     return AuthoringAnswers(
-        robot=robot, include=tuple(include), exclude=tuple(exclude), templates=tuple(templates)
+        robot=robot,
+        include=tuple(include),
+        exclude=tuple(exclude),
+        tool_frames=tuple(tool_frames),
+        templates=tuple(templates),
     )
 
 

@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "ssrobot.AuthoringDraft v1",
+  "title": "ssrobot.AuthoringDraft v2",
   "$ref": "#/$defs/AuthoringDraft",
   "$defs": {
     "AuthoringDraft": {
@@ -11,7 +11,7 @@
           "const": "ssrobot.AuthoringDraft"
         },
         "version": {
-          "const": 1
+          "const": 2
         },
         "model": {
           "$ref": "#/$defs/ModelEntry",
@@ -211,13 +211,14 @@
       "properties": {
         "id": {
           "type": "string",
-          "description": "'robot', a candidate id, or 'template:<name>'."
+          "description": "'robot', a candidate id, 'tool_frame:<chain candidate id>', or 'template:<name>'."
         },
         "kind": {
           "type": "string",
           "enum": [
             "robot",
             "candidate",
+            "tool_frame",
             "template"
           ],
           "description": "What is being decided."
@@ -243,14 +244,14 @@
               "type": "null"
             }
           ],
-          "description": "The robot name, the entity name for an included candidate (None excludes it), or 'on'/'off' for a template."
+          "description": "The robot name, the entity name for an included candidate (None excludes it), a chain's tool frame, or 'on'/'off' for a template."
         },
         "alternatives": {
           "type": "array",
           "items": {
             "type": "string"
           },
-          "description": "Candidates inference treats as alternatives to this one."
+          "description": "Candidates inference treats as alternatives to this one; for a tool frame, every frame it may be."
         }
       },
       "required": [

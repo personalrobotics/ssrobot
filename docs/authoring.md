@@ -71,8 +71,8 @@ model, which fields the author changed, and which entries the author added:
 
 - **From `init`, in both.** `init` writes the model entry, the manipulator, the gripper,
   and the end effector. For MJCF, which has no groups, it also writes the arm's group.
-- **Changed by the author, in both.** The author moves the manipulator's tool frame
-  from the last link `init` proposed to `flange`.
+- **Changed by the author, in both.** Nothing. Each arm's last link carries a fixed
+  `flange`, so `init` asks for the tool frame, and the answers choose `flange`.
 - **Added by the author to `mujoco_arm`.** Commands, channels, sensors, rate limits, two
   configurations, gripper calibration, a second group, a collision allowance, and the
   MuJoCo profile.
@@ -112,14 +112,18 @@ the existing manifest and no temporary files.
 | --- | --- |
 | `robot` | Required, unless `--robot` is given. |
 | Each candidate, by its id (for example `chain:joint1..joint7`) | Included under `arm`, `gripper`, `end_effector`, or its SRDF group's name, when it is the only candidate of its kind and has no alternatives. Otherwise required: include it under a name, or leave it out. |
+| `tool_frame:<chain id>`, for a chain whose last link carries such frames | Required while the chain is included: its last link or one of those frames. |
 | `template:commands` | Off. When on, every manipulator group gets joint position and trajectory commands, and every gripper gets gripper commands. |
 | `template:joint_channels` | Off. When on, every manipulator group gets a `<group>_q` joint-position channel, and every gripper a `<gripper>_opening` channel. |
 
 A manipulator's tool frame is where its kinematic chain ends, the frame a pose goal for
 the arm alone is about. An end effector's frame is the point the hand acts at, such as
-between the fingertips, and pose and TSR goals for the hand are about it. `init` proposes
-the chain's last link as the tool frame; move it to the mounting flange if the hand is
-replaceable.
+between the fingertips, and pose and TSR goals for the hand are about it. A chain's tool
+frame defaults to its last link. When that link carries fixed frames that are neither
+leaves nor a gripper's frame, such as a flange or a sensor plate, each is as plausible,
+and moving the tool frame moves every pose goal for the arm, so `init` asks
+(`tool_frame:<chain>`). Leaves are end effector candidates; a gripper's frame is the
+hand's.
 
 Explicit authoring is not limited by inference's ambiguity sets. You may include both
 an arm and the same arm with its lift as separate manipulators; they then share one end
@@ -136,7 +140,7 @@ decisions remain open, it lists them, writes the draft (an `ssrobot.AuthoringDra
 to `--draft-json`, and exits with status 2. Supply answers with
 `--answers FILE`, either as an `ssrobot.AuthoringAnswers` JSON record or as TOML with
 the same fields. A candidate may be answered only once, across `include` and `exclude`
-together, and a template listed only once (`duplicate_name`).
+together, a chain's tool frame only once, and a template only once (`duplicate_name`).
 
 ```toml
 robot = "bimanual_lift"
@@ -150,6 +154,10 @@ name = "left_arm"
 [[include]]
 candidate = "chain:left_lift..left_wrist_3"
 name = "left_arm_with_lift"
+
+[[tool_frames]]            # where each asking chain ends
+candidate = "chain:left_shoulder_pan..left_wrist_3"
+frame = "left_flange"
 
 [[end_effectors]]          # a TCP the model has no leaf frame for
 name = "hand"

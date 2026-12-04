@@ -47,7 +47,8 @@ REFERENCES: dict[str, dict[str, Any]] = {
     "mujoco_arm": {
         "source": ROOT / "examples" / "packages" / "mujoco_arm",
         "model": "arm.xml",
-        # arm.xml has three plausible tool center points; only tcp is the hand's.
+        # arm.xml has three plausible tool center points; only tcp is the hand's. The
+        # chain ends at link3 or at the flange fixed to it; the hand mounts at the flange.
         "answers": """robot = "mujoco_arm"
 exclude = ["end_effector:wrist_camera", "end_effector:ft_site"]
 templates = []
@@ -55,12 +56,17 @@ templates = []
 [[include]]
 candidate = "end_effector:tcp"
 name = "hand"
+
+[[tool_frames]]
+candidate = "chain:shoulder..wrist"
+frame = "flange"
 """,
     },
     "urdf_arm": {
         "source": ROOT / "tests" / "fixtures" / "packages" / "urdf_arm",
         "model": "arm.urdf",
-        # Structure decides everything; the answers only choose the entities' names.
+        # The answers choose the entities' names, and the tool frame: the chain ends at
+        # link4 or at the flange fixed to it, where the hand mounts.
         "answers": """robot = "urdf_arm"
 templates = []
 
@@ -71,6 +77,10 @@ name = "fingers"
 [[include]]
 candidate = "end_effector:tcp"
 name = "gripper"
+
+[[tool_frames]]
+candidate = "chain:j1..j4"
+frame = "flange"
 """,
     },
 }

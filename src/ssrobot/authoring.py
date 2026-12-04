@@ -99,6 +99,7 @@ _TEMPLATE_ADDS = {
 class DecisionKind(enum.StrEnum):
     ROBOT = "robot"
     CANDIDATE = "candidate"
+    TOOL_FRAME = "tool_frame"
     TEMPLATE = "template"
 
 
@@ -106,7 +107,11 @@ class DecisionKind(enum.StrEnum):
 class Decision(Value):
     """One question for the author, its proposed answer, and its answer so far."""
 
-    id: str = field(metadata=meta("'robot', a candidate id, or 'template:<name>'."))
+    id: str = field(
+        metadata=meta(
+            "'robot', a candidate id, 'tool_frame:<chain candidate id>', or 'template:<name>'."
+        )
+    )
     kind: DecisionKind = field(metadata=meta("What is being decided."))
     question: str = field(metadata=meta("What to decide, in words."))
     required: bool = field(metadata=meta("Whether finalizing needs an explicit answer."))
@@ -115,11 +120,15 @@ class Decision(Value):
         default=None,
         metadata=meta(
             "The robot name, the entity name for an included candidate (None excludes "
-            "it), or 'on'/'off' for a template."
+            "it), a chain's tool frame, or 'on'/'off' for a template."
         ),
     )
     alternatives: tuple[str, ...] = field(
-        default=(), metadata=meta("Candidates inference treats as alternatives to this one.")
+        default=(),
+        metadata=meta(
+            "Candidates inference treats as alternatives to this one; for a tool frame, "
+            "every frame it may be."
+        ),
     )
 
 
@@ -128,7 +137,7 @@ class AuthoringDraft(Record):
     """Everything known about a package being authored, and what is still undecided."""
 
     SCHEMA = "ssrobot.AuthoringDraft"
-    VERSION = 1
+    VERSION = 2
 
     model: ModelEntry = field(metadata=meta("The canonical model, relative to the package root."))
     candidates: tuple[Candidate, ...] = field(metadata=meta("Inference candidates and evidence."))
@@ -143,11 +152,17 @@ class AuthoringDraft(Record):
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
+class ToolFrameChoice(Value):
+    candidate: str = field(metadata=meta("A chain candidate's id."))
+    frame: str = field(metadata=meta("Its manipulator's tool frame: one of the decision's frames."))
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
 class AuthoringAnswers(Record):
     """Answers to a draft's decisions, for non-interactive authoring."""
 
     SCHEMA = "ssrobot.AuthoringAnswers"
-    VERSION = 1
+    VERSION = 2
 
     robot: str | None = field(default=None, metadata=meta("Robot name."))
     include: tuple[CandidateChoice, ...] = field(
@@ -157,6 +172,9 @@ class AuthoringAnswers(Record):
     end_effectors: tuple[EndEffector, ...] = field(
         default=(),
         metadata=meta("End effectors to declare directly, e.g. a TCP the model has no leaf for."),
+    )
+    tool_frames: tuple[ToolFrameChoice, ...] = field(
+        default=(), metadata=meta("The tool frame of each chain that asks for one.")
     )
     templates: tuple[Template, ...] = field(default=(), metadata=meta("Templates to apply."))
 
@@ -168,6 +186,11 @@ class AuthoringAnswers(Record):
         if repeated:
             raise ValidationError(
                 "duplicate_name", f"{repeated} are answered more than once", path="include"
+            )
+        chains = [c.candidate for c in self.tool_frames]
+        if len(set(chains)) != len(chains):
+            raise ValidationError(
+                "duplicate_name", "a chain's tool frame is answered twice", path="tool_frames"
             )
         if len(set(self.templates)) != len(self.templates):
             raise ValidationError("duplicate_name", "a template is listed twice", path="templates")
@@ -182,7 +205,24 @@ class Draft:
 
     @property
     def unresolved(self) -> list[Decision]:
-        return [d for d in self.record.decisions if d.required and not d.resolved]
+        return _unresolved(self.record.decisions)
+
+
+def _unresolved(decisions: tuple[Decision, ...]) -> list[Decision]:
+    """Required decisions without an answer. A chain's tool frame is asked only while the
+    chain is, or may be, included."""
+    excluded = {
+        d.id
+        for d in decisions
+        if d.kind is DecisionKind.CANDIDATE and d.resolved and d.value is None
+    }
+    return [
+        d
+        for d in decisions
+        if d.required
+        and not d.resolved
+        and not (d.kind is DecisionKind.TOOL_FRAME and d.id.split(":", 1)[1] in excluded)
+    ]
 
 
 def discover_root(model: Path) -> Path:
@@ -262,6 +302,7 @@ def draft(
         )
     ]
     decisions += _candidate_decisions(report.candidates)
+    decisions += _tool_frame_decisions(description, report.candidates)
     decisions += [
         Decision(
             id=f"template:{t.value}",
@@ -355,8 +396,53 @@ def _candidate_decisions(candidates: tuple[Candidate, ...]) -> list[Decision]:
     return decisions
 
 
+def _tool_frame_decisions(
+    description: RobotDescription, candidates: tuple[Candidate, ...]
+) -> list[Decision]:
+    """A decision for each open chain whose last link carries fixed frames that are
+    neither leaves nor a gripper's frame, such as a flange: each is as plausible a tool
+    frame as the link itself. Leaves are end effector candidates, and a gripper's frame
+    is the hand's, which an end effector names."""
+    moved = {j.child for j in description.joints}
+    children: dict[str | None, list[str]] = {}
+    for f in description.frames:
+        children.setdefault(f.parent, []).append(f.name)
+    hands = {c.frame for c in candidates if c.kind is CandidateKind.GRIPPER}
+    hands |= {g.frame for g in description.grippers}
+    out = []
+    for c in candidates:
+        if c.kind is not CandidateKind.CHAIN or c.outcome is CandidateOutcome.DECLARED:
+            continue
+        assert c.tool_frame is not None
+        fixed, stack = [], [x for x in children.get(c.tool_frame, []) if x not in moved]
+        while stack:
+            frame = stack.pop(0)
+            below = children.get(frame, [])
+            if below and frame not in hands:
+                fixed.append(frame)
+            stack += [x for x in below if x not in moved]
+        if not fixed:
+            continue
+        frames = (c.tool_frame, *fixed)
+        out.append(
+            Decision(
+                id=f"tool_frame:{c.id}",
+                kind=DecisionKind.TOOL_FRAME,
+                question=(
+                    f"Tool frame of {c.id}, where its kinematic chain ends: its last link "
+                    f"{c.tool_frame!r}, or a fixed frame on that link, "
+                    f"{', '.join(repr(f) for f in fixed)}"
+                ),
+                required=True,
+                resolved=False,
+                alternatives=frames,
+            )
+        )
+    return out
+
+
 def _settle(d: Draft) -> Draft:
-    complete = not [x for x in d.record.decisions if x.required and not x.resolved]
+    complete = not _unresolved(d.record.decisions)
     return replace(d, record=replace(d.record, complete=complete))
 
 
@@ -381,6 +467,22 @@ def answer(d: Draft, answers: AuthoringAnswers) -> Draft:
         decisions[candidate] = replace(decisions[candidate], resolved=True, value=name)
     for candidate in answers.exclude:
         decisions[candidate] = replace(decisions[candidate], resolved=True, value=None)
+    for i, choice in enumerate(answers.tool_frames):
+        key = f"tool_frame:{choice.candidate}"
+        x = decisions.get(key)
+        if x is None:
+            raise ValidationError(
+                "unknown_reference",
+                f"{choice.candidate!r} is not a chain asking for its tool frame",
+                path=f"tool_frames[{i}]",
+            )
+        if choice.frame not in x.alternatives:
+            raise ValidationError(
+                "unknown_reference",
+                f"{choice.frame!r} is not one of {list(x.alternatives)}",
+                path=f"tool_frames[{i}].frame",
+            )
+        decisions[key] = replace(x, resolved=True, value=choice.frame)
     for template in answers.templates:
         key = f"template:{template.value}"
         decisions[key] = replace(decisions[key], resolved=True, value="on")
@@ -439,16 +541,18 @@ def finalize(d: Draft) -> PackageManifest:
         if c.kind is not CandidateKind.CHAIN:
             continue
         assert name is not None and c.base_frame is not None and c.tool_frame is not None
+        answered = decisions.get(f"tool_frame:{c.id}")
+        tool = c.tool_frame if answered is None or answered.value is None else answered.value
         group = c.declared_group or name
         if c.declared_group is None:
             groups.append(JointGroup(name=name, joints=c.joints))
-        below = [e for e in effectors if _at_or_below(parents, c.tool_frame, e.frame)]
+        below = [e for e in effectors if _at_or_below(parents, tool, e.frame)]
         manipulators.append(
             Manipulator(
                 name=name,
                 group=group,
                 base_frame=c.base_frame,
-                tool_frame=c.tool_frame,
+                tool_frame=tool,
                 end_effector=below[0].name if len(below) == 1 else None,
             )
         )
