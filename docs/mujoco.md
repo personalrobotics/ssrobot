@@ -15,9 +15,11 @@ uv add "ssrobot[mujoco]"
 
 ```python
 import ssrobot
+import ssrobot.demo
 from ssrobot.mujoco import MujocoRuntime
 
-package = ssrobot.load_package("examples/packages/mujoco_arm")
+# The example arm installed with ssrobot (examples/packages/mujoco_arm in a clone).
+package = ssrobot.load_package(ssrobot.demo.example_files()[0])
 runtime = MujocoRuntime(package)  # starts at the package's "home" keyframe
 arm_q = ssrobot.ObservationRequest(channels=("arm_q",))
 with ssrobot.RobotContext(package.description, runtime) as ctx:

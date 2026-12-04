@@ -38,7 +38,7 @@ records = ssrobot.read_trace("run/trace.jsonl")
 ```
 
 Large arrays, including images, are stored by content hash in an `assets/` directory
-beside the JSONL file. Records refer to those arrays rather than repeating them. Reading
+beside the JSONL file, created only when a record carries one. Records refer to those arrays rather than repeating them. Reading
 is strict: schemas, versions, sequence numbers, clocks, timestamps, payload types,
 execution transitions, and references between records are checked before values are
 returned. A truncated trace may describe an interrupted run; a contradictory trace is
@@ -58,7 +58,7 @@ ssrobot.write_bundle(
     "run/bundle",
     trace="run/trace.jsonl",
     package=package,
-    model="mujoco",
+    model="mjcf",  # the name of a model entry in the package's manifest
     scene="scene.xml",
     scene_root=".",
 )
@@ -71,7 +71,8 @@ The bundle contains:
 - the trace and only the array assets it references;
 - every file used by the selected robot model;
 - the scene entry point and its complete include and asset closure;
-- a manifest of the robot, model, scene, world, clock, file paths, and content hashes.
+- a manifest, `bundle.json`, of the robot, model, scene, world, clock, file paths, and
+  content hashes.
 
 Writing is atomic: ssrobot builds and verifies a temporary bundle before placing it at
 the destination, and never overwrites an existing destination. Opening verifies every
@@ -90,10 +91,14 @@ promising more than the evidence contains.
 
 1. **Read the record.** `read_trace` validates and decodes the events. It does not
    simulate or execute anything.
-2. **Reconstruct recorded visual state.** The optional mj_viser integration verifies a
-   run bundle, rebuilds its MuJoCo world without opening a runtime, applies the recorded
-   snapshots, and produces a viewer recording. It shows the snapshots at the cadence
-   the application captured; it does not invent intermediate state.
+2. **Reconstruct recorded visual state.** The optional mj_viser integration, installed
+   with `pip install ssmjviser`, verifies a run bundle, rebuilds its MuJoCo world without
+   opening a runtime, applies the recorded snapshots, and produces a recording for
+   Viser's browser player:
+   `python -m mj_viser.integrations.ssrobot.replay BUNDLE OUT`. It shows the snapshots at
+   the cadence the application captured; it does not invent intermediate state. A run
+   that captured one snapshot replays as one still frame, so `python -m ssrobot.demo`
+   captures one every 50 ms of the motion.
 3. **Exercise a runtime contract deterministically.** `ReplayRuntime` executes an
    explicit `ReplayScript`. It is a small runtime used for conformance, application
    tests, and hardware-like external-clock behavior. An arbitrary trace is not silently

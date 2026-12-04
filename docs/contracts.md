@@ -1250,7 +1250,7 @@ Every event becomes one `TraceRecord`, passed synchronously to each sink in orde
 
 | Field | Meaning |
 | --- | --- |
-| `schema`, `version` | `ssrobot.TraceRecord`, 1 |
+| `schema`, `version` | `ssrobot.TraceRecord`, 13 |
 | `sequence` | 0, 1, 2, … with no gaps |
 | `kind` | `opened`, `observed`, `compiled`, `submitted`, `status`, `applied`, `health`, `scene`, `attached`, `violation`, `snapshot`, `predicted`, `continued`, `rested`, `stepped`, `closed` |
 | `clock`, `time_ns` | Runtime time of the event. Runtime events use their own stamps, and everything else uses the context's `now`. Never decreases along a trace. |
