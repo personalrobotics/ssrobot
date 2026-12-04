@@ -18,14 +18,39 @@ profiles. Loading validates the manifest and model together and produces one imm
 *The manifest complements the established model formats. It does not copy their
 physics or geometry into another model.*
 
-The package format itself is specified in [packages.md](packages.md). The shortest
-path from a model file to an installed, inspectable package is:
+The package format itself is specified in [packages.md](packages.md). A package ships
+as an ordinary Python distribution, so start from a project whose package directory
+holds the model:
+
+```text
+my_robot/
+  pyproject.toml          # any build backend that ships non-Python files, such as hatchling
+  src/my_robot/
+    __init__.py
+    robot.xml             # the model, with its meshes beside it
+```
+
+The shortest path from that model file to an installed, inspectable package is:
 
 ```console
 $ ssrobot init path/to/robot.xml --robot my_robot      # answer what structure can't decide
 $ ssrobot inspect path/to/package                      # what was loaded
 $ uv build && ssrobot doctor path/to/package --wheel dist/my_robot-*.whl
 ```
+
+`init` writes only what the model implies and what you answer; it does not make the
+robot runnable on its own. To command the robot in MuJoCo and plan for it, the package
+also needs:
+
+- **Commands and channels.** Apply `init`'s `commands` and `joint_channels` templates
+  (see *Decisions*), or declare them. `init` notes when a package has neither.
+- **Rate limits.** A planner times each motion from every joint's velocity and
+  acceleration limit, which MJCF cannot express (see *Joint limits* in packages.md).
+  `doctor`'s `planning` check names any manipulator joint without them.
+- **Gripper positions**, for `ctx.grip`'s check (see *Gripper positions* in
+  packages.md).
+- **A MuJoCo profile**: the start keyframe, the actuators for each command, and how a
+  gripper command completes (see *Profile* in [mujoco.md](mujoco.md#profile)).
 
 ## Two worked references
 
@@ -90,6 +115,12 @@ the existing manifest and no temporary files.
 | `template:commands` | Off. When on, every manipulator group gets joint position and trajectory commands, and every gripper gets gripper commands. |
 | `template:joint_channels` | Off. When on, every manipulator group gets a `<group>_q` joint-position channel, and every gripper a `<gripper>_opening` channel. |
 
+A manipulator's tool frame is where its kinematic chain ends, the frame a pose goal for
+the arm alone is about. An end effector's frame is the point the hand acts at, such as
+between the fingertips, and pose and TSR goals for the hand are about it. `init` proposes
+the chain's last link as the tool frame; move it to the mounting flange if the hand is
+replaceable.
+
 Explicit authoring is not limited by inference's ambiguity sets. You may include both
 an arm and the same arm with its lift as separate manipulators; they then share one end
 effector. An SRDF group with the same joints as an included chain is reused, not
@@ -129,8 +160,9 @@ gripper = "gripper"
 ## `ssrobot inspect PACKAGE`
 
 `inspect` prints a readable summary of a package directory or an installed package name.
-The summary is not a compatibility surface. `--json PATH` writes the
-`ssrobot.PackageReport`, which is.
+A directory of that name in the current directory wins, so its first line says which it
+read. The summary is not a compatibility surface. `--json PATH` writes the
+`ssrobot.PackageReport`, which is, with every joint's kind and limits and every frame.
 
 ## `ssrobot doctor PACKAGE`
 
@@ -142,6 +174,7 @@ The summary is not a compatibility surface. `--json PATH` writes the
 | `resources` | (Passes whenever the package loads; it reports how many files resolved.) |
 | `semantics` | Inference or an SRDF end effector left something ambiguous. |
 | `capabilities` | (Reports the declared commands and channels.) |
+| `planning` | (Never fails, since a package may only describe a robot.) Passes when every manipulator joint declares velocity and acceleration limits; otherwise names those that do not, as not applicable, with the guidance for `undeclared_limits`. |
 | `wheel` | With `--wheel PATH`, the wheel lacks the package's `ssrobot.toml` or any file it needs, or loading it as an installed package gives a different description or file set. |
 
 A failed check prints what to do next and the section that explains it.

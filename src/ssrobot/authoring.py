@@ -82,6 +82,19 @@ class Template(enum.StrEnum):
     """A joint-position channel per manipulator group and an opening channel per
     gripper."""
 
+    @property
+    def adds(self) -> str:
+        """What the template adds, for the question that offers it."""
+        return _TEMPLATE_ADDS[self]
+
+
+_TEMPLATE_ADDS = {
+    Template.COMMANDS: "joint position and trajectory commands for every manipulator "
+    "group, and gripper commands for every gripper",
+    Template.JOINT_CHANNELS: "a joint-position channel for every manipulator group, and "
+    "an opening channel for every gripper",
+}
+
 
 class DecisionKind(enum.StrEnum):
     ROBOT = "robot"
@@ -253,7 +266,7 @@ def draft(
         Decision(
             id=f"template:{t.value}",
             kind=DecisionKind.TEMPLATE,
-            question=f"Apply the {t.value!r} template? {(t.__doc__ or '').split('.')[0]}.",
+            question=f"Apply the {t.value!r} template? It adds {t.adds}.",
             required=False,
             resolved=True,
             value="off",
