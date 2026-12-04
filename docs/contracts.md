@@ -1147,8 +1147,9 @@ ends when the fingers' motion ends.
   before the runtime moves. `ctx.gripper_contacts` puts the gripper's joints where the
   command leaves them, its declared `open_positions` if the command opens the fingers
   from where the snapshot has them, measured along the line between the declared ends,
-  and its `closed_positions` if it closes them; a partial opening is checked at the
-  end it moves toward. It counts only contacts that change of finger positions
+  and its `closed_positions` if it closes them. A full opening or closing (1 or 0) is
+  checked at its own end even where the fingers already are; a partial opening is
+  checked at the end it moves toward. It counts only contacts that change of finger positions
   introduces, not those already there, and none with a name in `allow`, the objects,
   fixtures, or frames the command is expected to touch, such as the object grasped and
   its support. Contacts come from the planning scene of the manipulator carrying the
