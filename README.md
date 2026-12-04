@@ -103,7 +103,7 @@ conditions under which a speculative result remains applicable to the live conte
 
 Once a decision is separated from live execution, its provenance matters. With a
 trace attached, ssrobot links the robot and world identities, the snapshot on which a
-decision was based, the planning request and result, validation, the prepared command,
+decision was based, the prepared command with its planning request and validation,
 execution states, and observations. Reading the trace checks these relationships
 rather than treating the file as an untyped sequence of messages. A
 [run bundle](docs/traces.md) adds the exact robot, scene, and array files needed to
