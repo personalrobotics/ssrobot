@@ -143,12 +143,15 @@ actuators, which may be fewer than its joints (see *Profile* in [mujoco.md](mujo
   (`shape_mismatch`); finite (`non_finite`); within each joint's limits where both
   bounds exist (`out_of_limits`). Without them, a description is unchanged except for
   its fingerprint, which carries the two empty fields.
-- **Measuring them.** `scripts/calibrate_gripper.py` measures them from a package's
-  MuJoCo runtime and prints the lines to paste:
+- **Measuring them.** `python -m ssrobot.mujoco.calibrate`, installed with the `mujoco`
+  extra, measures them from a package's MuJoCo runtime and prints the lines to paste.
+  It takes a package directory or an installed package's name, as `ssrobot inspect`
+  does. In a clone, `scripts/calibrate_gripper.py` measures a reference robot from its
+  pin:
 
   ```sh
-  uv run python scripts/calibrate_gripper.py --out artifacts/calibrate-gripper \
-      --package examples/packages/mujoco_arm --configuration level_hand
+  python -m ssrobot.mujoco.calibrate examples/packages/mujoco_arm \
+      --configuration level_hand --out artifacts/calibrate-gripper
   uv run python scripts/calibrate_gripper.py --out artifacts/calibrate-gripper --robot geodude
   ```
 
@@ -166,8 +169,9 @@ actuators, which may be fewer than its joints (see *Profile* in [mujoco.md](mujo
   settle slightly past a bound; a reading at most 1e-3 past it is declared at the bound,
   and anything further fails. The evidence, `<out>/<robot>.json`, records the
   provenance, every reading raw and as declared, the joints clamped, the settle times,
-  each failure with its gripper, and a sha256 of the positions. `--robot` measures a
-  reference robot from its pin's start; `--commit NAME=SHA` must name that robot.
+  each failure with its gripper, and a sha256 of the positions; an existing one is never
+  replaced. The script's `--robot` measures a reference robot from its pin's start, or
+  from `--commit SHA` of its repository.
 - **Checked.** `check_reference_robots.py` re-measures every declared gripper of a
   reference robot with the same routine and fails if any joint differs by more than
   1e-6, the larger of 1e-6 and MuJoCo's joint resolution (it reports float64 `qpos`

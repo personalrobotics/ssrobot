@@ -47,8 +47,9 @@ also needs:
 - **Rate limits.** A planner times each motion from every joint's velocity and
   acceleration limit, which MJCF cannot express (see *Joint limits* in packages.md).
   `doctor`'s `planning` check names any manipulator joint without them.
-- **Gripper positions**, for `ctx.grip`'s check (see *Gripper positions* in
-  packages.md).
+- **Gripper positions**, for `ctx.grip`'s check, measured with
+  `python -m ssrobot.mujoco.calibrate` once the profile exists (see *Gripper
+  positions* in packages.md).
 - **A MuJoCo profile**: the start keyframe, the actuators for each command, and how a
   gripper command completes (see *Profile* in [mujoco.md](mujoco.md#profile)).
 

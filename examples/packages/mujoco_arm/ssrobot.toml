@@ -32,8 +32,8 @@ group = "arm"
 positions = [0.5, -1.0, 0.25]
 
 # Home with the wrist level, so the finger slides are horizontal: gravity does not act
-# along them, and nothing is near the fingers. scripts/calibrate_gripper.py measures the
-# gripper's positions from here.
+# along them, and nothing is near the fingers. python -m ssrobot.mujoco.calibrate
+# measures the gripper's positions from here.
 [[semantics.configurations]]
 name = "level_hand"
 group = "arm"
@@ -71,8 +71,8 @@ frame = "gripper"
 joints = ["left_finger_joint", "right_finger_joint"]
 # Where the fingers settle when commanded fully open from closed, and fully closed on
 # nothing from open, in joint order. Measured by
-#   uv run python scripts/calibrate_gripper.py --out artifacts/calibrate-gripper \
-#       --package examples/packages/mujoco_arm --configuration level_hand
+#   python -m ssrobot.mujoco.calibrate examples/packages/mujoco_arm \
+#       --configuration level_hand --out artifacts/calibrate-gripper
 # Each finger settles 7.3e-10 m inside its joint limits; none is clamped.
 open_positions = [0.03999999927012218, 0.03999999927012218]
 closed_positions = [7.298778283914569e-10, 7.298778284640819e-10]

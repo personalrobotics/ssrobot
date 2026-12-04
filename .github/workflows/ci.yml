@@ -94,6 +94,14 @@ jobs:
           "$GITHUB_WORKSPACE/clean/bin/python" -P -m ssrobot.demo --out demo-core 2> demo-core.txt || status=$?
           cat demo-core.txt
           test "$status" = 2 && grep -q 'ssrobot\[mujoco,planning\]' demo-core.txt && test ! -e demo-core
+      - name: A gripper is calibrated from the installed wheel with only the mujoco extra, matching its declaration
+        working-directory: ${{ runner.temp }}
+        run: |
+          python="$GITHUB_WORKSPACE/clean-mujoco/bin/python"
+          "$python" -P -m ssrobot.mujoco.calibrate ssrobot.demo.robot --configuration level_hand --out calibrate | tee calibrate.txt
+          "$python" -P -c "import json, ssrobot; m = json.load(open('calibrate/mujoco_arm.json'))['grippers']['gripper']; g = ssrobot.load_installed_package('ssrobot.demo.robot').description.gripper('gripper'); assert all(abs(a - b) <= 1e-6 for k in ('open_positions', 'closed_positions') for a, b in zip(getattr(g, k), m[k], strict=True)), m; print('matches the declaration')"
+          mkdir -p "$GITHUB_WORKSPACE/artifacts/installed-conformance/calibrate"
+          cp -R calibrate/. calibrate.txt "$GITHUB_WORKSPACE/artifacts/installed-conformance/calibrate/"
       - name: The README's planning example runs from the installed wheel, and its trace is kept
         working-directory: ${{ github.workspace }}
         run: |
