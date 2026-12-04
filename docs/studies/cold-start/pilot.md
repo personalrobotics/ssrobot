@@ -39,9 +39,9 @@ Severity is the participant's: *blocking*, *costly*, or *minor*.
 | 3 | `inspect NAME` read a local directory of that name, unannounced | minor | Fixed in #286 |
 | 3 | Tool frame and end-effector frame not distinguished | minor | Fixed in #286 |
 | 3 | How to declare a gripper whose fingers share one actuator | minor | Fixed in #286 (`packages.md`) |
-| 3 | Gripper calibration needs a repository script the wheel does not ship | costly | Release limitation, #287 |
+| 3 | Gripper calibration needs a repository script the wheel does not ship | costly | Fixed after the pilot (#287): `python -m ssrobot.mujoco.calibrate` |
 | 3 | The text of `inspect` is too thin to check what loaded | minor | Not changed: `--json` is the complete report, which `authoring.md` now says |
-| 3 | No installed tool measures a gripper's completion thresholds | minor | Release limitation with #287 |
+| 3 | No installed tool measures a gripper's completion thresholds | minor | Open: the thresholds describe the hand, so they come from its specification or measurement, not from ssrobot |
 
 ## Not yet known
 

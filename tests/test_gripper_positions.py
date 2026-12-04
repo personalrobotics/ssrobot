@@ -1,15 +1,16 @@
 """A gripper's declared open and closed joint positions (#243).
 
 The example MuJoCo arm declares where its fingers settle when commanded fully open from
-closed and fully closed on nothing from open, as ``scripts/calibrate_gripper.py``
-measured them. The first test runs that script, exactly as the package's manifest says
-it was run, and checks the fresh measurement reproduces the declaration within 1e-6 m
-per joint. It then pastes the script's printed TOML into a copy of the package without
+closed and fully closed on nothing from open, as calibration measured them. The first
+test runs the installed command, ``python -m ssrobot.mujoco.calibrate``, exactly as the
+package's manifest says it was run, and checks the fresh measurement reproduces the
+declaration within 1e-6 m per joint. It then pastes the printed TOML into a copy of the
+package without
 the declaration and checks it loads to the same gripper. The second loads copies of the
 package with bad declarations and checks each is refused with its code and path.
 
 Reproduce with ``uv run pytest tests/test_gripper_positions.py``. Artifacts:
-``calibrate/mujoco_arm.json`` (the script's evidence) and ``stdout.txt``, and
+``calibrate/mujoco_arm.json`` (the command's evidence) and ``stdout.txt``, and
 ``gripper-positions-report.json``.
 """
 
@@ -29,7 +30,6 @@ from ssrobot import SsrobotError, load_package
 from tests.conftest import ROOT
 
 PACKAGE = ROOT / "examples" / "packages" / "mujoco_arm"
-SCRIPT = ROOT / "scripts" / "calibrate_gripper.py"
 DECLARED = re.compile(r"^(open|closed)_positions = \[.*\]\n", re.MULTILINE)
 
 
@@ -48,13 +48,13 @@ def test_declared_gripper_positions_match_a_fresh_calibration(
     run = subprocess.run(
         [
             sys.executable,
-            str(SCRIPT),
-            "--out",
-            str(out),
-            "--package",
+            "-m",
+            "ssrobot.mujoco.calibrate",
             str(PACKAGE.relative_to(ROOT)),
             "--configuration",
             "level_hand",
+            "--out",
+            str(out),
         ],
         cwd=ROOT,
         capture_output=True,
@@ -85,7 +85,7 @@ def test_declared_gripper_positions_match_a_fresh_calibration(
         pairs = zip(getattr(declared, key), measured[key], strict=True)
         assert all(abs(d - m) <= 1e-6 for d, m in pairs), (key, getattr(declared, key))
 
-    # What the script prints is a declaration that loads to the same gripper.
+    # What the command prints is a declaration that loads to the same gripper.
     copy = shutil.copytree(PACKAGE, tmp_path / "pkg")
     _undeclared(copy)
     assert load_package(copy).description.gripper("gripper").open_positions == ()
