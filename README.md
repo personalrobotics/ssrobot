@@ -143,31 +143,28 @@ python -m ssrobot.demo
 
 It plans and executes the motion below and writes the trace, a run bundle, and a report
 of every identity and choice to a new `ssrobot-demo` directory. `--seed` sets the
-planner's seed; the same seed gives the same report.
+planner's seed; the same seed gives the same report. Its last lines say how to verify the
+bundle and how to replay it in a browser with ssmjviser
+([three meanings of replay](docs/traces.md#three-meanings-of-replay)).
 
 The [supported stack](docs/stack.md) lists the releases of MuJoCo, sscbirrt, sstsr, and
 ssmjviser verified together, and the support policy.
 
-From a clone, [uv](https://docs.astral.sh/uv/) installs the MuJoCo and planning
-integrations used by the repository examples:
-
-```sh
-git clone https://github.com/personalrobotics/ssrobot
-cd ssrobot
-uv sync
-```
-
-The following example loads a packaged robot, constructs a MuJoCo session, plans from
+The following example, which runs in that same environment, loads the example robot
+package, constructs a MuJoCo session, plans from
 an explicit snapshot, executes the result after preparation and validation, and reads
 the resulting trace:
 
 ```python
 import ssrobot
+import ssrobot.demo
 from ssrobot.mujoco import MujocoRuntime
 from ssrobot.planning import CBiRRT
 
-package = ssrobot.load_package("examples/packages/mujoco_arm")
-runtime = MujocoRuntime(package, scene="examples/scenes/pedestal.xml")
+# The example arm's package directory and scene, as installed with ssrobot.
+package_dir, scene = ssrobot.demo.example_files()
+package = ssrobot.load_package(package_dir)
+runtime = MujocoRuntime(package, scene=scene)
 planner = CBiRRT(package.description)
 
 with ssrobot.JsonlTrace("run/trace.jsonl") as trace, ssrobot.RobotContext(
@@ -189,9 +186,10 @@ records = ssrobot.read_trace("run/trace.jsonl")
 print(len(records), "trace records:", sorted({record.kind.value for record in records}))
 ```
 
-It prints `succeeded native 1.01 s` and the kinds of record the trace contains. Run it
-with `uv run python` from the repository root. The installed-wheel CI job runs this
-same example from the built distribution.
+It prints `succeeded native 1.01 s` and the kinds of record the trace contains. It needs
+no checkout; the installed-wheel CI job runs this same example from the built
+distribution. To work on ssrobot itself, clone it and run `uv sync`, which installs the
+same extras with the development tools.
 
 The runtime, context, manipulator, planner, snapshot, plan, and execution are explicit
 because each names a decision that becomes part of the evidence. For compact code, a

@@ -2,8 +2,9 @@
 
 ``python -m ssrobot.demo`` loads the example arm and its pedestal scene, which the wheel
 carries, opens a ``MujocoRuntime``, captures a snapshot, plans one motion with the
-sscbirrt adapter, executes it through the context's preparation and validation, and
-writes the trace, a run bundle, and ``report.json`` to a new directory. It uses only the
+sscbirrt adapter, executes it through the context's preparation and validation, with a
+snapshot every ``SNAPSHOT_EVERY`` ticks so that a replay shows the motion, and writes the
+trace, a run bundle, and ``report.json`` to a new directory. It uses only the
 public APIs an application uses, with every choice explicit in the report.
 
 This module composes the ``mujoco`` and ``planning`` integrations, which is why it is
@@ -25,20 +26,24 @@ from typing import Any
 
 import ssrobot
 
-__all__ = ["GOAL", "demo", "main"]
+__all__ = ["GOAL", "SNAPSHOT_EVERY", "demo", "example_files", "main"]
 
 GOAL = (-0.6, -0.4, 0.0)
 """The arm's goal configuration: shoulder, elbow, and wrist, in radians."""
 
 VELOCITY_SCALING = 0.5
 MAX_TICKS = 5_000
+SNAPSHOT_EVERY = 25
+"""Ticks between the snapshots recorded while the arm moves: 50 ms of simulated time."""
 EXTRAS = "ssrobot[mujoco,planning]"
+DOCS = "https://github.com/personalrobotics/ssrobot/blob/main/docs"
 BACKENDS = ("mujoco", "sscbirrt", "ssik", "tsr")
 """The top-level modules those extras install (sstsr installs ``tsr``)."""
 
 
-def _files() -> tuple[Path, Path]:
-    """The example arm's package directory and the pedestal scene: in the installed wheel,
+def example_files() -> tuple[Path, Path]:
+    """The example arm's package directory and its pedestal scene, for
+    ``ssrobot.load_package`` and ``MujocoRuntime(..., scene=)``: in the installed wheel,
     under this module; in a source checkout, under ``examples``."""
     installed = Path(str(resources.files(__name__)))
     if (installed / "robot" / "ssrobot.toml").is_file():
@@ -67,7 +72,7 @@ def demo(out: Path, *, seed: int = 0) -> dict[str, Any]:
     from ssrobot.mujoco import MujocoRuntime
     from ssrobot.planning import CBiRRT
 
-    package_dir, scene = _files()
+    package_dir, scene = example_files()
     out.mkdir(parents=True)
     trace_path = out / "trace.jsonl"
     package = ssrobot.load_package(package_dir)
@@ -90,7 +95,13 @@ def demo(out: Path, *, seed: int = 0) -> dict[str, Any]:
         if plan.trajectory is None:
             raise ssrobot.SsrobotError("plan_failed", f"the plan {plan.status.value}")
         execution = ctx.execute(plan, planner=planner)
-        status = ctx.run_until(execution, max_ticks=MAX_TICKS)
+        ticks = 0
+        while not execution.done and ticks < MAX_TICKS:
+            ctx.step()
+            ticks += 1
+            if ticks % SNAPSHOT_EVERY == 0:
+                ctx.snapshot()
+        status = execution.status
     bundle_path = out / "bundle"
     ssrobot.write_bundle(
         bundle_path,
@@ -156,4 +167,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     print(f"  report  {out / 'report.json'}")
     code = f"import ssrobot; print(len(ssrobot.open_bundle({str(out / 'bundle')!r}).records))"
     print(f"verify and read it: {shlex.join([sys.executable, '-c', code])}")
+    replay = [sys.executable, "-m", "mj_viser.integrations.ssrobot.replay"]
+    replay += [str(out / "bundle"), str(out / "replay")]
+    print(f"replay it in a browser (pip install ssmjviser): {shlex.join(replay)}")
+    print(f"  more: {DOCS}/traces.md#three-meanings-of-replay")
     return 0 if report["outcome"] == "succeeded" else 1
