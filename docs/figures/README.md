@@ -56,7 +56,8 @@ together. Every SVG figure above has one, and a variant's owner is its figure's 
 ## The run panels
 
 `run-panels.png` is the one real-run image. Its three panels come from one run of the
-README's planning example and are rendered from one fixed camera:
+README's planning example on Geodude, whose right arm reaches from over a can to over a
+box on the worktop, and are rendered from one fixed camera:
 
 - the plan, as ghosted poses in the world rebuilt from the run bundle with the start
   snapshot applied;
@@ -64,17 +65,19 @@ README's planning example and are rendered from one fixed camera:
   through the motion;
 - that recorded snapshot applied to the world rebuilt from the bundle.
 
-Reproduce it from the repository root with `uv sync`, then:
+Reproduce it from the repository root with `uv sync`, then, with Geodude's package at
+the commit [`references/robots.toml`](../../references/robots.toml) pins:
 
 ```sh
-uv run python scripts/render_run_panels.py run/panels
+uv run --with "geodude-assets @ git+https://github.com/personalrobotics/geodude_assets@e9538a26553e10a9613f9a61af86cb9f63db144e" \
+  python scripts/render_run_panels.py run/panels
 ```
 
-The script writes the image, the run's trace and bundle, and `report.json`. The
-committed image came from ssrobot `ef7c0e6` with MuJoCo 3.14.0 on macOS (Apple
-silicon). Its report reads `succeeded`, backend `native`, a 1.014 s plan, the snapshot
-at 520 ms, and `live_replay_pixels_differing: 0`. Two runs on that host gave the same
+The script writes the image, the run's scene, trace and bundle, and `report.json`. The
+committed image came from this script on ssrobot `8296d5e`, with MuJoCo 3.14.0 on macOS
+(Apple silicon). Its report reads `succeeded`, backend `native`, a 1.154 s plan, the
+snapshot at 580 ms, and `live_replay_pixels_differing: 0`. Two runs on that host gave the same
 bytes, sha256
-`24ced52c8c5ecadef79cc9b80a95618a7c6b4109df494ca6f187abaabca8d262`. Another
+`6c9ec649e17fc9727b02dd70d9858f907a6278991bec4263ffa9cd78567b23e6`. Another
 renderer or GPU may differ in its pixels; the report's live and replay panels must
 still be identical.
