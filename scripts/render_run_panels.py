@@ -2,9 +2,12 @@
 
 Usage: python scripts/render_run_panels.py OUT
 
-Runs the README's planning example, the example arm to (-0.6, -0.4, 0.0) on the pedestal
-scene, with a trace that holds a snapshot every 10 ticks, and writes its run bundle to
-``OUT/bundle``. Every panel uses one fixed camera:
+Runs the README's planning example on Geodude, from the installed ``geodude_assets``
+package: its right arm, from the package's ready pose, its hand over a can on the
+worktop, across to a configuration with its hand over a box (``OUT/scene/worktop.xml``),
+with a trace that holds a
+snapshot every 10 ticks, and writes its run bundle to ``OUT/bundle``. Every panel uses
+one fixed camera:
 
 - plan preview: the plan's poses in the world it was planned from, rebuilt from the
   bundle (``materialize_world``) with the start snapshot applied; the goal solid, the
@@ -16,8 +19,9 @@ scene, with a trace that holds a snapshot every 10 ticks, and writes its run bun
 Writes ``OUT/run-panels.png``, the three side by side, and ``OUT/report.json``: the
 outcome, the snapshot shown, and how far the live and replay panels differ, which is
 nothing when the snapshot records all the state the camera sees. Needs ssrobot's
-``mujoco`` and ``planning`` extras. ``docs/figures/README.md`` records the published
-image's provenance.
+``mujoco`` and ``planning`` extras and ``geodude_assets`` at the commit
+``references/robots.toml`` pins. ``docs/figures/README.md`` records the published image's
+provenance.
 """
 
 from __future__ import annotations
@@ -36,15 +40,29 @@ import ssrobot
 from ssrobot.mujoco import MujocoRuntime, materialize_world, render_handle
 from ssrobot.planning import CBiRRT
 
-ROOT = Path(__file__).resolve().parents[1]
-PACKAGE = ROOT / "examples" / "packages" / "mujoco_arm"
-SCENE = ROOT / "examples" / "scenes" / "pedestal.xml"
-GOAL = (-0.6, -0.4, 0.0)
+ROBOT = "geodude_assets"
+MANIPULATOR = "right_arm"
+# The right arm's hand over the box, approaching as it does at ready.
+GOAL = (2.9752, -1.6523, -2.4764, 1.0736, 0.474, -0.1176)
+# A can and a box resting on the worktop, whose top is at z 0.753 m.
+SCENE = """<mujoco model="worktop">
+  <worldbody>
+    <body name="can" pos="0.35 -0.30 0.814">
+      <freejoint/>
+      <geom type="cylinder" size="0.033 0.061" mass="0.38" rgba="0.75 0.15 0.12 1"/>
+    </body>
+    <body name="box" pos="0.05 -0.45 0.79">
+      <freejoint/>
+      <geom type="box" size="0.05 0.04 0.037" mass="0.3" rgba="0.2 0.45 0.75 1"/>
+    </body>
+  </worldbody>
+</mujoco>
+"""
 EVERY = 10  # ticks between recorded snapshots
 GHOSTS = 6  # intervals of the plan drawn in the preview
 WIDTH, HEIGHT, GAP = 480, 420, 12
 BACKGROUND = (246, 246, 243)
-CAMERA = {"lookat": (0.2, 0.0, 0.4), "distance": 1.15, "azimuth": 100.0, "elevation": -12.0}
+CAMERA = {"lookat": (0.2, -0.45, 1.0), "distance": 1.9, "azimuth": -80.0, "elevation": -32.0}
 
 
 def _camera() -> Any:
@@ -72,7 +90,9 @@ def _render(model: Any, data: Any, robot: list[int]) -> tuple[np.ndarray, np.nda
                 seg = renderer.render()
             else:
                 rgb = renderer.render().copy()
-    rgb[seg[..., 0] < 0] = BACKGROUND
+    # Nothing, or the floor, is background.
+    floor = np.isin(seg[..., 0], np.flatnonzero(model.geom_type == mujoco.mjtGeom.mjGEOM_PLANE))
+    rgb[(seg[..., 0] < 0) | floor] = BACKGROUND
     geom = seg[..., 1] == int(mujoco.mjtObj.mjOBJ_GEOM)
     return rgb, geom & np.isin(seg[..., 0], robot)
 
@@ -108,17 +128,20 @@ def _png(path: Path, image: np.ndarray) -> None:
 
 def render(out: Path) -> dict[str, Any]:
     out.mkdir(parents=True)
-    package = ssrobot.load_package(PACKAGE)
+    scene = out / "scene" / "worktop.xml"
+    scene.parent.mkdir()
+    scene.write_text(SCENE)
+    package = ssrobot.load_installed_package(ROBOT)
     planner = CBiRRT(package.description)
     trace = out / "trace.jsonl"
     with (
         ssrobot.JsonlTrace(trace) as sink,
         ssrobot.RobotContext(
-            package.description, MujocoRuntime(package, scene=SCENE), sinks=[sink]
+            package.description, MujocoRuntime(package, scene=scene), sinks=[sink]
         ) as ctx,
     ):
         start = ctx.snapshot()
-        plan = ctx.manipulator().plan_to_configuration(
+        plan = ctx.manipulator(MANIPULATOR).plan_to_configuration(
             GOAL, snapshot=start, planner=planner, velocity_scaling=0.5
         )
         assert plan.trajectory is not None, plan.status
@@ -144,8 +167,8 @@ def render(out: Path) -> dict[str, Any]:
         trace=trace,
         package=package,
         model="mjcf",
-        scene=SCENE,
-        scene_root=SCENE.parent,
+        scene=scene,
+        scene_root=scene.parent,
     )
     bundle = ssrobot.open_bundle(out / "bundle")
     world = materialize_world(bundle)
@@ -185,12 +208,15 @@ def render(out: Path) -> dict[str, Any]:
 
 
 def _robot(model: Any, plan: Any) -> list[int]:
-    """The geoms of the robot the plan moves: those on the same tree as its joints."""
-    roots = {
-        model.body_rootid[model.jnt_bodyid[mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_JOINT, j)]]
+    """The geoms the plan moves: those on the bodies its joints move."""
+    moved = {
+        model.jnt_bodyid[mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_JOINT, j)]
         for j in plan.trajectory.joints
     }
-    return [g for g in range(model.ngeom) if model.body_rootid[model.geom_bodyid[g]] in roots]
+    for b in range(model.nbody):  # a body comes after its parent
+        if model.body_parentid[b] in moved:
+            moved.add(b)
+    return [g for g in range(model.ngeom) if model.geom_bodyid[g] in moved]
 
 
 def main() -> None:
