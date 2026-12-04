@@ -2110,13 +2110,15 @@ class RobotContext:
         along the line between the declared ends, and its ``closed_positions`` when it
         closes them. Only where they end is checked, not their sweep: fingers that move
         monotonically between open and closed sweep no further out than they end when
-        opening, nor further in when closing. A partial opening is checked at the end
-        it moves toward, which the fingers do not pass. A contact that is already there
-        with the fingers where ``snapshot`` has them is not the command's, so it is not
-        counted. Each pair of names is reported once, at its deepest contact. Contacts
-        come from the planning scene of ``group`` with no clearance,
-        ``group`` at ``q`` (where ``snapshot`` has it when None). ``group`` defaults to a
-        manipulator whose end effector the gripper actuates; it is required with ``q``.
+        opening, nor further in when closing. A full opening or closing is checked at
+        its own end, even when the fingers are already there or past it. A partial
+        opening is checked at the end it moves toward, which the fingers do not pass. A
+        contact that is already there with the fingers where ``snapshot`` has them is
+        not the command's, so it is not counted. Each pair of names is reported once, at
+        its deepest contact. Contacts come from the planning scene of ``group`` with no
+        clearance, ``group`` at ``q`` (where ``snapshot`` has it when None). ``group``
+        defaults to a manipulator whose end effector the gripper actuates; it is required
+        with ``q``.
 
         Refused (``ValidationError``): ``allow`` as one string; a gripper that declares
         no positions (``undeclared_positions``), so no command is left unchecked; a
@@ -2169,7 +2171,13 @@ class RobotContext:
         along = sum(
             (n - c) * d for n, c, d in zip(now, gripper.closed_positions, span, strict=True)
         ) / sum(d * d for d in span)
-        ends = gripper.open_positions if command.opening >= along else gripper.closed_positions
+        # A full open or close ends at its own end, even from at or past it, where the
+        # fingers do not move; anything between ends at the end it moves toward.
+        if command.opening in (0.0, 1.0):
+            opens = command.opening == 1.0
+        else:
+            opens = command.opening >= along
+        ends = gripper.open_positions if opens else gripper.closed_positions
         at = dict(zip(gripper.joints, ends, strict=True))
         ended = replace(
             snapshot,

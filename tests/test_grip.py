@@ -12,6 +12,11 @@ package whose gripper declares no positions is refused, through ``grip`` and ``s
 alike, never left unchecked; only ``grip(..., unchecked=True)``, as calibration does,
 submits it unchecked.
 
+A full open or close is checked at its own end even where the fingers already are (#282):
+fully opening fingers just past open around the box, which closed fingers would squeeze,
+and fully closing closed fingers beside the box, which only open fingers would reach,
+each make no new contact.
+
 Each case is written to ``grip-report.json`` under $SSROBOT_ARTIFACTS/<test>: its
 code or execution state, its contacts, and how many commands reached the runtime. A
 second run gives the same bytes. Reproduce with ``uv run pytest tests/test_grip.py``.
@@ -21,13 +26,15 @@ from __future__ import annotations
 
 import json
 import shutil
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
+from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
 from ssrobot import (
     GripperCommand,
     RobotContext,
+    SceneSnapshot,
     SsrobotError,
     TraceKind,
     TraceRecord,
@@ -38,6 +45,28 @@ from tests.test_gripper_positions import _undeclared
 from tests.test_mujoco_scene import ABOVE, LEVEL, OPTIONS, PACKAGE, SCENE, _move
 
 MAX_TICKS = 2_000
+BESIDE_M = 0.065
+"""How far the box is moved along the fingers' axis: clear of closed fingers, within
+reach of open ones."""
+
+
+def _fingers(s: SceneSnapshot, joints: Sequence[str], q: Sequence[float]) -> SceneSnapshot:
+    at = dict(zip(joints, q, strict=True))
+    return replace(
+        s, positions=tuple(at.get(j, v) for j, v in zip(s.joints, s.positions, strict=True))
+    )
+
+
+def _beside(s: SceneSnapshot) -> SceneSnapshot:
+    """``s`` with the box moved ``BESIDE_M`` along y."""
+    objects = []
+    for o in s.objects:
+        if o.name == "box":
+            assert o.pose is not None  # the box is measured
+            x, y, z = o.pose.position
+            o = replace(o, pose=replace(o.pose, position=(x, y + BESIDE_M, z)))
+        objects.append(o)
+    return replace(s, objects=tuple(objects))
 
 
 def _cases(root: Path) -> dict[str, Any]:
@@ -68,6 +97,29 @@ def _cases(root: Path) -> dict[str, Any]:
         assert _move(ctx, ABOVE, 1_500_000_000) == "succeeded"
         assert _move(ctx, LEVEL) == "succeeded"
         report["contacts_closing"] = [[c.first, c.second] for c in ctx.gripper_contacts(close())]
+        g = package.description.gripper("gripper")
+        now = ctx.snapshot()
+        past_open = [
+            o + 0.01 * (o - c) for o, c in zip(g.open_positions, g.closed_positions, strict=True)
+        ]
+        closed = _fingers(_beside(now), g.joints, g.closed_positions)
+        report["open_past_open"] = [
+            [c.first, c.second]
+            for c in ctx.gripper_contacts(close(1.0), snapshot=_fingers(now, g.joints, past_open))
+        ]
+        arm = tuple(now.position(j) for j in package.description.group("arm").joints)
+
+        def touching(snapshot: SceneSnapshot) -> list[list[str]]:
+            pairs = {(c.first, c.second) for c in ctx.planning_scene(snapshot, "arm").contacts(arm)}
+            return [list(pair) for pair in sorted(pairs)]
+
+        report["close_closed_beside"] = {
+            "touching_closed": touching(closed),
+            "touching_open": touching(_fingers(closed, g.joints, g.open_positions)),
+            "closing": [
+                [c.first, c.second] for c in ctx.gripper_contacts(close(), snapshot=closed)
+            ],
+        }
         case(ctx, "close_on_the_box", lambda: ctx.grip(close()))
         case(ctx, "submit_close_on_the_box", lambda: ctx.submit(close()))
         case(ctx, "half_close_on_the_box", lambda: ctx.grip(close(0.5)))
@@ -108,5 +160,9 @@ def test_a_gripper_command_is_checked_where_it_is_submitted(
         assert report[name]["code"] == "undeclared_positions", report[name]
         assert report[name]["reached_runtime"] == 0
     assert report["unchecked"] == {"state": "succeeded", "reached_runtime": 1}
+    assert report["open_past_open"] == []
+    beside = report["close_closed_beside"]
+    assert beside["touching_closed"] == [] and ["left_finger", "box"] in beside["touching_open"]
+    assert beside["closing"] == [], beside
     assert report["unchecked_not_a_bool"]["code"] == "wrong_type"
     assert report["unchecked_not_a_bool"]["reached_runtime"] == 0
