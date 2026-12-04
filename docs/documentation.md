@@ -73,6 +73,7 @@ their readers need and link to that owner for the rest.
 | `docs/traces.md` | The practical distinction between traces, run bundles, visual reconstruction, and `ReplayRuntime` |
 | `docs/decisions/` | The reason for a durable design choice when that history remains useful after the implementation lands |
 | `docs/figures/README.md` | Figure sources, visual conventions, ownership, and reproduction instructions |
+| `docs/studies/` | Studies of how people use the documentation: each one's protocol, materials, and anonymized reports |
 
 Operational guidance belongs in the relevant guide. Current normative behavior belongs
 in the specification that owns it. Historical reasoning belongs in a decision record.

@@ -1,0 +1,58 @@
+<!-- A four-joint benchtop arm with a parallel gripper whose two fingers are driven by
+     one actuator. -->
+<mujoco model="bench_arm">
+  <compiler angle="radian" autolimits="true"/>
+  <option timestep="0.002" integrator="implicitfast"/>
+  <default>
+    <joint damping="2"/>
+    <position kp="400" kv="30"/>
+  </default>
+  <worldbody>
+    <light pos="0 0 2"/>
+    <geom name="table" type="plane" size="1 1 0.1" rgba="0.8 0.8 0.75 1"/>
+    <body name="base_link" pos="0 0 0.02">
+      <geom type="cylinder" size="0.08 0.02"/>
+      <body name="turret" pos="0 0 0.02">
+        <joint name="base_yaw" axis="0 0 1" range="-2.9 2.9"/>
+        <geom type="cylinder" size="0.05 0.06" pos="0 0 0.06"/>
+        <body name="upper_arm" pos="0 0 0.12">
+          <joint name="shoulder_pitch" axis="0 1 0" range="-1.6 1.6"/>
+          <geom type="capsule" fromto="0 0 0 0 0 0.25" size="0.035"/>
+          <body name="forearm" pos="0 0 0.25">
+            <joint name="elbow_pitch" axis="0 1 0" range="-2.4 2.4"/>
+            <geom type="capsule" fromto="0 0 0 0.22 0 0" size="0.03"/>
+            <body name="wrist" pos="0.22 0 0">
+              <joint name="wrist_pitch" axis="0 1 0" range="-1.8 1.8"/>
+              <geom type="box" size="0.03 0.035 0.02" pos="0.03 0 0"/>
+              <body name="palm" pos="0.06 0 0">
+                <geom type="box" size="0.01 0.045 0.02"/>
+                <site name="grasp_point" pos="0.06 0 0"/>
+                <body name="finger_a" pos="0.035 0.025 0">
+                  <joint name="finger_a_slide" type="slide" axis="0 1 0" range="0 0.03"/>
+                  <geom type="box" size="0.025 0.004 0.012"/>
+                </body>
+                <body name="finger_b" pos="0.035 -0.025 0">
+                  <joint name="finger_b_slide" type="slide" axis="0 -1 0" range="0 0.03"/>
+                  <geom type="box" size="0.025 0.004 0.012"/>
+                </body>
+              </body>
+            </body>
+          </body>
+        </body>
+      </body>
+    </body>
+  </worldbody>
+  <equality>
+    <joint joint1="finger_b_slide" joint2="finger_a_slide"/>
+  </equality>
+  <actuator>
+    <position name="base_yaw" joint="base_yaw"/>
+    <position name="shoulder_pitch" joint="shoulder_pitch"/>
+    <position name="elbow_pitch" joint="elbow_pitch"/>
+    <position name="wrist_pitch" joint="wrist_pitch"/>
+    <position name="gripper" joint="finger_a_slide" ctrlrange="0 0.03" kp="40" kv="2"/>
+  </actuator>
+  <keyframe>
+    <key name="ready" qpos="0 0.3 1.2 -0.4 0.03 0.03" ctrl="0 0.3 1.2 -0.4 0.03"/>
+  </keyframe>
+</mujoco>
