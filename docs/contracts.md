@@ -954,8 +954,8 @@ set fails with `joint_mismatch`. Values are never reordered silently.
 | [`PlanResult`](../schemas/ssrobot.PlanResult.v4.json) | A planner's answer to one request, carrying the request and its validation evidence. |
 | [`PreparedTrajectory`](../schemas/ssrobot.PreparedTrajectory.v6.json) | A command compiled for a runtime's trajectory contract, with its readiness checks and both validation reports; one that decodes is ready to execute. |
 | [`MujocoProfile`](../schemas/ssrobot.MujocoProfile.v2.json) | MuJoCo-specific settings a package declares for `MujocoRuntime`. See [mujoco.md](mujoco.md). |
-| [`AuthoringDraft`](../schemas/ssrobot.AuthoringDraft.v1.json) | What `ssrobot init` knows about a package being authored, and what is undecided. See [authoring.md](authoring.md). |
-| [`AuthoringAnswers`](../schemas/ssrobot.AuthoringAnswers.v1.json) | Answers to a draft's decisions, for non-interactive authoring. |
+| [`AuthoringDraft`](../schemas/ssrobot.AuthoringDraft.v2.json) | What `ssrobot init` knows about a package being authored, and what is undecided. See [authoring.md](authoring.md). |
+| [`AuthoringAnswers`](../schemas/ssrobot.AuthoringAnswers.v2.json) | Answers to a draft's decisions, for non-interactive authoring. |
 | [`DoctorReport`](../schemas/ssrobot.DoctorReport.v2.json) | The result of `ssrobot doctor`. A failed check carries its refusal code and guidance (v2). |
 
 ### Capabilities

@@ -22,7 +22,14 @@ import jsonschema
 import pytest
 
 from ssrobot import JointGroup, SsrobotError, load_package
-from ssrobot.authoring import AuthoringAnswers, Template, answer, draft, write_manifest
+from ssrobot.authoring import (
+    AuthoringAnswers,
+    DecisionKind,
+    Template,
+    answer,
+    draft,
+    write_manifest,
+)
 from ssrobot.cli import prompt
 from ssrobot.inference import CandidateChoice
 from tests.conftest import ROOT
@@ -140,17 +147,27 @@ def test_unambiguous_arm_completes_on_defaults(artifacts: Path, tmp_path: Path) 
     }
 
 
-BIMANUAL_ANSWERS = """
+BIMANUAL_ANSWERS = (
+    """
 robot = "bimanual_lift"
 templates = ["commands", "joint_channels"]
-""" + "".join(
-    f'[[include]]\ncandidate = "{candidate}"\nname = "{name}"\n'
-    for side in ("left", "right")
-    for candidate, name in (
-        (f"chain:{side}_shoulder_pan..{side}_wrist_3", f"{side}_arm"),
-        (f"chain:{side}_lift..{side}_wrist_3", f"{side}_arm_with_lift"),
-        (f"gripper:{side}_gripper_base", f"{side}_gripper"),
-        (f"end_effector:{side}_tcp", f"{side}_hand"),
+"""
+    + "".join(
+        f'[[include]]\ncandidate = "{candidate}"\nname = "{name}"\n'
+        for side in ("left", "right")
+        for candidate, name in (
+            (f"chain:{side}_shoulder_pan..{side}_wrist_3", f"{side}_arm"),
+            (f"chain:{side}_lift..{side}_wrist_3", f"{side}_arm_with_lift"),
+            (f"gripper:{side}_gripper_base", f"{side}_gripper"),
+            (f"end_effector:{side}_tcp", f"{side}_hand"),
+        )
+    )
+    + "".join(
+        # Each chain ends at its wrist_3_link, or at the flange or sensor fixed to it.
+        f'[[tool_frames]]\ncandidate = "chain:{side}_{first}..{side}_wrist_3"\n'
+        f'frame = "{side}_wrist_3_link"\n'
+        for side in ("left", "right")
+        for first in ("shoulder_pan", "lift")
     )
 )
 
@@ -199,6 +216,8 @@ def test_bimanual_lift_requires_and_records_choices(artifacts: Path, tmp_path: P
             ("chain", "shoulder_pan.." + f"{side}_wrist_3"),
             ("gripper", "gripper_base"),
             ("end_effector", "tcp"),
+            ("tool_frame:chain", "lift.." + f"{side}_wrist_3"),
+            ("tool_frame:chain", "shoulder_pan.." + f"{side}_wrist_3"),
         )
     )
     assert done.returncode == 0, done.stderr
@@ -287,7 +306,8 @@ def test_writes_are_safe(artifacts: Path, tmp_path: Path) -> None:
 
 
 def test_prompting_uses_the_same_decisions() -> None:
-    """The terminal flow asks exactly the open questions and yields ordinary answers."""
+    """The terminal flow asks exactly the open questions and yields ordinary answers. A
+    chain left out is not asked its tool frame."""
     d = draft(EXAMPLES / "bimanual_lift" / "kinematics.json", robot="bimanual_lift")
     asked: list[str] = []
     replies = iter(
@@ -300,6 +320,8 @@ def test_prompting_uses_the_same_decisions() -> None:
             "right_gripper",
             "left_hand",
             "right_hand",
+            "left_flange",
+            "right_wrist_3_link",
             "y",
             "n",
         ]
@@ -312,8 +334,18 @@ def test_prompting_uses_the_same_decisions() -> None:
     answers = prompt(d, ask=ask, say=lambda _: None)
     finished = answer(d, answers)
     assert finished.record.complete
-    assert len(asked) == len(d.unresolved) + len(Template)
+    left_out = [
+        x
+        for x in d.unresolved
+        if x.kind is DecisionKind.TOOL_FRAME and x.id.split(":", 1)[1] in answers.exclude
+    ]
+    assert len(left_out) == 2
+    assert len(asked) == len(d.unresolved) - len(left_out) + len(Template)
     assert answers.templates == (Template.COMMANDS,)
+    chains = [c.candidate for c in answers.include if c.candidate.startswith("chain:")]
+    assert [(c.candidate, c.frame) for c in answers.tool_frames] == list(
+        zip(chains, ["left_flange", "right_wrist_3_link"], strict=True)
+    )
     assert {c.name for c in answers.include} == {
         "left_arm",
         "right_arm",
