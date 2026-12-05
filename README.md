@@ -250,3 +250,8 @@ that all of them must share.
 
 The README introduces the design. The documents above contain the operational and
 normative details without repeating the same material here.
+
+## License
+
+MIT; see [LICENSE](LICENSE). The reference scenes' copied meshes carry their sources'
+notices in [references/scenes/assets/NOTICE.md](references/scenes/assets/NOTICE.md).
