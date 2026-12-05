@@ -60,6 +60,29 @@ uses them:
 A new top-level name must pass the milestone consolidation gate in
 [architecture.md](architecture.md).
 
+#### Stability before 1.0
+
+Each public name is in one class. The class says what a 0.x minor release may change.
+The release policy itself, including how versioned records change, is in
+[stack.md](stack.md#support-policy).
+
+| Class | Names | A minor release may |
+| --- | --- | --- |
+| **Supported** | Robot loading and reading; package manifests and inference; the session clients' names, except those listed below; the trace and wire-form readers and writers; error handling; the `ssrobot` command's subcommands, options, and exit statuses | change a name's behaviour or signature only after deprecating it for one minor release: the old form keeps working and warns (`DeprecationWarning`), and the changelog names its replacement |
+| **Provisional** | The adapter protocols and what only they use: the *Runtimes* row, `Planner`, `PlannerCapabilities`, `TrajectoryProcessor`, `MotionValidator`, `MotionValidation`, `PlanningScene`, `ssrobot.planning_contracts`, and `ssrobot.conformance`. Speculative planning: `ChainsRun` through `RebasingPlanner` in the *Planners* row. `ActionChunk`, whose decision sources arrive with M6. The `planning` extra's `ssrobot.planning`. The `mujoco` extra's `ssrobot.mujoco` | change it without deprecation; the changelog says how |
+| **Deferred** | `BaseTwistCommand`, `BaseView`, and `BasePoseGoal`: no runtime or planner in this release accepts them (`MujocoRuntime` refuses base twist with `unsupported_command`, #85) | change or remove it; the changelog says so |
+
+The remaining *Planners* names, the requests, goals, results, and preparation
+(`ManipulatorView`, `PlanningRequest`, `Goal` through `TsrGoal`, `Tsr`,
+`ConstraintClass`, `EffectiveLimits`, `PlanResult`, `PlanStatus`, `GeometricPath`,
+`TimedTrajectory`, `ResultForm`, `PreparedTrajectory`, and `prepare`) are supported.
+Every name outside the public surface is internal: it may change in any release,
+unannounced. A versioned record's wire shape follows the record policy in
+[stack.md](stack.md#support-policy) whatever its type's class, so a provisional type's
+record is still read for one more minor release after its version changes. A refusal's
+`code` is part of its name's contract. The `ssrobot` command's human-readable summaries
+are not a compatibility surface; its JSON records are.
+
 ### RobotDescription
 
 An immutable, validated semantic model of one robot. Construction fails on duplicate

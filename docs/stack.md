@@ -91,8 +91,11 @@ Until 1.0:
   number. A release writes only the newest version of each record. It still reads the
   version it replaced, for one more minor release, and the changelog announces that
   version's removal. A record older than that is refused, naming its version.
-- Adapter protocols, such as `Runtime`, `Planner`, `MotionValidator`, and
-  `PlanningScene`, may change in any minor release; the changelog says how.
+- Each public name is supported, provisional, or deferred ([contracts.md](contracts.md#stability-before-10)).
+  A supported name changes only after one minor release of deprecation. Provisional
+  ones, including the adapter protocols such as `Runtime`, `Planner`,
+  `MotionValidator`, and `PlanningScene`, may change in any minor release; the changelog
+  says how.
 - A supported stack changes only through the procedure above. A release supports exactly
   the stacks its own matrix lists.
 
