@@ -21,7 +21,7 @@ from ssrobot.execution import Diagnostic
 from ssrobot.observations import ChannelRest, Quantity
 from ssrobot.package import ModelEntry, ModelFormat, ProfileEntry, RobotPackage, load_package
 
-MUJOCO_VERSION = "3.14.0"
+MUJOCO_VERSION = "4.0.1"
 """The exact MuJoCo version this runtime is built and checked against."""
 
 _HINGE = int(mujoco.mjtJoint.mjJNT_HINGE)

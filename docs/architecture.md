@@ -215,7 +215,7 @@ Rules:
 - **Packaging.** One `ssrobot` distribution, managed with uv, requiring Python 3.11+
   (stdlib `tomllib`). Extras: `mujoco` and `planning`, then `lerobot` with M6
   and `ros2` with M7; no `all` extra. The `mujoco` and `planning` extras resolve the exact MuJoCo version
-  sscbirrt's native adapter is built against (currently 3.14.0).
+  sscbirrt's native adapter is built against (currently 4.0.1).
 - **Visualization** is an application concern over synchronous observation and trace
   sinks. Core exposes no viewer object or GUI lifecycle.
 - **No implicit state.** No global active context, manipulator, runtime, viewer, or

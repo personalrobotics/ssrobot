@@ -5,6 +5,7 @@ same one."""
 
 from __future__ import annotations
 
+import warnings
 from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
@@ -140,7 +141,12 @@ def compile_world(
     if collidable_only:
         spec.compiler.discardvisual = True
     try:
-        model = spec.compile()
+        with warnings.catch_warnings():
+            # MuJoCo 4 warns that a spec attached with an empty prefix may not save
+            # correctly. The scene's names are kept unprefixed on purpose, and this
+            # composed spec is compiled, never saved.
+            warnings.filterwarnings("ignore", "Attaching a spec with an empty prefix", UserWarning)
+            model = spec.compile()
     except ValueError as e:
         message = str(e).strip()
         if scene is None:
