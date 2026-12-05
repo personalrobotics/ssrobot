@@ -86,7 +86,7 @@ only checks its arguments. It compiles nothing and starts no thread:
 | `ambiguous_model` | No model is named, the canonical model is not MJCF, and the package has several MJCF models. |
 | `stale_description` | `description` is not the package's description. |
 | `package_changed` | The package on disk is no longer the one that was loaded. The package is loaded again from its root under the same containment rules, and every recorded file is compared, by hash, with what the `RobotPackage` recorded. That covers the manifest, the model, includes, and assets, before and again after MuJoCo compiles. A changed, missing, or new file, or a path that now escapes the root, fails, naming the path. |
-| `unsupported_backend_version` | The installed MuJoCo distribution, the loaded module, or the compiled library is not exactly `MUJOCO_VERSION` (3.14.0). This is the version sscbirrt's native adapter is built against. |
+| `unsupported_backend_version` | The installed MuJoCo distribution, the loaded module, or the compiled library is not exactly `MUJOCO_VERSION` (4.0.1). This is the version sscbirrt's native adapter is built against. |
 | `model_compile_failed` | MuJoCo cannot compile the model. |
 | `invalid_scene` | The scene or a file it depends on cannot be read or compiled with the robot. Or it refers to a file by an absolute path, or through an element whose files the scene cannot resolve (see *Scene and attachments*). Or it has a top-level body that is unnamed, or a free joint anywhere but alone on a top-level body (see *Scene and attachments*). |
 | `scene_escape` | A file the scene depends on resolves outside `scene_root`, by `..` or through a symlink. Nothing is compiled. |

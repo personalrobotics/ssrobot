@@ -11,8 +11,8 @@ verified within those ranges.
 | Package | Kind | Declared | minimum (Python 3.11) | newest (Python 3.13) |
 | --- | --- | --- | --- | --- |
 | Python | `requires-python` | `>=3.11` | 3.11 | 3.13 |
-| mujoco | extra `mujoco` | `mujoco==3.14.0` | 3.14.0 | 3.14.0 |
-| sscbirrt | extra `mujoco`, `planning` | `sscbirrt[mujoco]==3.16.0, sscbirrt[ssik]==3.16.0` | 3.16.0 | 3.16.0 |
+| mujoco | extra `mujoco` | `mujoco==4.0.1` | 4.0.1 | 4.0.1 |
+| sscbirrt | extra `mujoco`, `planning` | `sscbirrt[mujoco]==4.0.0, sscbirrt[ssik]==4.0.0` | 4.0.0 | 4.0.0 |
 | ssik | installed with the above | - | 8.2.0 | 8.2.0 |
 | sstsr | extra `planning` | `sstsr>=4,<5` | 4.0.0 | 4.5.0 |
 | ssmjviser | reference application | `ssmjviser==1.0.1` | 1.0.1 | 1.0.1 |

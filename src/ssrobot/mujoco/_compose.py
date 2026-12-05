@@ -5,7 +5,10 @@ same one."""
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+import threading
+import warnings
+from collections.abc import Iterator, Sequence
+from contextlib import contextmanager
 from pathlib import Path
 from typing import Any
 
@@ -26,6 +29,37 @@ from ssrobot.package import ModelEntry, ProfileEntry, RobotPackage
 _FREE = mujoco.mjtJoint.mjJNT_FREE
 _BALL = int(mujoco.mjtJoint.mjJNT_BALL)
 _SIZES = {int(_FREE): (7, 6)}  # qpos and qvel sizes; slide and hinge: 1, 1
+
+# MuJoCo 4 warns when a spec is attached with an empty prefix, since the result may not
+# save correctly. A scene's names are kept unprefixed on purpose, and a composed spec is
+# compiled, never saved. MuJoCo's default handler prints the warning and appends it to
+# MUJOCO_LOG.TXT in the working directory, so compile_world handles exactly it.
+_EMPTY_PREFIX = "Attaching a spec with an empty prefix"
+_HANDLER = threading.Lock()  # MuJoCo's warning handler is process-wide.
+
+
+@contextmanager
+def _unprefixed_attach() -> Iterator[None]:
+    """Ignore MuJoCo's empty-prefix attach warning, and only it, while composing.
+    Any other MuJoCo warning goes to the handler installed before, or, if there was
+    none, becomes a Python ``RuntimeWarning``."""
+    with _HANDLER, warnings.catch_warnings():
+        warnings.filterwarnings("ignore", _EMPTY_PREFIX, UserWarning)
+        previous = mujoco.get_mju_user_warning()
+
+        def handle(message: str) -> None:
+            if message.startswith(_EMPTY_PREFIX):
+                return
+            if previous is None:
+                warnings.warn(f"MuJoCo: {message}", RuntimeWarning, stacklevel=2)
+            else:
+                previous(message)
+
+        mujoco.set_mju_user_warning(handle)
+        try:
+            yield
+        finally:
+            mujoco.set_mju_user_warning(previous)
 
 
 def _subtree_joints(body: Any) -> list[Any]:
@@ -133,14 +167,16 @@ def compile_world(
                     "invalid_scene", "every top-level scene body needs a name", path="scene"
                 )
             kinds[body.name] = _kind(body)
-        spec.attach(child, frame=spec.worldbody.add_frame(), prefix="")
+        with _unprefixed_attach():
+            spec.attach(child, frame=spec.worldbody.add_frame(), prefix="")
     for first, second in excludes:
         exclude = spec.add_exclude()
         exclude.bodyname1, exclude.bodyname2 = first, second
     if collidable_only:
         spec.compiler.discardvisual = True
     try:
-        model = spec.compile()
+        with _unprefixed_attach():
+            model = spec.compile()
     except ValueError as e:
         message = str(e).strip()
         if scene is None:

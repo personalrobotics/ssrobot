@@ -59,7 +59,7 @@ the task's object, support, end effector, gripper, and arm configurations.
 
 | | |
 | --- | --- |
-| Dependencies | `ssrobot[mujoco,planning]`: MuJoCo 3.14.0, sscbirrt 3.16.0, ssik, sstsr; optionally `ssmjviser==1.0.1` |
+| Dependencies | `ssrobot[mujoco,planning]`: MuJoCo 4.0.1, sscbirrt 4.0.0, ssik, sstsr; optionally `ssmjviser==1.0.1` |
 | Configuration | 12 fields in `pick.toml` |
 | Application | 185 lines of code in `pick.py`, excluding blank lines, comments, and docstrings |
 | Startup commands | 3: install, clone, run (one more install for the view) |

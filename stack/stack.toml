@@ -9,7 +9,7 @@
 # and commit the regenerated locks and matrix; CI fails until they agree.
 
 # Nothing published after this instant is considered, so a resolution is repeatable.
-exclude_newer = "2026-11-19T00:00:00Z"
+exclude_newer = "2026-12-05T15:41:00Z"
 platform = "x86_64-manylinux_2_28"
 
 # Pinned by the reference application, examples/pick, not required by ssrobot.

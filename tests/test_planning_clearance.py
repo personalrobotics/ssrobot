@@ -72,13 +72,15 @@ def _lid(tmp: Path, gap: float) -> dict[str, Any]:
     scene.write_text(LID.format(z=FINGERTOP_Z + gap + 0.005))
     # The gap measured independently: the arm and the lid compiled here, at LEVEL.
     spec = mujoco.MjSpec.from_file(str(PACKAGE / "arm.xml"))
-    spec.attach(mujoco.MjSpec.from_file(str(scene)), frame=spec.worldbody.add_frame(), prefix="")
+    spec.attach(
+        mujoco.MjSpec.from_file(str(scene)), frame=spec.worldbody.add_frame(), prefix="scene/"
+    )
     model = spec.compile()
     data = mujoco.MjData(model)
     data.qpos[:3] = LEVEL
     data.qpos[3:5] = 0.02  # the fingers as the home keyframe leaves them
     mujoco.mj_kinematics(model, data)
-    lid = model.geom(model.body("lid").geomadr[0]).id
+    lid = model.geom(model.body("scene/lid").geomadr[0]).id
     fingers = [
         g for g in range(model.ngeom) if model.body(model.geom_bodyid[g]).name.endswith("_finger")
     ]

@@ -79,7 +79,9 @@ def _answers(scene: PlanningScene, q: tuple[float, ...]) -> dict[str, Any]:
 def _independent_tcp(snapshot: SceneSnapshot) -> list[float]:
     """The tcp's world pose at the snapshot, from a model compiled here, independently."""
     spec = mujoco.MjSpec.from_file(str(PACKAGE / "arm.xml"))
-    spec.attach(mujoco.MjSpec.from_file(str(SCENE)), frame=spec.worldbody.add_frame(), prefix="")
+    spec.attach(
+        mujoco.MjSpec.from_file(str(SCENE)), frame=spec.worldbody.add_frame(), prefix="scene/"
+    )
     model = spec.compile()
     data = mujoco.MjData(model)
     for joint, value in zip(snapshot.joints, snapshot.positions, strict=True):
