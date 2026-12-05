@@ -6,7 +6,7 @@
 [[robots]]
 name = "geodude"
 repository = "personalrobotics/geodude_assets"
-commit = "e9538a26553e10a9613f9a61af86cb9f63db144e"
+commit = "9b53f79af2dd68a6eb14a41afde77c989a99c5dc"
 module = "geodude_assets"
 package_root = "src/geodude_assets"
 # No keyframe: the package's MuJoCo profile starts it at "ready" (#95).
@@ -16,7 +16,7 @@ package_root = "src/geodude_assets"
 [robots.expect]
 # The reviewed semantic identity. Any change to the description, intended or not,
 # must update this fingerprint in review.
-fingerprint = "31c516cd500909b9f7425f5edd6c336f57e83ce2cd37897a7dd4e6d176f0445d"
+fingerprint = "7ffdc4e07f8931250486b653a887a625565041ea26703cf111b5dc7aaeebff24"
 model_format = "mjcf"
 license = "MIT"
 manipulators = 4
@@ -91,14 +91,14 @@ known = ["personalrobotics/geodude_assets#42: deep grasps whose inner links carr
 [[robots]]
 name = "ada"
 repository = "personalrobotics/ada_assets"
-commit = "0703586a91fd933b5b4ddf0257e804ab37002e75"
+commit = "fe6e46b26d2cac7943b08be549454e598b06f91e"
 module = "ada_assets"
 package_root = "src/ada_assets"
 # No keyframe: the package's MuJoCo profile starts it at "resting" (#95,
 # personalrobotics/ada_assets#17).
 
 [robots.expect]
-fingerprint = "68f60e917b191ee7683d8452985b29104cbd909afae2d929f06275d36458a0b3"
+fingerprint = "a77932b256b2b074e61b3f8338326d10507e38b992bfcf195ecad9334432b456"
 model_format = "mjcf"
 license = "MIT"
 manipulators = 1
@@ -171,13 +171,13 @@ duration_ns = 3_000_000_000
 [[robots]]
 name = "ada_hand"
 repository = "personalrobotics/ada_assets"
-commit = "0703586a91fd933b5b4ddf0257e804ab37002e75"
+commit = "fe6e46b26d2cac7943b08be549454e598b06f91e"
 module = "ada_assets.models"
 package_root = "src/ada_assets/models"
 # No keyframe: the package's MuJoCo profile starts it at "resting", fingers open.
 
 [robots.expect]
-fingerprint = "b85614e24ec37431acdb9f02f2f338de119b06b514e6785ac385e29b5bd0bd5f"
+fingerprint = "76ec19f297482b39ff1f8b234be3ed49d2f31226987ea0804381cbbecd65932a"
 model_format = "mjcf"
 license = "MIT"
 manipulators = 1
