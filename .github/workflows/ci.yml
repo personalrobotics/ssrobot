@@ -207,6 +207,17 @@ jobs:
       - name: Both reference packages are authored from their models with the installed commands
         working-directory: ${{ runner.temp }}
         run: $GITHUB_WORKSPACE/clean/bin/python -P $GITHUB_WORKSPACE/scripts/author_reference_packages.py --out $GITHUB_WORKSPACE/artifacts/installed-conformance/authoring --ssrobot $GITHUB_WORKSPACE/clean/bin/ssrobot
+      - name: The authoring guide's example loads an authored reference package's wheel by its installed name
+        working-directory: ${{ runner.temp }}
+        run: |
+          uv venv --no-project clean-authored
+          uv pip install --python clean-authored "$(echo $GITHUB_WORKSPACE/dist/*.whl)" "$GITHUB_WORKSPACE"/artifacts/installed-conformance/authoring/mujoco_arm/mujoco_arm_robot-*.whl
+          sed -n '/^## Installing and loading the package/,/^## /p' "$GITHUB_WORKSPACE/docs/authoring.md" | sed -n '/^```python$/,/^```$/{p;/^```$/q;}' | sed '1d;$d' | sed 's/"my_robot"/"mujoco_arm_robot"/' > installed_example.py
+          clean-authored/bin/python -P installed_example.py | tee installed_example.txt
+          # The name and fingerprint it prints are those inspect reads for the installed module.
+          read -r name fingerprint < installed_example.txt
+          clean-authored/bin/ssrobot inspect mujoco_arm_robot | tee inspect_installed.txt
+          sed -n 2p inspect_installed.txt | grep -q "^robot $name  description $fingerprint "
       - name: Conformance from the installed wheel
         working-directory: ${{ runner.temp }}
         run: $GITHUB_WORKSPACE/clean/bin/python -m ssrobot.conformance --out $GITHUB_WORKSPACE/artifacts/installed-conformance
