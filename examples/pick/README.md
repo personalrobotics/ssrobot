@@ -9,10 +9,10 @@ types.
 
 ## Run it
 
-Until ssrobot is released, install it from GitHub with its MuJoCo and planning extras:
+Install ssrobot with its MuJoCo and planning extras, then run the example from a checkout:
 
 ```sh
-pip install "ssrobot[mujoco,planning] @ git+https://github.com/personalrobotics/ssrobot"
+pip install "ssrobot[mujoco,planning]"
 git clone https://github.com/personalrobotics/ssrobot
 python ssrobot/examples/pick/pick.py --out pick-run
 ```
