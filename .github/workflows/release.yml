@@ -7,7 +7,8 @@ name: Release
 #                      GitHub Release with the files, their checksums, and the report
 #   manual run         verify only; publishes to TestPyPI only when asked
 #
-# To release: in a pull request, set the version in pyproject.toml, relock (`uv lock`),
+# To release: in a pull request, set the version in pyproject.toml and the tag its PyPI
+# description links to (`v` plus the version, in the fancy-pypi-readme substitutions), relock (`uv lock`),
 # regenerate conformance/ (`python -m ssrobot.mujoco.conformance --out DIR`, then copy its
 # three runs over conformance/: the committed run records ssrobot's version), and, for a
 # release, date its CHANGELOG.md section. After it merges, tag that commit on main with an
