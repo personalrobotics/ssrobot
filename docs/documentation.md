@@ -32,10 +32,11 @@ The user-facing explanation follows five ideas.
    ownership, execution states, and evidence. They are not forced into one algorithmic
    interface.
 
-The README presents these ideas in this order, followed by one complete example, an
-honest statement of current capabilities, the surrounding packages, and links to
-further detail. A new top-level section should strengthen this sequence rather than
-interrupt it.
+The README opens with what ssrobot is, then installation, the demonstration, and one
+short complete example that a reader can change and run before learning these ideas. It
+then presents the ideas in this order, followed by an honest statement of current
+capabilities, the surrounding packages, and links to further detail. A new top-level
+section should strengthen this sequence rather than interrupt it.
 
 ## Runtime and context
 
