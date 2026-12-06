@@ -7,9 +7,11 @@ name: Release
 #                      GitHub Release with the files, their checksums, and the report
 #   manual run         verify only; publishes to TestPyPI only when asked
 #
-# To release: set the version in pyproject.toml (and, for a release, date its CHANGELOG.md
-# section) in a pull request; after it merges, tag that commit on main with an annotated
-# tag `git tag -a vX.Y.Z[rcN]` and push the tag. Each publish job waits in its protected
+# To release: in a pull request, set the version in pyproject.toml, relock (`uv lock`),
+# regenerate conformance/ (`python -m ssrobot.mujoco.conformance --out DIR`, then copy its
+# three runs over conformance/: the committed run records ssrobot's version), and, for a
+# release, date its CHANGELOG.md section. After it merges, tag that commit on main with an
+# annotated tag `git tag -a vX.Y.Z[rcN]` and push the tag. Each publish job waits in its protected
 # environment (testpypi or pypi) until a maintainer approves it.
 #
 # Verification is CI itself (ci.yml, called below) on the tagged commit: it builds the sdist
