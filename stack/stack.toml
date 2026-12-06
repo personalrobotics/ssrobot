@@ -32,5 +32,5 @@ resolution = "highest"
 # tests run there. Its tests' robot packages are fixtures, at the commits it pins.
 [downstream.ssgrasping]
 repository = "personalrobotics/ssgrasping"
-commit = "4d4ebda2a6ce6b88200a46d8faa9b791cec81ba0"
+commit = "0fc4870a3b501273283606ce4cc135a6413dff0d"
 stack = "newest"
