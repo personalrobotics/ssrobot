@@ -318,6 +318,10 @@ jobs:
   # published files, their checksums, and the complete report.
   github-release:
     needs: [guard, publish-pypi, installed]
+    # `installed` runs with always(), after the skipped TestPyPI job. Without its own
+    # condition this job inherits success(), which a skipped ancestor fails, so it is
+    # skipped (v0.1.0's run, 47689701194).
+    if: always() && needs.publish-pypi.result == 'success' && needs.installed.result == 'success'
     runs-on: ubuntu-latest
     permissions:
       contents: write # create the release
