@@ -15,7 +15,7 @@ verified within those ranges.
 | sscbirrt | extra `mujoco`, `planning` | `sscbirrt[mujoco]==4.0.0, sscbirrt[ssik]==4.0.0` | 4.0.0 | 4.0.0 |
 | ssik | installed with the above | - | 8.2.0 | 8.2.0 |
 | sstsr | extra `planning` | `sstsr>=4,<5` | 4.0.0 | 4.5.0 |
-| ssmjviser | reference application | `ssmjviser==1.0.1` | 1.0.1 | 1.0.1 |
+| ssmjviser | reference application | `ssmjviser==1.3.0` | 1.3.0 | 1.3.0 |
 | numpy | installed with the above | - | 2.4.6 | 2.5.5 |
 | scipy | installed with the above | - | 1.17.1 | 1.18.1 |
 | ssgrasping | downstream check | - | - | `0fc4870` |

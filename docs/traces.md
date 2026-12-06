@@ -95,8 +95,11 @@ promising more than the evidence contains.
    with `pip install ssmjviser`, verifies a run bundle, rebuilds its MuJoCo world without
    opening a runtime, applies the recorded snapshots, and produces a recording for
    Viser's browser player:
-   `python -m mj_viser.integrations.ssrobot.replay BUNDLE OUT`. It shows the snapshots at
-   the cadence the application captured; it does not invent intermediate state. A run
+   `python -m mj_viser.integrations.ssrobot.replay BUNDLE OUT`. Then
+   `python -m mj_viser.playback OUT/recording.viser` (ssmjviser 1.3 or later) serves the
+   recording and prints the URL that opens it, with play, pause, and a timeline to scrub.
+   Playback reads the recording only. The recording shows the snapshots at the cadence
+   the application captured; it does not invent intermediate state. A run
    that captured one snapshot replays as one still frame, so `python -m ssrobot.demo`
    captures one every 50 ms of the motion.
 3. **Exercise a runtime contract deterministically.** `ReplayRuntime` executes an

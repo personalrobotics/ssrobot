@@ -37,7 +37,8 @@ python -m ssrobot.demo
 It plans and executes the motion below and writes the trace, a run bundle, and a report
 of every identity and choice to a new `ssrobot-demo` directory. `--seed` sets the
 planner's seed; the same seed gives the same report. Its last lines say how to verify the
-bundle and how to replay it in a browser with ssmjviser
+bundle, and how to watch the motion in a browser with ssmjviser: one command converts
+the bundle to a recording, and a second serves it with a timeline to play and scrub
 ([three meanings of replay](docs/traces.md#three-meanings-of-replay)).
 
 The [supported stack](docs/stack.md) lists the releases of MuJoCo, sscbirrt, sstsr, and

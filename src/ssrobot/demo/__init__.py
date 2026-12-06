@@ -36,6 +36,8 @@ MAX_TICKS = 5_000
 SNAPSHOT_EVERY = 25
 """Ticks between the snapshots recorded while the arm moves: 50 ms of simulated time."""
 EXTRAS = "ssrobot[mujoco,planning]"
+# The first ssmjviser with a playback command (mj_viser.playback).
+VIEWER = 'pip install "ssmjviser>=1.3"'
 DOCS = "https://github.com/personalrobotics/ssrobot/blob/main/docs"
 BACKENDS = ("mujoco", "sscbirrt", "ssik", "tsr")
 """The top-level modules those extras install (sstsr installs ``tsr``)."""
@@ -167,8 +169,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     print(f"  report  {out / 'report.json'}")
     code = f"import ssrobot; print(len(ssrobot.open_bundle({str(out / 'bundle')!r}).records))"
     print(f"verify and read it: {shlex.join([sys.executable, '-c', code])}")
-    replay = [sys.executable, "-m", "mj_viser.integrations.ssrobot.replay"]
-    replay += [str(out / "bundle"), str(out / "replay")]
-    print(f"replay it in a browser (pip install ssmjviser): {shlex.join(replay)}")
+    convert = [sys.executable, "-m", "mj_viser.integrations.ssrobot.replay"]
+    convert += [str(out / "bundle"), str(out / "replay")]
+    play = [sys.executable, "-m", "mj_viser.playback", str(out / "replay" / "recording.viser")]
+    print(f"watch it in a browser ({VIEWER}), in two steps:")
+    print(f"  1. convert the bundle to a recording: {shlex.join(convert)}")
+    print(f"  2. play the recording, then open the URL it prints: {shlex.join(play)}")
     print(f"  more: {DOCS}/traces.md#three-meanings-of-replay")
     return 0 if report["outcome"] == "succeeded" else 1
