@@ -161,7 +161,10 @@ jobs:
           section | sed -n '/^```python$/,/^```$/{p;/^```$/q;}' | sed '1d;$d' > refused_example.py
           section | sed -n '/^```text$/,/^```$/{p;/^```$/q;}' | sed '1d;$d' > refused_documented.txt
           "$GITHUB_WORKSPACE/clean-planning/bin/python" -P refused_example.py | tee refused_example.txt
-          diff refused_documented.txt refused_example.txt
+          # The witness's segment and depth vary with the platform's floating point; the
+          # outcomes, the failed check, and the contact pair do not.
+          mask() { sed -E 's/segment [0-9]+ at [0-9.e-]+ \(([^ ]+) -?[0-9.]+ mm\)/segment N at F (\1 D mm)/' "$1"; }
+          diff <(mask refused_documented.txt) <(mask refused_example.txt)
           mkdir -p "$GITHUB_WORKSPACE/artifacts/installed-conformance/refused-example"
           cp refused_example.py refused_example.txt "$GITHUB_WORKSPACE/artifacts/installed-conformance/refused-example/"
       - name: The reference application runs from the installed wheel as documented, the same twice and with the released viewer

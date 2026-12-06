@@ -359,7 +359,7 @@ with ssrobot.RobotContext(package.description, MujocoRuntime(package, scene=scen
     move(ctx, home, clearance_m=0.005)
 ```
 
-It prints:
+It prints, on macOS arm64:
 
 ```text
 (-0.6, -0.4, 0.0) 0.0 succeeded
@@ -380,6 +380,9 @@ message names each failed check (the table in *Compiling a plan*, below):
   waypoint 308 to waypoint 309.
 - `left_finger/box -0.56 mm` is the contact, between the left finger and the box, and
   its signed distance: negative is penetration.
+
+The segment and depth depend on the platform's floating point (on Linux x86-64, segment
+306 and -0.16 mm); the outcomes, the failed check, and the contact do not.
 
 A contact this shallow says the motion passes the box with no margin. Repeating the
 request gives the same plan and the same refusal, so the response is a new request.
