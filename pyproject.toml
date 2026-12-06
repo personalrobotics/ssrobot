@@ -48,8 +48,10 @@ requires = ["hatchling>=1.27", "hatch-fancy-pypi-readme==25.1.0"]  # 1.27: PEP 6
 build-backend = "hatchling.build"
 
 # PyPI resolves no relative paths: the long description is the README with its images
-# taken from raw.githubusercontent.com and its links from github.com, on main.
-# scripts/release/check_readme.py checks the result.
+# taken from raw.githubusercontent.com and its links from github.com, at the release's
+# tag, so a published page never changes. The tag is "v" plus the version: change them
+# together. PyPI also drops <source>, so it shows each figure's phone layout, which reads
+# at any width. scripts/release/check_readme.py checks the result.
 [tool.hatch.metadata.hooks.fancy-pypi-readme]
 content-type = "text/markdown"
 
@@ -57,20 +59,24 @@ content-type = "text/markdown"
 path = "README.md"
 
 [[tool.hatch.metadata.hooks.fancy-pypi-readme.substitutions]]
+pattern = '(<img [^>]*src="docs/figures/[\w-]+)(?<!-narrow)\.svg"'
+replacement = '\1-narrow.svg"'
+
+[[tool.hatch.metadata.hooks.fancy-pypi-readme.substitutions]]
 pattern = '(src|srcset)="(?!https?://)([^"]+)"'
-replacement = '\1="https://raw.githubusercontent.com/personalrobotics/ssrobot/main/\2"'
+replacement = '\1="https://raw.githubusercontent.com/personalrobotics/ssrobot/v0.1.0rc1/\2"'
 
 [[tool.hatch.metadata.hooks.fancy-pypi-readme.substitutions]]
 pattern = '(!\[[^\]]*\]\()(?!https?://)([^)]+)\)'
-replacement = '\1https://raw.githubusercontent.com/personalrobotics/ssrobot/main/\2)'
+replacement = '\1https://raw.githubusercontent.com/personalrobotics/ssrobot/v0.1.0rc1/\2)'
 
 [[tool.hatch.metadata.hooks.fancy-pypi-readme.substitutions]]
 pattern = '\]\(#([^)]+)\)'
-replacement = '](https://github.com/personalrobotics/ssrobot#\1)'
+replacement = '](https://github.com/personalrobotics/ssrobot/blob/v0.1.0rc1/README.md#\1)'
 
 [[tool.hatch.metadata.hooks.fancy-pypi-readme.substitutions]]
 pattern = '\]\((?!https?://|#)([^)]+)\)'
-replacement = '](https://github.com/personalrobotics/ssrobot/blob/main/\1)'
+replacement = '](https://github.com/personalrobotics/ssrobot/blob/v0.1.0rc1/\1)'
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/ssrobot"]
