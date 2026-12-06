@@ -97,6 +97,7 @@ blocking undocumented decision.
 | Pass | Release candidate | Participants | Report |
 | --- | --- | --- | --- |
 | Pilot | `8296d5e` | Agents, not people: one per path | [pilot.md](pilot.md) |
+| Candidate rerun (#34) | `0.1.0rc1` (`f1299ee`) | An agent, not a person: the three rehearsal steps | [rc1-rerun.md](rc1-rerun.md) |
 | First | | | |
 | Second | | | |
 
