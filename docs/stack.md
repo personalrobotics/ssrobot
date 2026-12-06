@@ -18,7 +18,7 @@ verified within those ranges.
 | ssmjviser | reference application | `ssmjviser==1.3.0` | 1.3.0 | 1.3.0 |
 | numpy | installed with the above | - | 2.4.6 | 2.5.5 |
 | scipy | installed with the above | - | 1.17.1 | 1.18.1 |
-| ssgrasping | downstream check | - | - | `0fc4870` |
+| ssgrasping | downstream check | - | - | `b8ff427` |
 <!-- stack:end -->
 
 Each column is a stack: one exact set of releases, locked with every artifact hash in
