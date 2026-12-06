@@ -81,10 +81,12 @@ replacement = '](https://github.com/personalrobotics/ssrobot/blob/v0.1.0/\1)'
 [tool.hatch.build.targets.wheel]
 packages = ["src/ssrobot"]
 
-# The demo's robot and scene (ssrobot.demo), from the one copy under examples.
+# The demo's robots and scenes (ssrobot.demo.example_files), from the one copy under examples.
 [tool.hatch.build.targets.wheel.force-include]
 "examples/packages/mujoco_arm" = "ssrobot/demo/robot"
 "examples/scenes/pedestal.xml" = "ssrobot/demo/scene/pedestal.xml"
+"examples/packages/ur5_like" = "ssrobot/demo/ur5_like"
+"examples/scenes/table.xml" = "ssrobot/demo/scene/table.xml"
 
 [tool.ruff]
 line-length = 100

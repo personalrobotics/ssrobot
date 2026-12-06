@@ -1,0 +1,25 @@
+<!-- Included by arm.xml.
+
+     Arm: every joint gets the same closed loop, a critically damped (zeta = 1) 5 Hz
+     servo (w = 2*pi*5 rad/s): kp = J*w^2 and kv = 2*zeta*J*w, where J is the largest
+     diagonal of the joint-space inertia over 2000 seeded configurations, armature and
+     the gripper included (scripts/derive_ur5_like_gains.py). Equal w and zeta give every joint the same
+     velocity lag, 2*zeta/w = 64 ms, so a commanded path is followed late rather than
+     off its shape. Gravity is compensated by the bodies' gravcomp, not by the servos.
+
+     Fingers: each servo closes at most at the declared 0.1 m/s from fully open
+     (kv = kp * 0.04 m / 0.1 m/s, overdamped), and squeezes a 5 cm object with
+     kp * 0.024 m = 9.6 N per finger, about 20 times the 0.49 N two pads at friction 1 need
+     to hold 0.1 kg. -->
+<mujoco>
+  <actuator>
+    <position name="shoulder_pan" joint="shoulder_pan" kp="3973" kv="253" ctrlrange="-6.283185307179586 6.283185307179586"/>
+    <position name="shoulder_lift" joint="shoulder_lift" kp="3801" kv="242" ctrlrange="-6.283185307179586 6.283185307179586"/>
+    <position name="elbow" joint="elbow" kp="816" kv="52" ctrlrange="-3.141592653589793 3.141592653589793"/>
+    <position name="wrist_1" joint="wrist_1" kp="44.6" kv="2.84" ctrlrange="-6.283185307179586 6.283185307179586"/>
+    <position name="wrist_2" joint="wrist_2" kp="33.3" kv="2.12" ctrlrange="-6.283185307179586 6.283185307179586"/>
+    <position name="wrist_3" joint="wrist_3" kp="25.3" kv="1.61" ctrlrange="-6.283185307179586 6.283185307179586"/>
+    <position name="left_finger" joint="left_finger_joint" ctrlrange="0 0.04" kp="400" kv="160"/>
+    <position name="right_finger" joint="right_finger_joint" ctrlrange="0 0.04" kp="400" kv="160"/>
+  </actuator>
+</mujoco>

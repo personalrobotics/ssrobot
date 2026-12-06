@@ -34,6 +34,13 @@ with ssrobot.RobotContext(package.description, runtime) as ctx:
 runtime.mapping                 # how the package was resolved and bound, once opened
 ```
 
+The wheel also carries a second example robot for grasping: `example_files("ur5_like")`
+returns a six-joint arm with UR5's kinematics and a parallel gripper, and a table scene
+with a 5 cm box on it (`examples/packages/ur5_like` and `examples/scenes/table.xml` in a
+clone). The three-joint arm cannot move its hand in a straight line at a fixed
+orientation; this one can, as ssgrasping's approach and lift need. It is built from
+primitive shapes, and `scripts/derive_ur5_like_gains.py` derives its servo gains.
+
 Without the extra, `import ssrobot.mujoco` fails with an `ImportError` that names it.
 Core `ssrobot` never imports MuJoCo, and the dependency gate checks both rules.
 

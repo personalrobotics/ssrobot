@@ -1,0 +1,119 @@
+# A UR5-like arm with a parallel gripper that runs in MujocoRuntime: see arm.xml.
+# Written by `ssrobot init`, then completed by hand: the profile,
+# configurations, rate limits, and gripper calibration below.
+schema = "ssrobot.package"
+version = 1
+robot = "ur5_like"
+canonical_model = "mjcf"
+
+[[models]]
+name = "mjcf"
+format = "mjcf"
+path = "arm.xml"
+
+[[profiles]]
+name = "sim"
+runtime = "mujoco"
+path = "mujoco.toml"
+
+[[semantics.groups]]
+name = "arm"
+joints = ["shoulder_pan", "shoulder_lift", "elbow", "wrist_1", "wrist_2", "wrist_3"]
+
+# UR's home, in UR5's own joint angles: elbow up, the hand pointing straight down.
+# arm.xml's keyframe of the same name must agree, and mujoco.toml starts there.
+[[semantics.configurations]]
+name = "home"
+group = "arm"
+positions = [0.0, -1.5707963267948966, 1.5707963267948966, -1.5707963267948966, -1.5707963267948966, 0.0]
+
+# MJCF cannot express velocity or acceleration limits, so the package declares them:
+# UR5's 180 deg/s on every joint, 5 rad/s^2 as the example arm's, and 0.1 m/s fingers.
+[[semantics.joint_limits]]
+joint = "shoulder_pan"
+velocity = 3.141592653589793
+acceleration = 5.0
+
+[[semantics.joint_limits]]
+joint = "shoulder_lift"
+velocity = 3.141592653589793
+acceleration = 5.0
+
+[[semantics.joint_limits]]
+joint = "elbow"
+velocity = 3.141592653589793
+acceleration = 5.0
+
+[[semantics.joint_limits]]
+joint = "wrist_1"
+velocity = 3.141592653589793
+acceleration = 5.0
+
+[[semantics.joint_limits]]
+joint = "wrist_2"
+velocity = 3.141592653589793
+acceleration = 5.0
+
+[[semantics.joint_limits]]
+joint = "wrist_3"
+velocity = 3.141592653589793
+acceleration = 5.0
+
+[[semantics.joint_limits]]
+joint = "left_finger_joint"
+velocity = 0.1
+
+[[semantics.joint_limits]]
+joint = "right_finger_joint"
+velocity = 0.1
+
+[[semantics.grippers]]
+name = "gripper"
+frame = "gripper"
+joints = ["left_finger_joint", "right_finger_joint"]
+# Where the fingers settle when commanded fully open from closed, and fully closed on
+# nothing from open, in joint order. Measured from home, where the slides are horizontal:
+#   python -m ssrobot.mujoco.calibrate examples/packages/ur5_like --configuration home --out DIR
+open_positions = [0.03999997640772597, 0.03999997640772597]
+closed_positions = [2.359227404851353e-08, 2.359227404855667e-08]
+
+[[semantics.manipulators]]
+name = "arm"
+group = "arm"
+base_frame = "base"
+tool_frame = "flange"
+end_effector = "hand"
+
+[[semantics.end_effectors]]
+name = "hand"
+frame = "tcp"
+gripper = "gripper"
+
+[[semantics.commands]]
+component = "arm"
+kind = "joint"
+mode = "position"
+
+[[semantics.commands]]
+component = "arm"
+kind = "joint_trajectory"
+
+[[semantics.commands]]
+component = "gripper"
+kind = "gripper"
+
+[[semantics.channels]]
+name = "arm_q"
+quantity = "joint_position"
+source = "arm"
+shape = [6]
+dtype = "float64"
+privileged = false
+
+[[semantics.channels]]
+name = "gripper_opening"
+quantity = "gripper_opening"
+source = "gripper"
+shape = [1]
+dtype = "float64"
+privileged = false

@@ -168,6 +168,16 @@ jobs:
           "$python" -P -c "import json, ssrobot; m = json.load(open('calibrate/mujoco_arm.json'))['grippers']['gripper']; g = ssrobot.load_installed_package('ssrobot.demo.robot').description.gripper('gripper'); assert all(abs(a - b) <= 1e-6 for k in ('open_positions', 'closed_positions') for a, b in zip(getattr(g, k), m[k], strict=True)), m; print('matches the declaration')"
           mkdir -p "$GITHUB_WORKSPACE/artifacts/installed-conformance/calibrate"
           cp -R calibrate/. calibrate.txt "$GITHUB_WORKSPACE/artifacts/installed-conformance/calibrate/"
+      - name: The UR5-like example robot passes doctor, matches its gripper calibration, and makes a grasp's straight approach
+        working-directory: ${{ runner.temp }}
+        run: |
+          python="$GITHUB_WORKSPACE/clean-planning/bin/python"
+          "$GITHUB_WORKSPACE/clean-planning/bin/ssrobot" doctor "$("$python" -P -c 'import ssrobot.demo; print(ssrobot.demo.example_files("ur5_like")[0])')" | tee ur5-doctor.txt
+          "$python" -P -m ssrobot.mujoco.calibrate ssrobot.demo.ur5_like --configuration home --out ur5-calibrate | tee ur5-calibrate.txt
+          "$python" -P -c "import json, ssrobot; m = json.load(open('ur5-calibrate/ur5_like.json'))['grippers']['gripper']; g = ssrobot.load_installed_package('ssrobot.demo.ur5_like').description.gripper('gripper'); assert all(abs(a - b) <= 1e-6 for k in ('open_positions', 'closed_positions') for a, b in zip(getattr(g, k), m[k], strict=True)), m; print('matches the declaration')"
+          "$python" -P "$GITHUB_WORKSPACE/scripts/check_ur5_like.py" | tee ur5-approach.txt
+          mkdir -p "$GITHUB_WORKSPACE/artifacts/installed-conformance/ur5_like"
+          cp -R ur5-calibrate ur5-doctor.txt ur5-calibrate.txt ur5-approach.txt "$GITHUB_WORKSPACE/artifacts/installed-conformance/ur5_like/"
       - name: The README's planning example runs from the installed wheel, and its trace is kept
         working-directory: ${{ github.workspace }}
         run: |
