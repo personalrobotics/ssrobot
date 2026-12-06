@@ -295,8 +295,8 @@ runtime will execute. Preparation samples the trajectory at the period declared 
 runtime's trajectory contract and validates that command again. The two validations
 examine the motion at different points, so a plan that was valid when planned can still
 be refused when prepared. A caller that simply executes the plan learns this at
-execution. A caller choosing among several plans needs to learn it while another choice
-is still available.
+execution (*When a plan is refused*, below). A caller choosing among several plans needs
+to learn it while another choice is still available.
 
 `ctx.prepare(plan, *, planner, processor=None)` performs the first step of `execute` by
 itself. It applies the same checks and returns the `PreparedTrajectory`, but it submits
@@ -315,6 +315,86 @@ same way. When the plan is prepared again or executed, the context reuses the st
 validation of the command only after confirming that it answers exactly the same
 request, source trajectory, trajectory contract, command, and validator. Otherwise the
 command is validated again. The remaining readiness checks are always repeated.
+
+## When a plan is refused
+
+A successful plan is not yet a command the runtime will accept. This example, from the
+installed wheel with the `mujoco` and `planning` extras, moves the example arm out over
+its pedestal and tries to bring it back to the zero configuration:
+
+```python
+import ssrobot
+import ssrobot.demo
+from ssrobot.mujoco import MujocoRuntime
+from ssrobot.planning import CBiRRT
+
+package_dir, scene = ssrobot.demo.example_files()
+package = ssrobot.load_package(package_dir)
+planner = CBiRRT(package.description)
+home = package.description.configuration("home").positions
+
+
+def move(ctx, goal, clearance_m=0.0):
+    """Plan to goal and execute the plan, or print why not. A refusal moves nothing."""
+    plan = ctx.manipulator().plan_to_configuration(
+        goal, planner=planner, velocity_scaling=0.5, clearance_m=clearance_m
+    )
+    if not plan.succeeded:
+        print(goal, clearance_m, plan.status.value, plan.diagnostics[0].code)
+        return
+    try:
+        execution = ctx.execute(plan, planner=planner)
+    except ssrobot.ValidationError as e:
+        if e.code != "execution_unready":
+            raise
+        print(goal, clearance_m, e.code, e.message)
+        return
+    print(goal, clearance_m, ctx.run_until(execution, max_ticks=5_000).state.value)
+
+
+with ssrobot.RobotContext(package.description, MujocoRuntime(package, scene=scene)) as ctx:
+    move(ctx, (-0.6, -0.4, 0.0))
+    move(ctx, (0.0, 0.0, 0.0))
+    move(ctx, (0.0, 0.0, 0.0), clearance_m=0.005)
+    move(ctx, home, clearance_m=0.005)
+```
+
+It prints, on macOS arm64:
+
+```text
+(-0.6, -0.4, 0.0) 0.0 succeeded
+(0.0, 0.0, 0.0) 0.0 execution_unready compiled_motion: the command as executed: collision at segment 308 at 1 (left_finger/box -0.56 mm)
+(0.0, 0.0, 0.0) 0.005 infeasible all_goal_configurations_in_collision
+(0.5, -1.0, 0.25) 0.005 succeeded
+```
+
+The first motion runs. The second plan succeeds, but `execute` refuses it with
+`execution_unready` before submitting anything, and the robot stays where it is. The
+message names each failed check (the table in *Compiling a plan*, below):
+
+- `compiled_motion` is the check that failed. The planner's validator found the plan's
+  trajectory valid. The command compiled from it, sampled at the runtime's period and
+  run as straight lines between the samples, passes slightly closer to the box, so the
+  same validator finds a collision in it.
+- `segment 308 at 1` is where: the end of the command's segment 308, which runs from
+  waypoint 308 to waypoint 309.
+- `left_finger/box -0.56 mm` is the contact, between the left finger and the box, and
+  its signed distance: negative is penetration.
+
+The segment and depth depend on the platform's floating point (on Linux x86-64, segment
+306 and -0.16 mm); the outcomes, the failed check, and the contact do not.
+
+A contact this shallow says the motion passes the box with no margin. Repeating the
+request gives the same plan and the same refusal, so the response is a new request.
+Replanning under a clearance (*Clearance*, above) asks for motions that keep that
+distance from the box. Here it shows that the zero configuration itself is within 5 mm
+of the box: the plan is `infeasible`, and its diagnostic says that every goal
+configuration is in collision. A goal known to be clear, such as the package's `home`
+configuration where the session started, gives a plan whose command passes at the same
+5 mm clearance, and it runs.
+
+`ctx.prepare` gives the same refusal without executing, for a caller that wants to
+choose among plans first. CI runs this example from the installed wheel.
 
 ## Racing: chains
 

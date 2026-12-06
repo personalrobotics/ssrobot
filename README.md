@@ -23,6 +23,80 @@ and execution contracts that those systems share. Today it plans and executes mo
 MuJoCo and records and replays them; learned policies and physical hardware are planned
 ([current capabilities](#current-capabilities)).
 
+## Planning and execution in MuJoCo
+
+The package carries a small example arm and scene, so the first planned motion needs no
+checkout. Until ssrobot is released, install it from GitHub with its MuJoCo and
+planning extras, then run the demonstration:
+
+```sh
+pip install "ssrobot[mujoco,planning] @ git+https://github.com/personalrobotics/ssrobot"
+python -m ssrobot.demo
+```
+
+It plans and executes the motion below and writes the trace, a run bundle, and a report
+of every identity and choice to a new `ssrobot-demo` directory. `--seed` sets the
+planner's seed; the same seed gives the same report. Its last lines say how to verify the
+bundle and how to replay it in a browser with ssmjviser
+([three meanings of replay](docs/traces.md#three-meanings-of-replay)).
+
+The [supported stack](docs/stack.md) lists the releases of MuJoCo, sscbirrt, sstsr, and
+ssmjviser verified together, and the support policy.
+
+The shortest program that does the same loads the example robot package, opens a
+MuJoCo session, plans to `GOAL`, executes the plan after it is checked, and reads the
+resulting trace. It runs in that same environment:
+
+```python
+import ssrobot
+import ssrobot.demo
+from ssrobot.mujoco import MujocoRuntime
+from ssrobot.planning import CBiRRT
+
+GOAL = (-0.6, -0.4, 0.0)  # shoulder, elbow, and wrist, in radians
+
+# The example arm's package directory and scene, as installed with ssrobot.
+package_dir, scene = ssrobot.demo.example_files()
+package = ssrobot.load_package(package_dir)
+runtime = MujocoRuntime(package, scene=scene)
+planner = CBiRRT(package.description)
+
+with ssrobot.JsonlTrace("run/trace.jsonl") as trace, ssrobot.RobotContext(
+    package.description, runtime, sinks=[trace]
+) as ctx:
+    arm = ctx.manipulator()
+    plan = arm.plan_to_configuration(GOAL, planner=planner, velocity_scaling=0.5)
+    execution = ctx.execute(plan, planner=planner)
+    status = ctx.run_until(execution, max_ticks=5_000)
+    print(status.state.value, plan.backend, round(plan.trajectory.duration, 2), "s")
+
+records = ssrobot.read_trace("run/trace.jsonl")
+print(len(records), "trace records:", sorted({record.kind.value for record in records}))
+```
+
+It prints `succeeded native 1.01 s` and the kinds of record the trace contains. It needs
+no checkout; the installed-wheel CI job runs this same example from the built
+distribution. To work on ssrobot itself, clone it and run `uv sync`, which installs the
+same extras with the development tools.
+
+Change `GOAL` and run it again. `execute` refuses a plan that cannot run with
+`execution_unready`, before anything moves. That is either a plan whose `status` is not
+`succeeded`, such as `infeasible` for a goal in collision, or a successful plan whose
+command, compiled for the runtime, fails its check.
+[When a plan is refused](docs/planning.md#when-a-plan-is-refused) shows how to read the
+refusal and choose another goal or a clearance.
+
+The runtime, context, manipulator, planner, plan, and execution are explicit because
+each names a decision that becomes part of the evidence. The `plan_to_configuration`
+call captures the state it plans from as a snapshot; pass one explicitly when several
+plans must describe exactly the same world (*Snapshots and planning*, below). See
+[ordinary planning](docs/planning.md#ordinary-planning) for the supported goals and
+execution choices.
+
+[`examples/pick`](examples/pick) is the same structure as a complete application: it
+picks a box with the example arm, every choice in one configuration file, and can be
+followed live in a browser with ssmjviser.
+
 ## Robot packages
 
 No established model format contains everything an application needs. MJCF provides
@@ -129,78 +203,6 @@ architecture, and operator interfaces remain in the packages that implement them
 Planning and MuJoCo execution are implemented today. Learned-policy execution is M6,
 physical deployment is M7, and teleoperation is not yet scheduled. The common
 boundary does not imply that every decision source or runtime is already supported.
-
-## Planning and execution in MuJoCo
-
-The package carries a small example arm and scene, so the first planned motion needs no
-checkout. Until ssrobot is released, install it from GitHub with its MuJoCo and
-planning extras, then run the demonstration:
-
-```sh
-pip install "ssrobot[mujoco,planning] @ git+https://github.com/personalrobotics/ssrobot"
-python -m ssrobot.demo
-```
-
-It plans and executes the motion below and writes the trace, a run bundle, and a report
-of every identity and choice to a new `ssrobot-demo` directory. `--seed` sets the
-planner's seed; the same seed gives the same report. Its last lines say how to verify the
-bundle and how to replay it in a browser with ssmjviser
-([three meanings of replay](docs/traces.md#three-meanings-of-replay)).
-
-The [supported stack](docs/stack.md) lists the releases of MuJoCo, sscbirrt, sstsr, and
-ssmjviser verified together, and the support policy.
-
-The following example, which runs in that same environment, loads the example robot
-package, constructs a MuJoCo session, plans from
-an explicit snapshot, executes the result after preparation and validation, and reads
-the resulting trace:
-
-```python
-import ssrobot
-import ssrobot.demo
-from ssrobot.mujoco import MujocoRuntime
-from ssrobot.planning import CBiRRT
-
-# The example arm's package directory and scene, as installed with ssrobot.
-package_dir, scene = ssrobot.demo.example_files()
-package = ssrobot.load_package(package_dir)
-runtime = MujocoRuntime(package, scene=scene)
-planner = CBiRRT(package.description)
-
-with ssrobot.JsonlTrace("run/trace.jsonl") as trace, ssrobot.RobotContext(
-    package.description, runtime, sinks=[trace]
-) as ctx:
-    arm = ctx.manipulator()
-    snapshot = ctx.snapshot()
-    plan = arm.plan_to_configuration(
-        (-0.6, -0.4, 0.0),
-        snapshot=snapshot,
-        planner=planner,
-        velocity_scaling=0.5,
-    )
-    execution = ctx.execute(plan, planner=planner)
-    status = ctx.run_until(execution, max_ticks=5_000)
-    print(status.state.value, plan.backend, round(plan.trajectory.duration, 2), "s")
-
-records = ssrobot.read_trace("run/trace.jsonl")
-print(len(records), "trace records:", sorted({record.kind.value for record in records}))
-```
-
-It prints `succeeded native 1.01 s` and the kinds of record the trace contains. It needs
-no checkout; the installed-wheel CI job runs this same example from the built
-distribution. To work on ssrobot itself, clone it and run `uv sync`, which installs the
-same extras with the development tools.
-
-The runtime, context, manipulator, planner, snapshot, plan, and execution are explicit
-because each names a decision that becomes part of the evidence. For compact code, a
-`plan_to_*` call can capture its own snapshot. Pass one explicitly when several plans
-must describe exactly the same world. See
-[ordinary planning](docs/planning.md#ordinary-planning) for the supported goals and
-execution choices.
-
-[`examples/pick`](examples/pick) is the same structure as a complete application: it
-picks a box with the example arm, every choice in one configuration file, and can be
-followed live in a browser with ssmjviser.
 
 ## Current capabilities
 

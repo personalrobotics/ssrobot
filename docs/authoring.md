@@ -53,6 +53,32 @@ also needs:
 - **A MuJoCo profile**: the start keyframe, the actuators for each command, and how a
   gripper command completes (see *Profile* in [mujoco.md](mujoco.md#profile)).
 
+## Installing and loading the package
+
+Once `doctor --wheel` passes, install the wheel in the application's environment, beside
+ssrobot. From then on the package is found by its installed module name, which is the
+name `inspect` reads:
+
+```console
+$ pip install dist/my_robot-*.whl
+$ ssrobot inspect my_robot                             # reading installed package my_robot
+```
+
+An application loads it by the same name:
+
+```python
+import ssrobot
+
+package = ssrobot.load_installed_package("my_robot")
+print(package.description.name, package.description.fingerprint()[:12])
+```
+
+It prints the robot's name and the start of its description fingerprint, as the second
+line of `inspect` does. `ssrobot.load_package` takes a package directory instead, so
+`load_package("my_robot")` looks for a directory of that name and, without one, fails
+with `missing_file`. CI runs this example on the wheel of an authored reference package
+(*Two worked references*, below).
+
 ## Two worked references
 
 [`scripts/author_reference_packages.py`](../scripts/author_reference_packages.py)

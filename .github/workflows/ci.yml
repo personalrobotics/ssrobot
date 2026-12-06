@@ -153,6 +153,20 @@ jobs:
           grep -q '^succeeded native ' "$RUNNER_TEMP/readme_example.txt"
           mkdir -p artifacts/installed-conformance/readme-example
           cp -R run/. "$RUNNER_TEMP/readme_example.txt" artifacts/installed-conformance/readme-example/
+      - name: The planning guide's refusal example runs from the installed wheel and prints what it documents
+        working-directory: ${{ runner.temp }}
+        run: |
+          # The section's Python block, and the output its text block documents.
+          section() { sed -n '/^## When a plan is refused/,/^## /p' "$GITHUB_WORKSPACE/docs/planning.md"; }
+          section | sed -n '/^```python$/,/^```$/{p;/^```$/q;}' | sed '1d;$d' > refused_example.py
+          section | sed -n '/^```text$/,/^```$/{p;/^```$/q;}' | sed '1d;$d' > refused_documented.txt
+          "$GITHUB_WORKSPACE/clean-planning/bin/python" -P refused_example.py | tee refused_example.txt
+          # The witness's segment and depth vary with the platform's floating point; the
+          # outcomes, the failed check, and the contact pair do not.
+          mask() { sed -E 's/segment [0-9]+ at [0-9.e-]+ \(([^ ]+) -?[0-9.]+ mm\)/segment N at F (\1 D mm)/' "$1"; }
+          diff <(mask refused_documented.txt) <(mask refused_example.txt)
+          mkdir -p "$GITHUB_WORKSPACE/artifacts/installed-conformance/refused-example"
+          cp refused_example.py refused_example.txt "$GITHUB_WORKSPACE/artifacts/installed-conformance/refused-example/"
       - name: The reference application runs from the installed wheel as documented, the same twice and with the released viewer
         working-directory: ${{ runner.temp }}
         run: |
@@ -196,6 +210,17 @@ jobs:
       - name: Both reference packages are authored from their models with the installed commands
         working-directory: ${{ runner.temp }}
         run: $GITHUB_WORKSPACE/clean/bin/python -P $GITHUB_WORKSPACE/scripts/author_reference_packages.py --out $GITHUB_WORKSPACE/artifacts/installed-conformance/authoring --ssrobot $GITHUB_WORKSPACE/clean/bin/ssrobot
+      - name: The authoring guide's example loads an authored reference package's wheel by its installed name
+        working-directory: ${{ runner.temp }}
+        run: |
+          uv venv --no-project clean-authored
+          uv pip install --python clean-authored "$(echo $GITHUB_WORKSPACE/dist/*.whl)" "$GITHUB_WORKSPACE"/artifacts/installed-conformance/authoring/mujoco_arm/mujoco_arm_robot-*.whl
+          sed -n '/^## Installing and loading the package/,/^## /p' "$GITHUB_WORKSPACE/docs/authoring.md" | sed -n '/^```python$/,/^```$/{p;/^```$/q;}' | sed '1d;$d' | sed 's/"my_robot"/"mujoco_arm_robot"/' > installed_example.py
+          clean-authored/bin/python -P installed_example.py | tee installed_example.txt
+          # The name and fingerprint it prints are those inspect reads for the installed module.
+          read -r name fingerprint < installed_example.txt
+          clean-authored/bin/ssrobot inspect mujoco_arm_robot | tee inspect_installed.txt
+          sed -n 2p inspect_installed.txt | grep -q "^robot $name  description $fingerprint "
       - name: Conformance from the installed wheel
         working-directory: ${{ runner.temp }}
         run: $GITHUB_WORKSPACE/clean/bin/python -m ssrobot.conformance --out $GITHUB_WORKSPACE/artifacts/installed-conformance
