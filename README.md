@@ -26,11 +26,11 @@ MuJoCo and records and replays them; learned policies and physical hardware are 
 ## Planning and execution in MuJoCo
 
 The package carries a small example arm and scene, so the first planned motion needs no
-checkout. Until ssrobot is released, install it from GitHub with its MuJoCo and
-planning extras, then run the demonstration:
+checkout. Install ssrobot with its MuJoCo and planning extras, then run the
+demonstration:
 
 ```sh
-pip install "ssrobot[mujoco,planning] @ git+https://github.com/personalrobotics/ssrobot"
+pip install "ssrobot[mujoco,planning]"
 python -m ssrobot.demo
 ```
 
@@ -222,7 +222,10 @@ boundary does not imply that every decision source or runtime is already support
 
 MuJoCo is currently the only simulated runtime and sscbirrt the only planner adapter.
 The neutral contracts make other integrations possible. They do not count as supported
-until a complete reference application demonstrates them.
+until a complete reference application demonstrates them. Each release's
+[known limitations](CHANGELOG.md) are in the changelog, and
+[Stability before 1.0](docs/contracts.md#stability-before-10) says which public names
+a 0.x release may still change.
 
 ## Related packages
 

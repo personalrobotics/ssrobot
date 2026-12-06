@@ -101,9 +101,7 @@ Until 1.0:
 
 ## Not yet covered
 
-- ssrobot and ssgrasping are not yet released, so the documented install takes ssrobot
-  from GitHub, and ssgrasping is checked by commit. #34 publishes ssrobot from the
-  artifact these stacks verified. Until ssgrasping and Geodude are released, Geodude
-  names its stack by commit.
+- ssgrasping and Geodude are not yet released, so ssgrasping is checked against each
+  ssrobot release by commit, and Geodude names its stack by commit.
 - Only Linux is verified. macOS installs and runs the test suite in development, but it
   has no verified stack yet.

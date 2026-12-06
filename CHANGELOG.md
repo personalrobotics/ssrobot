@@ -5,7 +5,7 @@ Each release's changes to the public surface, classified as
 section names its known limitations; the release report repeats them with the exact
 artifacts they apply to.
 
-## 0.1.0 — Unreleased
+## 0.1.0 — 2026-12-06
 
 The first release: robot packages, the MuJoCo and replay runtimes, snapshots, planning
 contracts and the sscbirrt adapter, preparation and validation, guarded execution,
