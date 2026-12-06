@@ -2,12 +2,17 @@
 name = "ssrobot"
 version = "0.0.0"
 description = "A small simulator-neutral robot interface for planning, policies, and real-world execution."
-readme = "README.md"
+dynamic = ["readme"]
 requires-python = ">=3.11"
 license = "MIT"
 license-files = ["LICENSE"]
 authors = [{ name = "Siddhartha Srinivasa" }]
 dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/personalrobotics/ssrobot"
+Documentation = "https://github.com/personalrobotics/ssrobot#readme"
+Issues = "https://github.com/personalrobotics/ssrobot/issues"
 
 [project.scripts]
 ssrobot = "ssrobot.cli:main"
@@ -39,8 +44,33 @@ dev = [
 ]
 
 [build-system]
-requires = ["hatchling>=1.27"]  # 1.27: PEP 639 license metadata
+requires = ["hatchling>=1.27", "hatch-fancy-pypi-readme==25.1.0"]  # 1.27: PEP 639 license metadata
 build-backend = "hatchling.build"
+
+# PyPI resolves no relative paths: the long description is the README with its images
+# taken from raw.githubusercontent.com and its links from github.com, on main.
+# scripts/release/check_readme.py checks the result.
+[tool.hatch.metadata.hooks.fancy-pypi-readme]
+content-type = "text/markdown"
+
+[[tool.hatch.metadata.hooks.fancy-pypi-readme.fragments]]
+path = "README.md"
+
+[[tool.hatch.metadata.hooks.fancy-pypi-readme.substitutions]]
+pattern = '(src|srcset)="(?!https?://)([^"]+)"'
+replacement = '\1="https://raw.githubusercontent.com/personalrobotics/ssrobot/main/\2"'
+
+[[tool.hatch.metadata.hooks.fancy-pypi-readme.substitutions]]
+pattern = '(!\[[^\]]*\]\()(?!https?://)([^)]+)\)'
+replacement = '\1https://raw.githubusercontent.com/personalrobotics/ssrobot/main/\2)'
+
+[[tool.hatch.metadata.hooks.fancy-pypi-readme.substitutions]]
+pattern = '\]\(#([^)]+)\)'
+replacement = '](https://github.com/personalrobotics/ssrobot#\1)'
+
+[[tool.hatch.metadata.hooks.fancy-pypi-readme.substitutions]]
+pattern = '\]\((?!https?://|#)([^)]+)\)'
+replacement = '](https://github.com/personalrobotics/ssrobot/blob/main/\1)'
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/ssrobot"]
@@ -64,7 +94,7 @@ python_version = "3.11"
 files = ["src", "tests", "scripts", "examples"]
 
 [[tool.mypy.overrides]]
-module = ["jsonschema", "jsonschema.*", "mujoco", "mujoco.*", "sscbirrt", "sscbirrt.*", "ssik", "ssik.*", "tsr", "tsr.*", "mj_viser", "mj_viser.*"]
+module = ["jsonschema", "jsonschema.*", "mujoco", "mujoco.*", "sscbirrt", "sscbirrt.*", "ssik", "ssik.*", "tsr", "tsr.*", "mj_viser", "mj_viser.*", "readme_renderer", "readme_renderer.*"]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]

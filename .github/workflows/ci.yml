@@ -4,11 +4,42 @@ on:
   pull_request:
   push:
     branches: [main]
+  # The release workflow runs these same jobs on the commit it releases, then publishes
+  # the dist artifact they verified.
+  workflow_call:
 
 permissions:
   contents: read
 
 jobs:
+  build:
+    # The sdist, and the wheel built from it, exactly once. Every job below that installs
+    # ssrobot installs these files, and a release publishes them.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7 # v10.2.0
+        with:
+          version: "0.12.15"
+          python-version: "3.11"
+      - name: Build the sdist and the wheel from it
+        run: |
+          uv build --out-dir dist
+          (cd dist && sha256sum * > SHA256SUMS && cat SHA256SUMS)
+      - name: The README as PyPI shows it
+        run: uv run --no-project --with "readme-renderer[md]==44.0" python scripts/release/check_readme.py dist . artifacts/readme/readme.json
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: dist
+          path: dist/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: always()
+        with:
+          name: readme
+          path: artifacts/readme/
+          if-no-files-found: error
+
   check:
     runs-on: ubuntu-latest
     env:
@@ -45,13 +76,24 @@ jobs:
 
   installed:
     # Verifies the built wheel in an environment that has nothing else installed.
+    needs: build
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7 # v10.2.0
         with:
           python-version: "3.11"
-      - run: uv build --out-dir dist
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          name: dist
+          path: dist/
+      - name: The built files, exactly
+        run: (cd dist && sha256sum -c SHA256SUMS)
+      - name: The wheel these checks install
+        run: |
+          mkdir -p artifacts/installed-conformance
+          w=$(cd dist && ls *.whl)
+          printf '{"wheel": "%s", "sha256": "%s"}\n' "$w" "$(sha256sum "dist/$w" | cut -d' ' -f1)" > artifacts/installed-conformance/installed-wheel.json
       - run: uv venv --no-project clean
       - run: uv pip install --python clean dist/*.whl
       - run: uv pip list --python clean
@@ -170,6 +212,7 @@ jobs:
   stack:
     # Each supported stack (docs/stack.md), installed exactly from its lock with the
     # built wheel, verified, and reported.
+    needs: build
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -185,7 +228,12 @@ jobs:
         with:
           version: "0.12.15"
           python-version: ${{ matrix.python }}
-      - run: uv build --wheel --out-dir dist
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          name: dist
+          path: dist/
+      - name: The built files, exactly
+        run: (cd dist && sha256sum -c SHA256SUMS)
       - name: The ${{ matrix.stack }} stack, exactly from its lock, with the wheel
         run: |
           uv venv --no-project --python ${{ matrix.python }} env
@@ -214,6 +262,7 @@ jobs:
   downstream:
     # Each downstream package (docs/stack.md), its wheel at the commit stack/stack.toml
     # names, on its stack with the built ssrobot wheel: its own installed checks and tests.
+    needs: build
     runs-on: ubuntu-latest
     env:
       # ssgrasping's tests render the reference robots' camera channels headless.
@@ -240,9 +289,14 @@ jobs:
         with:
           version: "0.12.15"
           python-version: "3.13"
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          name: dist
+          path: dist/
+      - name: The built files, exactly
+        run: (cd dist && sha256sum -c SHA256SUMS)
       - name: Both wheels, without dependencies, on the stack exactly from its lock
         run: |
-          uv build --wheel --out-dir dist
           uv build --wheel --out-dir dist-downstream downstream/ssgrasping
           uv venv --no-project --python 3.13 env
           uv pip install --python env --require-hashes -r stack/${{ steps.pin.outputs.stack }}.txt
@@ -282,6 +336,7 @@ jobs:
 
   reference-robots:
     # Geodude and ADA, built from their pinned asset commits and inspected installed.
+    needs: build
     runs-on: ubuntu-latest
     env:
       # ADA's wrist camera channels are confirmed only where MuJoCo can render.
@@ -295,9 +350,17 @@ jobs:
           # uv builds and installs the reference wheels, so it is pinned here.
           version: "0.12.15"
           python-version: "3.11"
-      - run: uv build --out-dir dist
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          name: dist
+          path: dist/
+      - name: The built files, exactly
+        run: (cd dist && sha256sum -c SHA256SUMS)
       - name: The built ssrobot wheel, with the locked extras, in a clean environment
         run: |
+          mkdir -p artifacts/reference-robots
+          w=$(cd dist && ls *.whl)
+          printf '{"wheel": "%s", "sha256": "%s"}\n' "$w" "$(sha256sum "dist/$w" | cut -d' ' -f1)" > artifacts/reference-robots/installed-wheel.json
           uv venv --no-project clean-reference
           uv export --locked --format requirements-txt --no-emit-project --extra mujoco --extra planning --group dev > "$RUNNER_TEMP/reference-requirements.txt"
           uv pip install --python clean-reference -r "$RUNNER_TEMP/reference-requirements.txt"
