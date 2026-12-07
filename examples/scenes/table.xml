@@ -1,0 +1,17 @@
+<!-- A task scene for examples/packages/ur5_like: a table in front of the arm, its top level with the base's
+     mount (z = 0), and a 5 cm box on it below the hand's home pose. MujocoRuntime
+     composes it with the robot: "box" has a free joint, so it is an object; "table" has
+     none, so it is a fixture. The box is wood: 0.125 kg at 1000 kg/m^3 would be water, so
+     700 kg/m^3 gives 0.0875 kg; its friction is MuJoCo's default, 1, as rubber pads on
+     wood. -->
+<mujoco model="table">
+  <worldbody>
+    <body name="table" pos="0.5 0 -0.02">
+      <geom type="box" size="0.25 0.4 0.02" rgba="0.6 0.4 0.2 1"/>
+    </body>
+    <body name="box" pos="0.45 0 0.025">
+      <freejoint/>
+      <geom type="box" size="0.025 0.025 0.025" mass="0.0875" rgba="0.8 0.2 0.2 1"/>
+    </body>
+  </worldbody>
+</mujoco>

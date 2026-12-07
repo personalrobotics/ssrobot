@@ -1,0 +1,108 @@
+<!-- A UR5-like six-joint arm with a two-finger parallel gripper, built from primitive
+     geoms only, so it compiles in MuJoCo without meshes.
+
+     Kinematics are UR5's standard DH parameters: d1 = 0.089159, a2 = -0.425,
+     a3 = -0.39225, d4 = 0.10915, d5 = 0.09465, d6 = 0.0823, alpha = (pi/2, 0, 0, pi/2,
+     -pi/2, 0). Every body is world-aligned at q = 0 and every joint axis is the DH z axis
+     it rotates about, so these joint angles are UR5's: at q = 0 the arm is stretched
+     along -x with the flange pointing along -y. The shoulder offset d4 is split over three
+     joint origins as on the real arm (0.13585 - 0.1197 + 0.093), which moves no axis, so
+     the upper arm and forearm sit side by side and the elbow can fold.
+
+     Masses and inertias are UR5's link masses (Universal Robots' ur_description), with
+     each link a solid cylinder of radius 0.06 m along its length, as ur_description
+     approximates them. Every link carries gravcomp="1": a UR controller compensates
+     gravity itself, so the position servos only track motion (as Geodude's UR5e). -->
+<mujoco model="ur5_like">
+  <compiler angle="radian" autolimits="true"/>
+  <!-- Elliptic friction cones with a high impedance ratio keep a held object from
+       creeping in a friction grasp, as MuJoCo recommends for grasping. -->
+  <option timestep="0.002" integrator="implicitfast" cone="elliptic" impratio="10"/>
+  <default>
+    <default class="arm">
+      <joint axis="0 -1 0" range="-6.283185307179586 6.283185307179586" armature="0.1"/>
+      <geom rgba="0.65 0.67 0.7 1"/>
+      <default class="wrist">
+        <joint armature="0.025"/>
+      </default>
+    </default>
+    <default class="hand">
+      <geom rgba="0.2 0.2 0.22 1"/>
+    </default>
+  </default>
+  <worldbody>
+    <light pos="0 0 2"/>
+    <!-- Turned half a turn about z, as Universal Robots mount the arm, so home reaches
+         along +x. The base has no joint, so MuJoCo welds it to the world, and its child
+         is not parent-filtered: every robot geom keeps 7 mm or more from the base (the
+         shoulder housing 7 mm above its plate, the upper arm's 9 mm), beyond the 5 mm
+         clearance a free-space plan keeps from the environment. -->
+    <body name="base" childclass="arm" quat="0 0 0 1" gravcomp="1">
+      <inertial pos="0 0 0.01" mass="4.0" diaginertia="0.00443333 0.00443333 0.0072"/>
+      <geom name="base" type="cylinder" fromto="0 0 0 0 0 0.02" size="0.075"/>
+      <body name="shoulder_link" pos="0 0 0.089159" gravcomp="1">
+        <inertial pos="0 0 0" mass="3.7" diaginertia="0.010268 0.010268 0.00666"/>
+        <joint name="shoulder_pan" axis="0 0 1"/>
+        <geom type="cylinder" fromto="0 0 -0.062 0 0 0.06" size="0.06"/>
+        <body name="upper_arm_link" pos="0 -0.13585 0" gravcomp="1">
+          <inertial pos="-0.2125 0 0" mass="8.393" diaginertia="0.0151074 0.133886 0.133886"/>
+          <joint name="shoulder_lift"/>
+          <geom type="cylinder" fromto="0 0.06 0 0 -0.06 0" size="0.06"/>
+          <geom type="capsule" fromto="-0.06 0 0 -0.365 0 0" size="0.045"/>
+          <geom type="cylinder" fromto="-0.425 0.06 0 -0.425 -0.05 0" size="0.05"/>
+          <body name="forearm_link" pos="-0.425 0.1197 0" gravcomp="1">
+            <inertial pos="-0.196125 0 0" mass="2.275" diaginertia="0.004095 0.031217 0.031217"/>
+            <joint name="elbow" range="-3.141592653589793 3.141592653589793"/>
+            <geom type="cylinder" fromto="0 0.045 0 0 -0.045 0" size="0.045"/>
+            <geom type="capsule" fromto="-0.05 0 0 -0.35 0 0" size="0.035"/>
+            <body name="wrist_1_link" pos="-0.39225 0 0" gravcomp="1">
+              <inertial pos="0 -0.0465 0" mass="1.219" diaginertia="0.0025599 0.0021942 0.0025599"/>
+              <joint name="wrist_1" class="wrist"/>
+              <geom type="cylinder" fromto="0 0.04 0 0 -0.06 0" size="0.04"/>
+              <body name="wrist_2_link" pos="0 -0.093 0" gravcomp="1">
+                <inertial pos="0 0 -0.0473" mass="1.219" diaginertia="0.0025599 0.0025599 0.0021942"/>
+                <joint name="wrist_2" class="wrist" axis="0 0 -1"/>
+                <geom type="cylinder" fromto="0 0 0.04 0 0 -0.06" size="0.04"/>
+                <body name="wrist_3_link" pos="0 0 -0.09465" gravcomp="1">
+                  <inertial pos="0 -0.0412 0" mass="0.1879" diaginertia="9.90863e-05 0.000132134 9.90863e-05"/>
+                  <joint name="wrist_3" class="wrist"/>
+                  <geom type="cylinder" fromto="0 0.04 0 0 -0.0823 0" size="0.0375"/>
+                  <!-- The tool flange: UR5's DH frame 6, z out of the wrist. -->
+                  <body name="flange" pos="0 -0.0823 0" quat="0.7071067811865476 0.7071067811865476 0 0" gravcomp="1">
+                    <site name="ft_site"/>
+                    <!-- The gripper frame: z is the approach, y the fingers' opening. -->
+                    <body name="gripper" childclass="hand" gravcomp="1">
+                      <geom name="palm" type="box" pos="0 0 0.015" size="0.02 0.055 0.015" mass="0.4"/>
+                      <!-- The grasp frame, between the fingertips' pads, 1.5 cm in from
+                           their ends: a 5 cm box centred here clears the palm by 1 cm. -->
+                      <site name="tcp" pos="0 0 0.065"/>
+                      <body name="left_finger" pos="0 0.006 0.03" gravcomp="1">
+                        <joint name="left_finger_joint" type="slide" axis="0 1 0" range="0 0.04" armature="0.01"/>
+                        <geom name="left_pad" type="box" pos="0 0 0.025" size="0.01 0.005 0.025" mass="0.05" condim="4"/>
+                      </body>
+                      <body name="right_finger" pos="0 -0.006 0.03" gravcomp="1">
+                        <joint name="right_finger_joint" type="slide" axis="0 -1 0" range="0 0.04" armature="0.01"/>
+                        <geom name="right_pad" type="box" pos="0 0 0.025" size="0.01 0.005 0.025" mass="0.05" condim="4"/>
+                      </body>
+                    </body>
+                  </body>
+                </body>
+              </body>
+            </body>
+          </body>
+        </body>
+      </body>
+    </body>
+  </worldbody>
+  <sensor>
+    <force name="wrist_force" site="ft_site"/>
+    <torque name="wrist_torque" site="ft_site"/>
+  </sensor>
+  <include file="actuators.xml"/>
+  <!-- UR's own home: elbow up, the hand pointing down 0.37 m above the base's mount. -->
+  <keyframe>
+    <key name="home"
+         qpos="0 -1.5707963267948966 1.5707963267948966 -1.5707963267948966 -1.5707963267948966 0 0.04 0.04"
+         ctrl="0 -1.5707963267948966 1.5707963267948966 -1.5707963267948966 -1.5707963267948966 0 0.04 0.04"/>
+  </keyframe>
+</mujoco>

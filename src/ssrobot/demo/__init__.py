@@ -26,7 +26,7 @@ from typing import Any
 
 import ssrobot
 
-__all__ = ["GOAL", "SNAPSHOT_EVERY", "demo", "example_files", "main"]
+__all__ = ["EXAMPLES", "GOAL", "SNAPSHOT_EVERY", "demo", "example_files", "main"]
 
 GOAL = (-0.6, -0.4, 0.0)
 """The arm's goal configuration: shoulder, elbow, and wrist, in radians."""
@@ -43,15 +43,29 @@ BACKENDS = ("mujoco", "sscbirrt", "ssik", "tsr")
 """The top-level modules those extras install (sstsr installs ``tsr``)."""
 
 
-def example_files() -> tuple[Path, Path]:
-    """The example arm's package directory and its pedestal scene, for
-    ``ssrobot.load_package`` and ``MujocoRuntime(..., scene=)``: in the installed wheel,
-    under this module; in a source checkout, under ``examples``."""
+EXAMPLES = {
+    # robot: (installed directory, package under examples/packages, scene file)
+    "mujoco_arm": ("robot", "mujoco_arm", "pedestal.xml"),
+    "ur5_like": ("ur5_like", "ur5_like", "table.xml"),
+}
+"""The example robots the wheel carries. ``mujoco_arm`` is a three-joint arm on a
+pedestal, the demo's. ``ur5_like`` is a six-joint arm with UR5's kinematics and a
+parallel gripper, by a table with a box on it: enough joints for straight approaches
+and lifts at a fixed orientation, as grasping skills need."""
+
+
+def example_files(robot: str = "mujoco_arm") -> tuple[Path, Path]:
+    """An example robot's package directory and its scene, for ``ssrobot.load_package``
+    and ``MujocoRuntime(..., scene=)``: in the installed wheel, under this module; in a
+    source checkout, under ``examples``. ``robot`` is a key of ``EXAMPLES``."""
+    if robot not in EXAMPLES:
+        raise ValueError(f"no example robot {robot!r}; one of {sorted(EXAMPLES)}")
+    installed_dir, package, scene = EXAMPLES[robot]
     installed = Path(str(resources.files(__name__)))
-    if (installed / "robot" / "ssrobot.toml").is_file():
-        return installed / "robot", installed / "scene" / "pedestal.xml"
+    if (installed / installed_dir / "ssrobot.toml").is_file():
+        return installed / installed_dir, installed / "scene" / scene
     examples = Path(__file__).resolve().parents[3] / "examples"
-    return examples / "packages" / "mujoco_arm", examples / "scenes" / "pedestal.xml"
+    return examples / "packages" / package, examples / "scenes" / scene
 
 
 def _fresh(base: Path) -> Path:

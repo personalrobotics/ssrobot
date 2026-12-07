@@ -5,6 +5,28 @@ Each release's changes to the public surface, classified as
 section names its known limitations; the release report repeats them with the exact
 artifacts they apply to.
 
+## 0.1.1 — Unreleased
+
+A second example robot, for grasping, with no other change.
+
+- **Added:** `ssrobot.demo.example_files(robot="mujoco_arm")` takes the name of an
+  example robot from `ssrobot.demo.EXAMPLES`. `"ur5_like"` is a six-joint arm with
+  UR5's kinematics and a parallel gripper, by a table with a box on it. Without an
+  argument it returns the three-joint arm and pedestal, as before.
+
+### Known limitations
+
+- Only Linux on x86-64 has a verified stack, on Python 3.11 and 3.13
+  ([stack.md](docs/stack.md#not-yet-covered)).
+- MuJoCo is the only simulated runtime, and sscbirrt the only planner adapter.
+- ssgrasping and Geodude are checked against this release by commit; neither is released
+  yet.
+- Learned-policy execution, physical hardware, and teleoperation are not available
+  (M6 and M7).
+- The adapter protocols, speculative planning, `ssrobot.planning`, and `ssrobot.mujoco`
+  are provisional, and the base-motion types are deferred: a 0.x minor release may
+  change them without deprecation.
+
 ## 0.1.0 — 2026-12-06
 
 The first release: robot packages, the MuJoCo and replay runtimes, snapshots, planning
