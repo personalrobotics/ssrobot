@@ -101,7 +101,11 @@ Until 1.0:
 
 ## Not yet covered
 
-- ssgrasping and Geodude are not yet released, so ssgrasping is checked against each
-  ssrobot release by commit, and Geodude names its stack by commit.
+- ssgrasping is released (0.1.0, from PyPI), but each ssrobot release checks it at the
+  commit `stack/stack.toml` names, so that a change to ssrobot is caught before
+  ssgrasping's next release.
+- Geodude is not released. It names ssrobot, ssgrasping, sstsr and ssmjviser by release
+  in its `pyproject.toml`, and its robot and object asset packages (geodude_assets,
+  prl_assets) by commit, since those are not on PyPI.
 - Only Linux is verified. macOS installs and runs the test suite in development, but it
   has no verified stack yet.
