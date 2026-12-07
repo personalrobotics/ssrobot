@@ -532,6 +532,13 @@ class CBiRRT:
         )
 
 
+def configuration_adapter(package: RobotPackage, manipulator: str) -> CBiRRT:
+    """The planner conformance kit's ``sscbirrt`` adapter: ``CBiRRT`` for ``package``'s
+    robot with no kinematics, so for configuration goals alone. It needs no MuJoCo;
+    ``CBiRRT.from_package`` does, since ssik reads the MJCF with it."""
+    return CBiRRT(package.description)
+
+
 def _duration(plan: PlanResult) -> float:
     return math.nan if plan.trajectory is None else plan.trajectory.duration
 
