@@ -5,7 +5,7 @@ Each release's changes to the public surface, classified as
 section names its known limitations; the release report repeats them with the exact
 artifacts they apply to.
 
-## 0.1.1 — Unreleased
+## 0.1.1 — 2026-12-07
 
 A second example robot, for grasping, with no other change.
 
