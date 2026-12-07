@@ -1,6 +1,6 @@
 [project]
 name = "ssrobot"
-version = "0.1.1rc1"
+version = "0.1.1"
 description = "A small simulator-neutral robot interface for planning, policies, and real-world execution."
 dynamic = ["readme"]
 requires-python = ">=3.11"
@@ -64,19 +64,19 @@ replacement = '\1-narrow.svg"'
 
 [[tool.hatch.metadata.hooks.fancy-pypi-readme.substitutions]]
 pattern = '(src|srcset)="(?!https?://)([^"]+)"'
-replacement = '\1="https://raw.githubusercontent.com/personalrobotics/ssrobot/v0.1.1rc1/\2"'
+replacement = '\1="https://raw.githubusercontent.com/personalrobotics/ssrobot/v0.1.1/\2"'
 
 [[tool.hatch.metadata.hooks.fancy-pypi-readme.substitutions]]
 pattern = '(!\[[^\]]*\]\()(?!https?://)([^)]+)\)'
-replacement = '\1https://raw.githubusercontent.com/personalrobotics/ssrobot/v0.1.1rc1/\2)'
+replacement = '\1https://raw.githubusercontent.com/personalrobotics/ssrobot/v0.1.1/\2)'
 
 [[tool.hatch.metadata.hooks.fancy-pypi-readme.substitutions]]
 pattern = '\]\(#([^)]+)\)'
-replacement = '](https://github.com/personalrobotics/ssrobot/blob/v0.1.1rc1/README.md#\1)'
+replacement = '](https://github.com/personalrobotics/ssrobot/blob/v0.1.1/README.md#\1)'
 
 [[tool.hatch.metadata.hooks.fancy-pypi-readme.substitutions]]
 pattern = '\]\((?!https?://|#)([^)]+)\)'
-replacement = '](https://github.com/personalrobotics/ssrobot/blob/v0.1.1rc1/\1)'
+replacement = '](https://github.com/personalrobotics/ssrobot/blob/v0.1.1/\1)'
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/ssrobot"]
