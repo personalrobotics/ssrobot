@@ -15,6 +15,8 @@ any simulator or collision library:
   the pillar. They keep no clearance from each other, as sscbirrt's clearance does
   not, and only the pairs in ``SELF_PAIRS`` are checked: links two or more apart in
   the chain, except the wrist's links and the hand, which are close-packed by design.
+  A pair the description allows (``RobotDescription.collision_allowances``) is never
+  counted.
 
 ``AnalyticPlanningScene`` is a ``PlanningScene`` over this world, with no native
 checker, so a planner adapter must plan through ``is_valid`` and
@@ -253,6 +255,38 @@ def _pose(m: Matrix) -> Pose:
     return Pose(position=(m[0][3], m[1][3], m[2][3]), quat_wxyz=(w, x, y, z))
 
 
+def pose_matrix(pose: Pose) -> Matrix:
+    """The homogeneous transform of ``pose``."""
+    w, x, y, z = pose.quat_wxyz
+    px, py, pz = pose.position
+    return (
+        (1 - 2 * (y * y + z * z), 2 * (x * y - w * z), 2 * (x * z + w * y), px),
+        (2 * (x * y + w * z), 1 - 2 * (x * x + z * z), 2 * (y * z - w * x), py),
+        (2 * (x * z - w * y), 2 * (y * z + w * x), 1 - 2 * (x * x + y * y), pz),
+        (0.0, 0.0, 0.0, 1.0),
+    )
+
+
+def compose(a: Matrix, b: Matrix) -> Matrix:
+    """The transform ``a`` then ``b``: their product."""
+    return _mul(a, b)
+
+
+def inverse(m: Matrix) -> Matrix:
+    """The inverse of a rigid transform."""
+    return _inverse(m)
+
+
+def rpy(m: Matrix) -> tuple[float, float, float]:
+    """Roll, pitch, and yaw of ``m``'s rotation about fixed x, y, z axes:
+    R = Rz(yaw) Ry(pitch) Rx(roll), as ``Tsr`` defines its rotation bounds."""
+    return (
+        math.atan2(m[2][1], m[2][2]),
+        math.atan2(-m[2][0], math.hypot(m[0][0], m[1][0])),
+        math.atan2(m[1][0], m[0][0]),
+    )
+
+
 def _dh_frames(q: Sequence[float]) -> list[Matrix]:
     """DH frames 0 to 6 in the world at ``q``."""
     frames = [_rz(BASE_YAW)]
@@ -332,13 +366,20 @@ def separations(arm: Sequence[float], fingers: Sequence[float] = (0.0, 0.0)) -> 
     return sorted(out, key=lambda s: (s.kind.value, s.first, s.second))
 
 
-def disallowed(separations: Sequence[Separation], clearance_m: float) -> list[Separation]:
+def disallowed(
+    separations: Sequence[Separation],
+    clearance_m: float,
+    allowed: frozenset[tuple[str, str]] = frozenset(),
+) -> list[Separation]:
     """The separations that are disallowed contacts: within ``clearance_m`` of the
-    environment, or overlapping between the arm's own links."""
+    environment, or overlapping between the arm's own links, unless the pair is in
+    ``allowed`` (frame pairs, the smaller name first, as ``CollisionAllowance`` stores
+    them)."""
     return [
         s
         for s in separations
         if s.distance < (clearance_m if s.kind is ContactKind.ROBOT_ENVIRONMENT else 0.0)
+        and (s.first, s.second) not in allowed
     ]
 
 
@@ -395,6 +436,7 @@ class AnalyticPlanningScene:
         self._snapshot = snapshot
         self._group = group
         self._clearance_m = float(clearance_m)
+        self._allowed = frozenset((a.frame_a, a.frame_b) for a in description.collision_allowances)
         self._fingers = (
             snapshot.position("left_finger_joint"),
             snapshot.position("right_finger_joint"),
@@ -442,6 +484,11 @@ class AnalyticPlanningScene:
             lo <= v <= hi for v, (lo, hi) in zip(self._configuration(q), self._bounds, strict=True)
         )
 
+    @property
+    def allowed(self) -> frozenset[tuple[str, str]]:
+        """The description's collision allowances: frame pairs never counted."""
+        return self._allowed
+
     def separations(self, q: Sequence[float]) -> list[Separation]:
         """Every checked pair's signed distance at ``q``."""
         return separations(self._configuration(q), self._fingers)
@@ -449,7 +496,7 @@ class AnalyticPlanningScene:
     def contacts(self, q: Sequence[float]) -> tuple[Contact, ...]:
         return tuple(
             Contact(kind=s.kind, first=s.first, second=s.second, distance=s.distance)
-            for s in disallowed(self.separations(q), self._clearance_m)
+            for s in disallowed(self.separations(q), self._clearance_m, self._allowed)
         )
 
     def is_valid(self, q: Sequence[float]) -> bool:

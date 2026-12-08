@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import dataclasses
+import importlib.util
 import math
 from collections.abc import Callable, Sequence
 from importlib.metadata import version
@@ -533,11 +534,25 @@ class CBiRRT:
         )
 
 
-def configuration_adapter(package: RobotPackage, manipulator: str) -> CBiRRT:
-    """The planner conformance kit's ``sscbirrt`` adapter: ``CBiRRT`` for ``package``'s
-    robot with no kinematics, so for configuration goals alone. It needs no MuJoCo;
-    ``CBiRRT.from_package`` does, since ssik reads the MJCF with it."""
-    return CBiRRT(package.description)
+def conformance_adapter(package: RobotPackage, manipulator: str) -> CBiRRT:
+    """The planner conformance kit's ``sscbirrt`` adapter: ``CBiRRT.from_package``, with
+    ssik kinematics for pose, offset, and TSR goals and path constraints, when MuJoCo is
+    installed, since ssik reads the MJCF with it; otherwise ``CBiRRT`` for configuration
+    goals alone, and ``conformance_unavailable`` says why."""
+    if conformance_unavailable() is not None:
+        return CBiRRT(package.description)
+    return CBiRRT.from_package(package, manipulator)
+
+
+def conformance_unavailable() -> str | None:
+    """Why ``conformance_adapter`` declares no pose, offset, or TSR goals or path
+    constraints here, or None when it does."""
+    if importlib.util.find_spec("mujoco") is None:
+        return (
+            "its kinematics come from ssik, which reads the MJCF through MuJoCo; install "
+            "ssrobot[mujoco,planning]"
+        )
+    return None
 
 
 def _duration(plan: PlanResult) -> float:
