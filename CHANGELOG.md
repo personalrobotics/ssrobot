@@ -7,6 +7,12 @@ artifacts they apply to.
 
 ## Unreleased
 
+- **Added (provisional):** `MujocoRuntime(..., controller=)` runs a `StepController`
+  (`ssrobot.mujoco.StepController`) inside every physics step: `begin_tick` once a step,
+  then `mj_step1`, `after_step1`, `mj_step2`, `after_step2` per physics step, as a robot's
+  own controller runs in its control loop. `after_step2` returning True stops the robot
+  at that physics step and faults the runtime with `controller_stop`; physics goes on
+  without the controller until `recover()`. Without a controller, stepping is unchanged.
 - **Added (provisional):** `ssrobot.planner_conformance`, a conformance kit for planner
   adapters (#260): `run_planner_conformance(make, processor=None)`, which returns a
   `PlannerConformanceReport` (`ssrobot.PlannerConformanceReport` v1), and

@@ -37,7 +37,7 @@ from ssrobot.mujoco._model import (
     MujocoProfile,
 )
 from ssrobot.mujoco._render import RenderFrame, RenderHandle, render_handle
-from ssrobot.mujoco._runtime import MujocoRuntime
+from ssrobot.mujoco._runtime import MujocoRuntime, StepController
 from ssrobot.mujoco._scene import SceneFile
 
 __all__ = [
@@ -62,6 +62,7 @@ __all__ = [
     "RenderHandle",
     "SceneFile",
     "SnapshotMapping",
+    "StepController",
     "materialize_world",
     "materialize_world_from",
     "render_handle",
