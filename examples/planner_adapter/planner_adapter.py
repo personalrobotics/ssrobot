@@ -13,9 +13,10 @@ A straight line is one attempt: when the line to every goal is invalid, the atte
 budget is spent and planning ends ``timeout``, as the contract defines it; a start or
 goal that is itself invalid is ``infeasible``.
 
-Run the conformance kit against it from this directory, with the ``planning`` extra for
-the rest-to-rest processor::
+Install it, which installs ``ssrobot[planning]`` for the rest-to-rest processor, and
+run the conformance kit against it (docs/planner-adapters.md)::
 
+    pip install ./examples/planner_adapter
     python -m ssrobot.planner_conformance --adapter planner_adapter:make \\
         --processor rest_to_rest --out DIR
 """

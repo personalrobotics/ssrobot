@@ -1,0 +1,17 @@
+# The example planner adapter as its own distribution, as a planner author would ship
+# one: a single module that depends on ssrobot's public API and its planning extra, which
+# provides the rest-to-rest processor the conformance kit times its paths with.
+[project]
+name = "ssrobot-planner-adapter-example"
+version = "0.1.0"
+description = "A straight-line planner adapter that passes ssrobot's planner conformance kit."
+requires-python = ">=3.11"
+license = "MIT"
+dependencies = ["ssrobot[planning]"]
+
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+only-include = ["planner_adapter.py"]

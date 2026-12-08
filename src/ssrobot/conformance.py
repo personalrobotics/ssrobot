@@ -917,6 +917,11 @@ def _verify(root: Path) -> ConformanceReport:
     return report
 
 
+PLANNER_REPORTS = "planner"
+"""The directory, beside the runtime runs, that holds the planner conformance kit's
+reports. ``check`` leaves it to ``python -m ssrobot.planner_conformance --check``."""
+
+
 def check(committed: Path, runners: dict[str, Runner]) -> list[str]:
     """Regenerate every run ``committed`` holds and compare: the same checks with the
     same outcomes, none failed; artifacts that read strictly, committed and regenerated;
@@ -924,7 +929,11 @@ def check(committed: Path, runners: dict[str, Runner]) -> list[str]:
     committed run: a simulator's last bits may differ across platforms. Returns the
     problems found; none means the artifacts verify."""
     problems = []
-    names = sorted(p.name for p in committed.iterdir() if p.is_dir()) if committed.is_dir() else []
+    names = (
+        sorted(p.name for p in committed.iterdir() if p.is_dir() and p.name != PLANNER_REPORTS)
+        if committed.is_dir()
+        else []
+    )
     if not names:
         return [f"{committed} holds no conformance runs"]
     with tempfile.TemporaryDirectory() as tmp:
