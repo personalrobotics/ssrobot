@@ -10,7 +10,7 @@ import sys
 from collections.abc import Sequence
 from dataclasses import dataclass, field, replace
 from pathlib import Path
-from typing import Any
+from typing import Any, Protocol
 
 import mujoco
 import numpy as np
@@ -233,6 +233,24 @@ class _Tracked:
     held: bool = True
 
 
+class StepController(Protocol):
+    """A robot controller that runs inside every physics step, as a hardware controller
+    runs inside its control loop.
+
+    Each ``step()`` calls ``begin_tick`` once, after the due commands are written to the
+    controls, and then, for each physics step, ``mj_step1``, ``after_step1``,
+    ``mj_step2`` and ``after_step2``. ``after_step2`` returns True to stop the robot at
+    that physics step, as a collision reflex does: the runtime faults
+    (``controller_stop``), and physics goes on without the controller.
+    """
+
+    def begin_tick(self, model: Any, data: Any) -> None: ...
+
+    def after_step1(self, model: Any, data: Any) -> None: ...
+
+    def after_step2(self, model: Any, data: Any) -> bool: ...
+
+
 class MujocoRuntime:
     """A manually clocked ``Runtime`` that simulates a robot package in MuJoCo.
 
@@ -250,6 +268,9 @@ class MujocoRuntime:
     with but never attached. Attaching never changes the physics; after each step, an
     attached object more than ``attach_tolerance_m`` or ``attach_tolerance_rad`` from
     its declared transform is reported once as an ``AttachmentViolation``.
+
+    ``controller``, a ``StepController``, runs inside every physics step while the
+    runtime is not faulted; without one, each physics step is ``mj_step``.
     See docs/mujoco.md.
     """
 
@@ -267,6 +288,7 @@ class MujocoRuntime:
         attach_tolerance_m: float = 0.01,
         attach_tolerance_rad: float = 0.1,
         contacts: Sequence[tuple[str, str]] = (),
+        controller: StepController | None = None,
     ) -> None:
         if not _is_int(substeps) or substeps < 1:
             raise ValidationError(
@@ -281,6 +303,16 @@ class MujocoRuntime:
             _check_tolerance(attach_tolerance_m, "attach_tolerance_m"),
             _check_tolerance(attach_tolerance_rad, "attach_tolerance_rad"),
         )
+        if controller is not None and not all(
+            callable(getattr(controller, name, None))
+            for name in ("begin_tick", "after_step1", "after_step2")
+        ):
+            raise ValidationError(
+                "invalid_argument",
+                "a controller has begin_tick, after_step1 and after_step2",
+                path="controller",
+            )
+        self._controller = controller
         self._package = package
         self._substeps = substeps
         self._keyframe = keyframe
@@ -486,8 +518,7 @@ class MujocoRuntime:
                 )
             if done:
                 finished.append(execution)
-        for _ in range(self._substeps):
-            mujoco.mj_step(model, data)
+        stopped_at = self._physics(model, data)
         self._derived_current = False  # mj_step's poses and sensors are from before it
         self._ticks += 1
         now = self._now()
@@ -520,6 +551,32 @@ class MujocoRuntime:
                         rotation_error=rotation,
                     )
                 )
+        if stopped_at is not None:
+            self.inject_fault(
+                "controller_stop",
+                f"the controller stopped the robot at physics step {stopped_at} of "
+                f"{self._substeps} in the step ending at {now.time_ns} ns",
+            )
+
+    def _physics(self, model: Any, data: Any) -> int | None:
+        """Run one step's physics: ``substeps`` MuJoCo steps, through the controller while
+        the runtime is not faulted. Returns the physics step (from 1) at which the
+        controller stopped the robot, or None. The remaining steps run without it."""
+        controller = self._controller if self._fault is None else None
+        if controller is None:
+            for _ in range(self._substeps):
+                mujoco.mj_step(model, data)
+            return None
+        controller.begin_tick(model, data)
+        for k in range(self._substeps):
+            mujoco.mj_step1(model, data)
+            controller.after_step1(model, data)
+            mujoco.mj_step2(model, data)
+            if controller.after_step2(model, data):
+                for _ in range(k + 1, self._substeps):
+                    mujoco.mj_step(model, data)
+                return k + 1
+        return None
 
     def poll(self) -> RuntimeUpdate:
         events, self._events = tuple(self._events), []
