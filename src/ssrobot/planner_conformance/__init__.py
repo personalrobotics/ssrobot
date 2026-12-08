@@ -27,6 +27,7 @@ report twice and compares it with the one ``DIR`` holds.
 from __future__ import annotations
 
 import argparse
+import dataclasses
 import functools
 import importlib
 import importlib.metadata
@@ -183,7 +184,11 @@ class PlannerConformanceReport(Record):
     VERSION = 1
 
     ssrobot: str = field(metadata=meta("The ssrobot version that ran the kit."))
-    adapter: str = field(metadata=meta("The adapter factory, as module:qualified name."))
+    adapter: str = field(
+        metadata=meta(
+            "The adapter factory, as module:qualified name, or the command's name for it."
+        )
+    )
     adapter_distribution: str | None = field(
         metadata=meta("The installed distribution providing the factory, and its version.")
     )
@@ -208,6 +213,10 @@ class PlannerConformanceReport(Record):
 
 class _Failed(Exception):
     pass
+
+
+class _Undeclared(Exception):
+    """The adapter does not declare what a check needs: it is not applicable."""
 
 
 def _expect(condition: bool, message: str) -> None:
@@ -332,6 +341,8 @@ class _Kit:
             outcome, detail = CheckOutcome.PASSED, run()
         except (_Failed, SsrobotError) as e:
             outcome, detail = CheckOutcome.FAILED, str(e)
+        except _Undeclared as e:
+            outcome, detail = CheckOutcome.NOT_APPLICABLE, str(e)
         self.checks.append(ConformanceCheck(name=name, outcome=outcome, detail=detail))
 
     def fail(self, name: str, why: str) -> None:
@@ -506,6 +517,9 @@ def _check_timeout(kit: _Kit) -> str:
 
 def _check_cancellation(kit: _Kit) -> str:
     request, scene = kit.request("cancellation", ConfigurationGoal(configurations=(GOAL,)))
+    capabilities = _adapter("capabilities", lambda: kit.planner.capabilities(request))
+    if not capabilities.cancellation:
+        raise _Undeclared("the adapter does not declare cancellation")
     polls = 0
 
     def abort() -> bool:
@@ -519,7 +533,10 @@ def _check_cancellation(kit: _Kit) -> str:
         f"with abort always true, planning ended {result.status.value}, not cancelled "
         f"(abort polled {polls} times)",
     )
-    return "with abort always true, planning was cancelled, with no motion"
+    return (
+        "it declares cancellation, and with abort always true, planning was cancelled, "
+        "with no motion"
+    )
 
 
 def _check_invalid_motion(kit: _Kit) -> str:
@@ -802,9 +819,16 @@ def _load(spec: str, known: dict[str, str]) -> Any:
 
 
 def _run(
-    factory: PlannerFactory, processor: TrajectoryProcessor | None, out: Path
+    factory: PlannerFactory,
+    processor: TrajectoryProcessor | None,
+    out: Path,
+    adapter: str | None = None,
 ) -> PlannerConformanceReport:
+    """Run the kit and write its report into ``out``. ``adapter`` is the command's name
+    for the factory, recorded in place of the factory's own module and name."""
     report = run_planner_conformance(factory, processor=processor)
+    if adapter is not None:
+        report = dataclasses.replace(report, adapter=adapter)
     out.mkdir(parents=True, exist_ok=True)
     (out / REPORT).write_text(dumps(report) + "\n")
     return report
@@ -825,7 +849,10 @@ def _identity_fields(report: PlannerConformanceReport) -> tuple[object, ...]:
 
 
 def check(
-    committed: Path, factory: PlannerFactory, processor: TrajectoryProcessor | None = None
+    committed: Path,
+    factory: PlannerFactory,
+    processor: TrajectoryProcessor | None = None,
+    adapter: str | None = None,
 ) -> list[str]:
     """Regenerate the report ``committed`` holds, twice, and compare: the same checks
     with the same outcomes, none failed, the same adapter, planner, validator, robot,
@@ -841,8 +868,8 @@ def check(
         return [f"the committed report does not read: {e.code}: {e.message}"]
     problems = []
     with tempfile.TemporaryDirectory() as tmp:
-        first = _run(factory, processor, Path(tmp) / "first")
-        _run(factory, processor, Path(tmp) / "second")
+        first = _run(factory, processor, Path(tmp) / "first", adapter)
+        _run(factory, processor, Path(tmp) / "second", adapter)
         if [(c.name, c.outcome) for c in first.checks] != [
             (c.name, c.outcome) for c in expected.checks
         ]:
@@ -878,6 +905,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     action.add_argument("--out", type=Path, help=f"directory to write {REPORT} into")
     action.add_argument("--check", type=Path, help="a directory holding a report to verify")
     args = parser.parse_args(argv)
+    alias = args.adapter if args.adapter in ADAPTERS else None
     try:
         factory = _load(args.adapter, ADAPTERS)
         processor = None if args.processor is None else _load(args.processor, PROCESSORS)()
@@ -886,12 +914,12 @@ def main(argv: Sequence[str] | None = None) -> int:
         print(f"cannot load the adapter or processor: {e}{extra}", file=sys.stderr)
         return 2
     if args.check is not None:
-        problems = check(args.check, factory, processor)
+        problems = check(args.check, factory, processor, alias)
         for problem in problems:
             print(f"FAILED  {problem}")
         print("verified" if not problems else f"{len(problems)} problem(s)")
         return 0 if not problems else 1
-    report = _run(factory, processor, args.out)
+    report = _run(factory, processor, args.out, alias)
     print(f"== {report.planner} ({report.adapter}), validator {report.validator}")
     for c in report.checks:
         print(f"{c.outcome.value:>14}  {c.name}: {c.detail}")

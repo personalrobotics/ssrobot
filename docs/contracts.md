@@ -525,7 +525,11 @@ Building a request refuses:
 and each `plan_to_*` call on a view, first negotiates the request
 with `planner.capabilities(request)` and the processor. A planner's `PlannerCapabilities` list the
 goal kinds it plans to, the constraint classes it validates, and the result forms it
-returns. Nothing is planned unless negotiation succeeds:
+returns, and say whether it honors `abort` (`cancellation`, False unless declared). A
+planner that declares cancellation polls `abort` and, once it returns True, ends
+`cancelled` with no motion; any other planner may ignore it. Cancellation is not
+negotiated: every planner is passed the caller's `abort`. Nothing is planned unless
+negotiation succeeds:
 
 | Case | Code (`CapabilityError`) |
 | --- | --- |

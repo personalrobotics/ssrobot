@@ -18,6 +18,7 @@ planted-failure matrix (``planted.json``), are written under
 from __future__ import annotations
 
 import dataclasses
+import importlib.metadata
 import importlib.util
 import json
 import math
@@ -111,7 +112,11 @@ def test_sscbirrt_passes_every_applicable_case(artifacts: Path) -> None:
             f"the adapter does not declare {kind} goals",
         )
     assert report.planner.startswith("sscbirrt-")
-    assert report.adapter == "ssrobot.planning._cbirrt:configuration_adapter"
+    assert (report.adapter, report.adapter_distribution) == (
+        "sscbirrt",
+        f"ssrobot {importlib.metadata.version('ssrobot')}",
+    )
+    assert "declares cancellation" in outcomes["cancellation"][1]
     assert report.policy is not None and report.validator.startswith("sscbirrt")
     assert report.world == fingerprint(reference.WORLD)
     assert report.package == reference_package().description.fingerprint()
@@ -125,12 +130,18 @@ def test_example_adapter_passes_with_explicit_skips(artifacts: Path) -> None:
     report = loads((out / REPORT).read_text(), PlannerConformanceReport)
     outcomes = _outcomes(report)
     for name in CONFIGURATION_CASES:
-        assert outcomes[name][0] is CheckOutcome.PASSED, (name, outcomes[name])
+        if name != "cancellation":
+            assert outcomes[name][0] is CheckOutcome.PASSED, (name, outcomes[name])
     for name, kind in zip(REGION_CASES, ("pose", "offset", "tsr"), strict=True):
         assert outcomes[name] == (
             CheckOutcome.NOT_APPLICABLE,
             f"the adapter does not declare {kind} goals",
         )
+    # It does not declare cancellation, so the case is skipped, never passed.
+    assert outcomes["cancellation"] == (
+        CheckOutcome.NOT_APPLICABLE,
+        "the adapter does not declare cancellation",
+    )
     assert (report.planner, report.processor) == ("straight-line-0.1.0", "rest_to_rest")
     assert "from the processor's timing" in outcomes["preparation"][1]
     # --check regenerates it twice, byte-identical, with the same outcomes.
@@ -149,8 +160,38 @@ def _example() -> Any:
     return module
 
 
+class _Cancellable:
+    """The example adapter, declaring cancellation and honoring it: abort is polled
+    before the straight line is checked. The honest base every planted violation
+    corrupts, so ignoring abort can be planted."""
+
+    def __init__(self, inner: Any) -> None:
+        self.inner = inner
+
+    @property
+    def name(self) -> str:
+        return str(self.inner.name)
+
+    def capabilities(self, request: PlanningRequest) -> Any:
+        return dataclasses.replace(self.inner.capabilities(request), cancellation=True)
+
+    def validator(self, request: PlanningRequest, scene: PlanningScene) -> Any:
+        return self.inner.validator(request, scene)
+
+    def plan(self, request: PlanningRequest, scene: PlanningScene, *, abort: Any = None) -> Any:
+        if abort is not None and abort():
+            return PlanResult(
+                request=request,
+                planner=self.name,
+                backend="python",
+                status=PlanStatus.CANCELLED,
+            )
+        return self.inner.plan(request, scene)
+
+
 class _Planted:
-    """The example adapter, unchanged except for its answer to one case's request."""
+    """The cancellable example adapter, unchanged except for its answer to one case's
+    request."""
 
     case = ""
 
@@ -321,11 +362,18 @@ PLANTED: tuple[tuple[type[_Planted], str], ...] = (
 
 def test_each_planted_violation_fails_exactly_its_case(artifacts: Path) -> None:
     example = _example()
-    matrix = {}
+    # Uncorrupted, the cancellable example passes every case, cancellation included.
+    honest = run_planner_conformance(
+        lambda package, manipulator: _Cancellable(example.make(package, manipulator)),
+        processor=RestToRestProcessor(),
+    )
+    outcomes = _outcomes(honest)
+    assert all(outcomes[name][0] is CheckOutcome.PASSED for name in CONFIGURATION_CASES), outcomes
+    matrix: dict[str, Any] = {"honest": {"failed": {}}}
     for planted, explanation in PLANTED:
 
         def make(package: RobotPackage, manipulator: str, planted: Any = planted) -> Any:
-            return planted(example.make(package, manipulator))
+            return planted(_Cancellable(example.make(package, manipulator)))
 
         report = run_planner_conformance(make, processor=RestToRestProcessor())
         failed = {c.name: c.detail for c in report.checks if c.outcome is CheckOutcome.FAILED}

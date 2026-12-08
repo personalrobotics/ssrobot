@@ -152,7 +152,7 @@ check of the right arm costs about 1.3x a check at 0.
 TSR goals and TSR path constraints only with `kinematics` for the request's
 manipulator. It validates position limits, collision, velocity and acceleration limits,
 and, with kinematics, TSR path constraints; never effort limits. It returns both a path
-and a timed trajectory.
+and a timed trajectory, and declares `cancellation`: sscbirrt polls `abort`.
 
 A plan lowers the request into sscbirrt:
 
@@ -490,8 +490,9 @@ and a new one starts only after every finished one has been validated.
   since they could still win on cost.
 - **Abort.** `abort` stops the run: stages not started are `not_started` (detail
   `aborted`), running planners receive the abort signal through `Planner.plan`'s
-  `abort`, which they must poll, and the report's `stopped` is `aborted`. Python cannot
-  safely stop a planner that does not poll. Once the run has stopped, nothing becomes
+  `abort`, and the report's `stopped` is `aborted`. A planner that declares
+  `cancellation` polls it and stops; one that does not may run to its own end. Python
+  cannot safely stop a planner that does not poll. Once the run has stopped, nothing becomes
   valid: a result that arrives after the stop, or a validation running at the stop, is
   not used.
 
@@ -800,7 +801,8 @@ python -m ssrobot.planner_conformance --adapter my_adapter:make --processor rest
 ```
 
 `--adapter` names a factory, `make(package, manipulator) -> Planner`, as
-`module:attribute`; `sscbirrt` is `CBiRRT` for the robot without kinematics, which
+`module:attribute`; `sscbirrt` is `CBiRRT` for the robot without kinematics, recorded in
+the report as `sscbirrt`, which
 needs no MuJoCo and declares configuration goals alone (`CBiRRT.from_package` reads the
 MJCF through MuJoCo for ssik). `--processor` selects the
 `TrajectoryProcessor` that times an adapter's geometric paths, as `module:attribute`
@@ -823,7 +825,7 @@ compiled command at states at most 0.01 rad apart in every joint. The checks:
 | `clearance_goal` | a goal that is free, but 8.8 mm from the pillar, is `infeasible`, with no motion |
 | `infeasible_goal` | a goal in the pillar is `infeasible`, with no motion |
 | `timeout` | a query no straight line solves, with a 1 ms budget, ends `timeout` with no motion, or succeeds within it with a valid motion |
-| `cancellation` | with `abort` always true, planning ends `cancelled`, with no motion |
+| `cancellation` | the adapter declares `cancellation`, and with `abort` always true, planning ends `cancelled`, with no motion; `not_applicable` when it does not declare it |
 | `invalid_motion` | the adapter's validator refuses a path through the pillar with a collision witness, a state in the pillar, and a state inside the clearance; accepts the free goal; and answers `goal_distance` as the largest joint gap |
 | `result_contract` | a success is a `PlanResult` that answers exactly its request and decodes from its wire form unchanged |
 | `provenance` | the result names the planner, and every validation report comes from the validator `Planner.validator` answers, bound to the request |
@@ -844,9 +846,9 @@ queries leave room: the straight line to the goal keeps 29 mm from the pillar.
 
 [`examples/planner_adapter/`](../examples/planner_adapter/planner_adapter.py) is a
 complete adapter in one module: the straight joint-space line to a configuration goal,
-with its own validator. It declares only configuration goals and geometric paths, so it
-runs with `--processor rest_to_rest`, passes every configuration check, and is
-`not_applicable` for the other goal kinds.
+with its own validator. It declares only configuration goals and geometric paths, and
+not cancellation, so it runs with `--processor rest_to_rest`, passes every other
+configuration check, and is `not_applicable` for cancellation and the other goal kinds.
 
 ## Evidence
 
@@ -872,8 +874,8 @@ runs with `--processor rest_to_rest`, passes every configuration check, and is
 | `artifacts/test_an_abort_stops_running_planners_and_starts_no_others/canceled.json` | Three seeds of one planner that only waits for the abort signal, aborted after 0.2 s: the running one polled the signal and is `failed` (`cancelled`); the other two never started (`not_started`, `aborted`). |
 | `artifacts/test_neutral_providers_and_geometric_paths/` | The same query through a scene with no native checker plans on sscbirrt's Python backend and passes every check. Its path without the trajectory is refused without a processor (`untimed_result`); with `RestToRestProcessor` it is prepared and executed. A second run is byte-identical. |
 | `artifacts/test_one_validator_answers_everywhere/evidence.json` | The example arm in the pedestal scene swings its shoulder from -0.5 to 0.5 rad with the elbow lowered. Both waypoints are valid states, but the planner's validator refuses the motion between them: a collision witness at segment 0, fraction 0.3, naming `left_finger` and `pedestal`, under the recorded 0.05 joint-space resolution, on sscbirrt's native backend. `prepare` has no check of its own to disagree with it, and repeated or reordered queries give equal reports. A path constraint the planner cannot plan with, on this three-joint arm with no kinematics, has no validator either (`unsupported_constraint`). |
-| `artifacts/test_sscbirrt_passes_every_applicable_case/{a,b}/`, `artifacts/test_example_adapter_passes_with_explicit_skips/example/` | The planner conformance kit, run as its command, against sscbirrt and the example straight-line adapter. Both pass every configuration check, and neither declares pose, offset, or TSR goals, so those checks are `not_applicable`. sscbirrt's two runs are byte-identical, and `--check` verifies the example's. |
-| `artifacts/test_each_planted_violation_fails_exactly_its_case/planted.json` | Planted violations, each a wrapper around the example adapter that corrupts its answer to one case's request: a path through the pillar or past a joint limit claimed valid, a path stopped halfway, validation stripped after construction, `timeout` for an infeasible goal, an ignored abort, a dictionary for a result, and a validator that calls every motion valid. Each fails exactly its case, with what it observed. |
+| `artifacts/test_sscbirrt_passes_every_applicable_case/{a,b}/`, `artifacts/test_example_adapter_passes_with_explicit_skips/example/` | The planner conformance kit, run as its command, against sscbirrt and the example straight-line adapter. Both pass every configuration check they declare, and neither declares pose, offset, or TSR goals, so those checks are `not_applicable`; sscbirrt declares cancellation and passes it, and the example adapter does not, so its `cancellation` is `not_applicable`. sscbirrt's two runs are byte-identical, and `--check` verifies the example's. |
+| `artifacts/test_each_planted_violation_fails_exactly_its_case/planted.json` | Planted violations, each a wrapper around the example adapter, made to declare and honor cancellation, that corrupts its answer to one case's request: a path through the pillar or past a joint limit claimed valid, a path stopped halfway, validation stripped after construction, `timeout` for an infeasible goal, an abort ignored by a planner that declares cancellation, a dictionary for a result, and a validator that calls every motion valid. Each fails exactly its case, with what it observed. |
 | `artifacts/test_adapter_refusals/refusals.json` | ssik cannot solve the three-joint arm (`kinematics_unavailable`). A pose goal without kinematics (`unsupported_goal`) and effort limits (`unsupported_constraint`) are refused at negotiation. A goal in collision is `infeasible`, and an abort is `cancelled`. A configuration goal at the start, or 1e-11 rad from it, is `invalid_input` (`goal_at_start`) (#253). The validator refuses a path into the pedestal with a collision witness naming the pedestal, and a success claiming that report is refused (`invalid_motion`). |
 | `artifacts/test_evidence_is_bound_not_relabelled/evidence.json` | A trajectory validated with and without its source path has one identity; only the report's `evidence` differs. sscbirrt reports relabelled as a state, under another policy, or with another interval count are refused (`planner_contract`). `geometry_preserved` is true for a one-segment path stopped at rest and compiled every 2 ms, and false for sscbirrt's shortcut trajectory. |
 | `artifacts/reference-robots/<robot>/scenario/run-{1,2}/` (CI job `reference-robots`) | The two-robot planning proof (#24): one function, given each robot's `scenario` data in `references/robots.toml`, plans from the installed package with ssik kinematics. Geodude's `right_arm` plans to a side-grasp band around a cylinder for its hand, and ADA's `arm`, which carries the articutool, to a band for its fork tip pointing down, tilted up to 40° as in a feeding approach, above the cylinder on the hospital table, where the cylinder stands at a seeded sample of the table's stable-placement TSR that the arm can reach (`scripts/place_reference_object.py`; the check confirms the scene's cylinder lies in the TSR). Each then plans to its named configuration. Every plan runs on sscbirrt's native backend. One validator (`sscbirrt 3.9.0 native`, 0.05 joint-space resolution) answers for each plan's path, its trajectory, and its compiled command, and all are valid at the checked states. The command is a new motion (`geometry_preserved` false) and is executed. A fresh snapshot shows where the robot actually ended: Geodude's hand within 0.7 mm and 0.003 rad of the planned goal pose, ADA's fork tip within 6.9 mm and 0.009 rad, and both named configurations within the runtime's 0.01 goal tolerance. An effort-limit constraint and a path-only result are refused, and the two runs hold the same files, byte-identical. The reduced Geodude graze can pass consistently at 0.05 because it lies between checked states. This is the declared discrete tradeoff; choose a smaller resolution when that feature must be detected. |

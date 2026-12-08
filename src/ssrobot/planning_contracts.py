@@ -854,14 +854,21 @@ def check_result(request: PlanningRequest, result: PlanResult) -> None:
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class PlannerCapabilities(Value):
-    """What a planner can plan for a request, which constraints it validates, and which
-    result forms it returns."""
+    """What a planner can plan for a request, which constraints it validates, which
+    result forms it returns, and whether it honors ``abort``."""
 
     goals: tuple[GoalKind, ...] = field(metadata=meta("Goal kinds it plans to."))
     constraints: tuple[ConstraintClass, ...] = field(
         metadata=meta("Constraint classes it validates.")
     )
     results: tuple[ResultForm, ...] = field(metadata=meta("Result forms it returns."))
+    cancellation: bool = field(
+        default=False,
+        metadata=meta(
+            "Whether it polls abort while planning and, once abort returns True, ends "
+            "cancelled with no motion. A planner that does not may ignore abort."
+        ),
+    )
 
 
 class TrajectoryProcessor(Protocol):
@@ -898,7 +905,8 @@ class Planner(Protocol):
         *,
         abort: Callable[[], bool] | None = None,
     ) -> PlanResult:
-        """Plan in ``scene``. ``abort`` is polled; returning True cancels."""
+        """Plan in ``scene``. A planner that declares ``cancellation`` polls ``abort``,
+        and returning True cancels; any other planner may ignore it."""
         ...
 
     def validator(self, request: PlanningRequest, scene: PlanningScene) -> MotionValidator:

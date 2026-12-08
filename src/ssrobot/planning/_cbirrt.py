@@ -198,6 +198,7 @@ class CBiRRT:
             goals=tuple(sorted(goals)),
             constraints=tuple(sorted(constraints)),
             results=(ResultForm.GEOMETRIC_PATH, ResultForm.TIMED_TRAJECTORY),
+            cancellation=True,
         )
 
     def _setup(

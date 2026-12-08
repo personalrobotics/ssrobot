@@ -1,15 +1,17 @@
 """A minimal planner adapter: the straight joint-space line to a configuration goal.
 
 It is the smallest adapter that satisfies ssrobot's planner contract, written against
-public names alone. It plans only configuration goals and returns only a geometric path,
-so it declares exactly that; the conformance kit reports every other goal kind as not
-applicable, and times its paths with the processor it is given. Its validator checks
+public names alone. It plans only configuration goals, returns only a geometric path,
+and does not declare cancellation: one straight line is checked too quickly for an abort
+to matter, so it ignores ``abort``. It declares exactly that; the conformance kit reports
+every other goal kind, and cancellation, as not applicable, and times its paths with the
+processor it is given. Its validator checks
 states along each line at most ``STEP`` apart in every joint, asking the planning scene
 whether each one is valid.
 
 A straight line is one attempt: when the line to every goal is invalid, the attempt
 budget is spent and planning ends ``timeout``, as the contract defines it; a start or
-goal that is itself invalid is ``infeasible``. ``abort`` is polled before every attempt.
+goal that is itself invalid is ``infeasible``.
 
 Run the conformance kit against it from this directory, with the ``planning`` extra for
 the rest-to-rest processor::
@@ -283,8 +285,6 @@ class StraightLinePlanner:
                 request, PlanStatus.INFEASIBLE, "goals_invalid", "every goal is invalid"
             )
         for q in goals:
-            if abort is not None and abort():
-                return self._ended(request, PlanStatus.CANCELLED, "aborted", "aborted")
             if time.monotonic() > deadline:
                 return self._ended(
                     request, PlanStatus.TIMEOUT, "budget_spent", "the time budget ran out"

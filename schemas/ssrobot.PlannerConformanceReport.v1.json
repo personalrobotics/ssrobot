@@ -48,7 +48,7 @@
         },
         "adapter": {
           "type": "string",
-          "description": "The adapter factory, as module:qualified name."
+          "description": "The adapter factory, as module:qualified name, or the command's name for it."
         },
         "adapter_distribution": {
           "anyOf": [

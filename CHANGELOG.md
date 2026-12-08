@@ -16,7 +16,13 @@ artifacts they apply to.
   form, and an `AnalyticPlanningScene` over it; it needs no MuJoCo. It checks
   configuration goals: limits, clearance, infeasible goals, timeouts, cancellation,
   validator refusals, result and provenance evidence, determinism, and preparation.
-  Pose, offset, and TSR goals are reported `not_applicable`.
+  Cancellation is checked only for an adapter that declares it. Pose, offset, and TSR
+  goals are reported `not_applicable`.
+- **Changed (provisional):** `PlannerCapabilities` has `cancellation`, False by default:
+  whether the planner polls `abort` and ends `cancelled` when it returns True. A planner
+  that does not declare it may ignore `abort`; every planner is still passed it.
+  `CBiRRT` declares it. `PlannerCapabilities` is not part of any record, so no wire
+  format changes.
 - `examples/planner_adapter/`: a straight-line, configuration-only adapter that passes
   the kit.
 
