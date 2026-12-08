@@ -71,12 +71,12 @@
         },
         "position_tolerance": {
           "type": "number",
-          "description": "Allowed distance from the goal position.",
+          "description": "Allowed offset from the goal position along each axis of the goal pose's frame.",
           "x-unit": "m"
         },
         "rotation_tolerance": {
           "type": "number",
-          "description": "Allowed rotation from the goal orientation, per axis.",
+          "description": "Allowed roll, pitch and yaw from the goal orientation, each about the goal pose's axes.",
           "x-unit": "rad"
         }
       },

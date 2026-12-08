@@ -161,8 +161,8 @@ A plan lowers the request into sscbirrt:
 | the group's joints, limits, and continuous joints | the joint space, `CBiRRTConfig.continuous_joints` |
 | `start` | the start configuration |
 | `ConfigurationGoal` | goal configurations, any one suffices |
-| `PoseGoal` | one goal TSR about the pose, bounded by the tolerances |
-| `OffsetGoal` | a goal TSR at the end of the line, and a path-constraint TSR along it, both in a frame whose x axis is the direction, at the goal's `reference_pose`: the frame's pose at `start` when it names none. The path constraint is planned narrowed by `line_margin_m` (below) |
+| `PoseGoal` | one goal TSR about the pose, bounded by the tolerances on each axis of the pose's frame |
+| `OffsetGoal` | a goal TSR at the end of the line, and a path-constraint TSR along it, both in a frame whose x axis is the direction, at the goal's `reference_pose`: the frame's pose at `start` when it names none. The tolerances bound each axis of that frame. The path constraint is planned narrowed by `line_margin_m` (below) |
 | `TsrGoal`, `path_constraint` | goal TSRs (any one), constraint TSRs (all) |
 | the scene's `native()` checker, or its `is_valid` | the collision checker |
 | (the planner's own `config`) | the validation policy: `CBiRRTConfig.edge_resolution`, recorded in every report |
