@@ -726,12 +726,16 @@ def _name(planner: Planner) -> str:
 
 
 def _distribution(module: str) -> str | None:
+    """The installed distribution providing top-level ``module``, and its version. An
+    editable install may list no files, so a distribution named as the module counts."""
     top = module.split(".")[0]
-    names = importlib.metadata.packages_distributions().get(top, [])
-    if not names:
-        return None
-    name = sorted(names)[0]
-    return f"{name} {importlib.metadata.version(name)}"
+    names = sorted(importlib.metadata.packages_distributions().get(top, []))
+    for name in [*names, top]:
+        try:
+            return f"{name} {importlib.metadata.version(name)}"
+        except importlib.metadata.PackageNotFoundError:
+            continue
+    return None
 
 
 def run_planner_conformance(
