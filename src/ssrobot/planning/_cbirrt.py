@@ -198,6 +198,7 @@ class CBiRRT:
             goals=tuple(sorted(goals)),
             constraints=tuple(sorted(constraints)),
             results=(ResultForm.GEOMETRIC_PATH, ResultForm.TIMED_TRAJECTORY),
+            cancellation=True,
         )
 
     def _setup(
@@ -530,6 +531,13 @@ class CBiRRT:
             status=status,
             diagnostics=(Diagnostic(code=_code(code), message=message),),
         )
+
+
+def configuration_adapter(package: RobotPackage, manipulator: str) -> CBiRRT:
+    """The planner conformance kit's ``sscbirrt`` adapter: ``CBiRRT`` for ``package``'s
+    robot with no kinematics, so for configuration goals alone. It needs no MuJoCo;
+    ``CBiRRT.from_package`` does, since ssik reads the MJCF with it."""
+    return CBiRRT(package.description)
 
 
 def _duration(plan: PlanResult) -> float:

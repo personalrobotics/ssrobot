@@ -5,6 +5,27 @@ Each release's changes to the public surface, classified as
 section names its known limitations; the release report repeats them with the exact
 artifacts they apply to.
 
+## Unreleased
+
+- **Added (provisional):** `ssrobot.planner_conformance`, a conformance kit for planner
+  adapters (#260): `run_planner_conformance(make, processor=None)`, which returns a
+  `PlannerConformanceReport` (`ssrobot.PlannerConformanceReport` v1), and
+  `python -m ssrobot.planner_conformance --adapter ADAPTER (--out DIR | --check DIR)`.
+  Its reference world, `ssrobot.planner_conformance.world`, is the `ur5_like` example arm
+  by a table and a pillar, with UR5's kinematics and sphere collision geometry in closed
+  form, and an `AnalyticPlanningScene` over it; it needs no MuJoCo. It checks
+  configuration goals: limits, clearance, infeasible goals, timeouts, cancellation,
+  validator refusals, result and provenance evidence, determinism, and preparation.
+  Cancellation is checked only for an adapter that declares it. Pose, offset, and TSR
+  goals are reported `not_applicable`.
+- **Changed (provisional):** `PlannerCapabilities` has `cancellation`, False by default:
+  whether the planner polls `abort` and ends `cancelled` when it returns True. A planner
+  that does not declare it may ignore `abort`; every planner is still passed it.
+  `CBiRRT` declares it. `PlannerCapabilities` is not part of any record, so no wire
+  format changes.
+- `examples/planner_adapter/`: a straight-line, configuration-only adapter that passes
+  the kit.
+
 ## 0.1.1 — 2026-12-07
 
 A second example robot, for grasping, with no other change.

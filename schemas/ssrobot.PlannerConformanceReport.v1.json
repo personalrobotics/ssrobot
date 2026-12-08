@@ -1,0 +1,240 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ssrobot.PlannerConformanceReport v1",
+  "$ref": "#/$defs/PlannerConformanceReport",
+  "$defs": {
+    "ConformanceCheck": {
+      "type": "object",
+      "description": "ConformanceCheck(*, name: 'str', outcome: 'CheckOutcome', detail: 'str')",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Check name."
+        },
+        "outcome": {
+          "type": "string",
+          "enum": [
+            "passed",
+            "failed",
+            "not_applicable"
+          ],
+          "description": "Result."
+        },
+        "detail": {
+          "type": "string",
+          "description": "What was observed, or why it does not apply."
+        }
+      },
+      "required": [
+        "name",
+        "outcome",
+        "detail"
+      ],
+      "additionalProperties": false
+    },
+    "PlannerConformanceReport": {
+      "type": "object",
+      "description": "The result of one planner conformance run: what ran, in which world, and every",
+      "properties": {
+        "schema": {
+          "const": "ssrobot.PlannerConformanceReport"
+        },
+        "version": {
+          "const": 1
+        },
+        "ssrobot": {
+          "type": "string",
+          "description": "The ssrobot version that ran the kit."
+        },
+        "adapter": {
+          "type": "string",
+          "description": "The adapter factory, as module:qualified name, or the command's name for it."
+        },
+        "adapter_distribution": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The installed distribution providing the factory, and its version."
+        },
+        "planner": {
+          "type": "string",
+          "description": "The planner's name and version (Planner.name)."
+        },
+        "processor": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The trajectory processor selected for geometric results, if any."
+        },
+        "validator": {
+          "type": "string",
+          "description": "The adapter's validator implementation, or why it has none."
+        },
+        "policy": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ValidationPolicy"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The validator's policy."
+        },
+        "package": {
+          "type": "string",
+          "description": "Fingerprint of the reference robot description."
+        },
+        "snapshot": {
+          "type": "string",
+          "description": "Fingerprint of the snapshot at START."
+        },
+        "world": {
+          "type": "string",
+          "description": "Fingerprint of the reference world's declaration."
+        },
+        "contract": {
+          "$ref": "#/$defs/TrajectoryContract",
+          "description": "The contract preparation compiles for."
+        },
+        "checks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ConformanceCheck"
+          },
+          "description": "Every check, in run order."
+        }
+      },
+      "required": [
+        "schema",
+        "version",
+        "ssrobot",
+        "adapter",
+        "adapter_distribution",
+        "planner",
+        "processor",
+        "validator",
+        "policy",
+        "package",
+        "snapshot",
+        "world",
+        "contract",
+        "checks"
+      ],
+      "additionalProperties": false
+    },
+    "TrajectoryContract": {
+      "type": "object",
+      "description": "How a runtime executes a ``JointTrajectory``: the trajectory-execution contract a",
+      "properties": {
+        "period_ns": {
+          "type": "integer",
+          "description": "Time between waypoints.",
+          "x-unit": "ns"
+        },
+        "interpolation": {
+          "type": "string",
+          "enum": [
+            "linear"
+          ],
+          "description": "How the runtime moves between waypoints."
+        },
+        "fixed_period": {
+          "type": "boolean",
+          "description": "Whether the period holds for the lifetime of the context."
+        },
+        "goal_tolerance": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "How close, per joint, a trajectory's end must be reached for it to succeed; None when the runtime declares none.",
+          "x-unit": "joint"
+        }
+      },
+      "required": [
+        "period_ns",
+        "interpolation",
+        "fixed_period"
+      ],
+      "additionalProperties": false
+    },
+    "ValidationPolicy": {
+      "type": "object",
+      "description": "What a validator checks, how, and what its answer guarantees. The guarantee is",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Policy name, e.g. 'joint_l2_subdivision'."
+        },
+        "mechanism": {
+          "type": "string",
+          "description": "How it validates, e.g. 'joint_subdivision', 'adaptive_bounded', 'exact'."
+        },
+        "guarantee": {
+          "type": "string",
+          "enum": [
+            "discrete",
+            "continuous"
+          ],
+          "description": "What a valid answer guarantees."
+        },
+        "resolution": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Largest joint-space step between checked states; required for a discrete policy.",
+          "x-unit": "joint"
+        },
+        "parameters": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "prefixItems": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "items": false,
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "description": "Every other mechanism setting, as sorted (key, value) pairs."
+        },
+        "summary": {
+          "type": "string",
+          "description": "The guarantee in words."
+        }
+      },
+      "required": [
+        "name",
+        "mechanism",
+        "guarantee",
+        "summary"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

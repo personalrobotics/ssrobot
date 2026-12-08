@@ -36,7 +36,9 @@ The public interface consists of the names in `ssrobot.__all__`; the
 `ssrobot.planning_contracts` module, whose encoding types (`Ramp`, `RampInterval`,
 `TrajectoryPiece`, `PieceValidation`, `TimingLaw`, `PathInterpolation`, and
 `ExecutionCheck`), and the motion-validation types besides `MotionValidator` and
-`MotionValidation`, are public there rather than at the top level; the names in
+`MotionValidation`, are public there rather than at the top level; the
+`ssrobot.planner_conformance` module and its `world` submodule, the planner conformance
+kit specified in [planning.md](planning.md#checking-a-planner-adapter); the names in
 `ssrobot.mujoco.__all__`, installed with the `mujoco` extra and specified in
 [mujoco.md](mujoco.md); the names in `ssrobot.planning.__all__`, installed with the
 `planning` extra and specified in [planning.md](planning.md); and the `ssrobot` command (`init`, `inspect`, `doctor`), with
@@ -69,7 +71,7 @@ The release policy itself, including how versioned records change, is in
 | Class | Names | A minor release may |
 | --- | --- | --- |
 | **Supported** | Robot loading and reading; package manifests and inference; the session clients' names, except those listed below; the trace and wire-form readers and writers; error handling; the `ssrobot` command's subcommands, options, and exit statuses | change a name's behaviour or signature only after deprecating it for one minor release: the old form keeps working and warns (`DeprecationWarning`), and the changelog names its replacement |
-| **Provisional** | The adapter protocols and what only they use: the *Runtimes* row, `Planner`, `PlannerCapabilities`, `TrajectoryProcessor`, `MotionValidator`, `MotionValidation`, `PlanningScene`, `ssrobot.planning_contracts`, and `ssrobot.conformance`. Speculative planning: `ChainsRun` through `RebasingPlanner` in the *Planners* row. `ActionChunk`, whose decision sources arrive with M6. The `planning` extra's `ssrobot.planning`. The `mujoco` extra's `ssrobot.mujoco` | change it without deprecation; the changelog says how |
+| **Provisional** | The adapter protocols and what only they use: the *Runtimes* row, `Planner`, `PlannerCapabilities`, `TrajectoryProcessor`, `MotionValidator`, `MotionValidation`, `PlanningScene`, `ssrobot.planning_contracts`, `ssrobot.conformance`, and `ssrobot.planner_conformance`. Speculative planning: `ChainsRun` through `RebasingPlanner` in the *Planners* row. `ActionChunk`, whose decision sources arrive with M6. The `planning` extra's `ssrobot.planning`. The `mujoco` extra's `ssrobot.mujoco` | change it without deprecation; the changelog says how |
 | **Deferred** | `BaseTwistCommand`, `BaseView`, and `BasePoseGoal`: no runtime or planner in this release accepts them (`MujocoRuntime` refuses base twist with `unsupported_command`, #85) | change or remove it; the changelog says so |
 
 The remaining *Planners* names, the requests, goals, results, and preparation
@@ -523,7 +525,11 @@ Building a request refuses:
 and each `plan_to_*` call on a view, first negotiates the request
 with `planner.capabilities(request)` and the processor. A planner's `PlannerCapabilities` list the
 goal kinds it plans to, the constraint classes it validates, and the result forms it
-returns. Nothing is planned unless negotiation succeeds:
+returns, and say whether it honors `abort` (`cancellation`, False unless declared). A
+planner that declares cancellation polls `abort` and, once it returns True, ends
+`cancelled` with no motion; any other planner may ignore it. Cancellation is not
+negotiated: every planner is passed the caller's `abort`. Nothing is planned unless
+negotiation succeeds:
 
 | Case | Code (`CapabilityError`) |
 | --- | --- |
@@ -962,6 +968,7 @@ set fails with `joint_mismatch`. Values are never reordered silently.
 | [`ReplayScript`](../schemas/ssrobot.ReplayScript.v1.json) | A recording for `ReplayRuntime`. |
 | [`ChainsReport`](../schemas/ssrobot.ChainsReport.v3.json) | Every attempt and stage of a race of staged prefixes, each chain's choice and cost, and the selection. See planning.md. |
 | [`ConformanceReport`](../schemas/ssrobot.ConformanceReport.v2.json) | The result of a conformance run, with the runtime, description, and clock it ran on. |
+| [`PlannerConformanceReport`](../schemas/ssrobot.PlannerConformanceReport.v1.json) | The result of a planner conformance run, with the adapter, planner, validator, robot, snapshot, and reference world it ran on. See planning.md. |
 | [`SceneState`](../schemas/ssrobot.SceneState.v2.json) | A context's scene: its objects and fixtures, what it holds, what is registered or removed, and its revision. |
 | [`AttachmentReference`](../schemas/ssrobot.AttachmentReference.v1.json) | An attachment declared from registration, beside the transform the runtime tracks. |
 | [`AttachmentViolation`](../schemas/ssrobot.AttachmentViolation.v1.json) | A runtime's report that an attached object left its declared transform. |
