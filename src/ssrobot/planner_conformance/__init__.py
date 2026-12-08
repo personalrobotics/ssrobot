@@ -46,7 +46,7 @@ from ssrobot.commands import TrajectoryContract, TrajectoryInterpolation
 from ssrobot.conformance import CheckOutcome, ConformanceCheck
 from ssrobot.conventions import Pose
 from ssrobot.description import RobotDescription
-from ssrobot.errors import CapabilityError, SsrobotError, ValidationError
+from ssrobot.errors import SsrobotError, ValidationError
 from ssrobot.package import RobotPackage, load_installed_package, load_package
 from ssrobot.planner_conformance.world import (
     JOINTS,
@@ -61,6 +61,7 @@ from ssrobot.planner_conformance.world import (
 )
 from ssrobot.planning_contracts import (
     ConfigurationGoal,
+    ConstraintClass,
     GeometricPath,
     Goal,
     GoalKind,
@@ -80,6 +81,7 @@ from ssrobot.planning_contracts import (
     build_request,
     check_bound,
     check_validation,
+    goal_kind,
     negotiate,
     path_subject,
     planned,
@@ -830,16 +832,19 @@ def _check_allowed_contact(kit: _Kit) -> str:
 
 
 def _declared(kit: _Kit, request: PlanningRequest, what: str) -> None:
-    """Raise ``_Undeclared`` unless the adapter, with the processor, negotiates
-    ``request``: it declares ``what``."""
+    """Raise ``_Undeclared`` unless the adapter declares what this case is about: the
+    request's goal kind, and ``tsr_path`` if it has a path constraint. Decided from the
+    declaration alone, before anything else can fail, so an undeclared capability is
+    never reported as another failure. Then the request must negotiate, with the
+    processor: a failure there, such as a geometric result with no processor, fails."""
     capabilities = _adapter("capabilities", lambda: kit.planner.capabilities(request))
-    try:
-        negotiate(request, capabilities, kit.processor)
-    except CapabilityError as e:
-        if e.code not in ("unsupported_goal", "unsupported_constraint"):
-            raise
+    needs_path = bool(request.path_constraint)
+    if goal_kind(request.goal) not in capabilities.goals or (
+        needs_path and ConstraintClass.TSR_PATH not in capabilities.constraints
+    ):
         note = "" if kit.unavailable is None else f" here: {kit.unavailable}"
-        raise _Undeclared(f"the adapter does not declare {what}{note}") from None
+        raise _Undeclared(f"the adapter does not declare {what}{note}")
+    negotiate(request, capabilities, kit.processor)
 
 
 def _region(

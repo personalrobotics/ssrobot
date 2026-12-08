@@ -10,8 +10,10 @@ with a specific explanation, and nothing else. Separately, the kit's closed-form
 kinematics agree with ur5_like's MJCF in MuJoCo, and its collision spheres sit on the
 links they claim.
 
-Reproduce with ``uv run pytest tests/test_planner_conformance.py``. The reports, and the
-planted-failure matrix (``planted.json``), are written under
+Reproduce with ``uv run pytest tests/test_planner_conformance.py``. The two whole-kit
+tests marked ``planner_kit`` (sscbirrt twice, and the planted matrix) take minutes; CI
+runs them in its ``planner-conformance`` job and ``-m "not planner_kit"`` elsewhere. The
+reports, and the planted-failure matrix (``planted.json``), are written under
 ``artifacts/test_<name>/``.
 """
 
@@ -31,6 +33,7 @@ from typing import Any
 
 import mujoco
 import numpy as np
+import pytest
 
 from ssrobot import (
     GeometricPath,
@@ -103,6 +106,7 @@ def _outcomes(report: PlannerConformanceReport) -> dict[str, tuple[CheckOutcome,
     return {c.name: (c.outcome, c.detail) for c in report.checks}
 
 
+@pytest.mark.planner_kit
 def test_sscbirrt_passes_every_applicable_case(artifacts: Path) -> None:
     for run in ("a", "b"):
         result = _kit("--adapter", "sscbirrt", "--out", artifacts / run)
@@ -148,6 +152,15 @@ def test_example_adapter_passes_with_explicit_skips(artifacts: Path) -> None:
     # --check regenerates it twice, byte-identical, with the same outcomes.
     verified = _kit(*common, "--check", out)
     assert verified.returncode == 0 and verified.stdout.strip() == "verified", verified.stdout
+    # Without a processor its geometric results cannot be timed: what needs timing fails,
+    # and what it does not declare is still not applicable, never another failure.
+    bare = _outcomes(run_planner_conformance(_example().make))
+    assert {n for n, (o, _) in bare.items() if o is CheckOutcome.FAILED} == {
+        "capabilities",
+        "preparation",
+    }, bare
+    for name, why in zip(REGION_CASES, UNDECLARED, strict=True):
+        assert bare[name] == (CheckOutcome.NOT_APPLICABLE, why)
 
 
 # -- Planted failures ---------------------------------------------------------------------
@@ -480,6 +493,7 @@ PLANTED: tuple[tuple[type[_Planted], str], ...] = (
 """Each planted violation, and what its case's failure must say."""
 
 
+@pytest.mark.planner_kit
 def test_each_planted_violation_fails_exactly_its_case(artifacts: Path) -> None:
     example = _example()
 
