@@ -14,10 +14,14 @@ artifacts they apply to.
   Its reference world, `ssrobot.planner_conformance.world`, is the `ur5_like` example arm
   by a table and a pillar, with UR5's kinematics and sphere collision geometry in closed
   form, and an `AnalyticPlanningScene` over it; it needs no MuJoCo. It checks
-  configuration goals: limits, clearance, infeasible goals, timeouts, cancellation,
-  validator refusals, result and provenance evidence, determinism, and preparation.
-  Cancellation is checked only for an adapter that declares it. Pose, offset, and TSR
-  goals are reported `not_applicable`.
+  configuration goals (limits, clearance, infeasible goals, timeouts, cancellation,
+  validator refusals, result and provenance evidence, determinism, and preparation),
+  continuous joints, allowed contacts, pose, offset, and TSR goals, and TSR path
+  constraints, each judged by the kit's own kinematics and collision geometry. A check
+  the adapter does not declare, cancellation included, is `not_applicable`; the
+  `unavailable` argument names why an adapter declares less than it can. With the
+  `mujoco` extra, `--adapter sscbirrt` is `CBiRRT.from_package` and declares every
+  check; without it, the region checks name `ssrobot[mujoco,planning]`.
 - **Changed (provisional):** `PlannerCapabilities` has `cancellation`, False by default:
   whether the planner polls `abort` and ends `cancelled` when it returns True. A planner
   that does not declare it may ignore `abort`; every planner is still passed it.

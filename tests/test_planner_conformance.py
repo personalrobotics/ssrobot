@@ -45,6 +45,7 @@ from ssrobot import (
 from ssrobot._wire import fingerprint
 from ssrobot.conformance import CheckOutcome
 from ssrobot.planner_conformance import (
+    CONTACT,
     SEEDS,
     THROUGH_PILLAR,
     PlannerConformanceReport,
@@ -52,7 +53,7 @@ from ssrobot.planner_conformance import (
     run_planner_conformance,
 )
 from ssrobot.planner_conformance import world as reference
-from ssrobot.planning import RestToRestProcessor
+from ssrobot.planning import CBiRRT, RestToRestProcessor
 from ssrobot.planning_contracts import PathInterpolation, ValidationSubject, path_identity
 from tests.conftest import ROOT
 
@@ -72,8 +73,16 @@ CONFIGURATION_CASES = (
     "provenance",
     "determinism",
     "preparation",
+    "continuous_joint",
+    "allowed_contact",
 )
-REGION_CASES = ("pose_goal", "offset_goal", "tsr_goal")
+REGION_CASES = ("pose_goal", "offset_goal", "tsr_goal", "path_constraint")
+UNDECLARED = (
+    "the adapter does not declare pose goals",
+    "the adapter does not declare offset goals",
+    "the adapter does not declare tsr goals",
+    "the adapter does not declare tsr_path constraints",
+)
 
 
 def _kit(*args: str | Path, cwd: Path | None = None) -> subprocess.CompletedProcess[str]:
@@ -103,14 +112,9 @@ def test_sscbirrt_passes_every_applicable_case(artifacts: Path) -> None:
     report = loads(a, PlannerConformanceReport)
     outcomes = _outcomes(report)
     assert list(outcomes) == [*CONFIGURATION_CASES, *REGION_CASES]
-    for name in CONFIGURATION_CASES:
+    # With MuJoCo installed, as here, sscbirrt has ssik kinematics and declares every case.
+    for name in (*CONFIGURATION_CASES, *REGION_CASES):
         assert outcomes[name][0] is CheckOutcome.PASSED, (name, outcomes[name])
-    for name, kind in zip(REGION_CASES, ("pose", "offset", "tsr"), strict=True):
-        # The command's sscbirrt has no kinematics, which need MuJoCo to read the MJCF.
-        assert outcomes[name] == (
-            CheckOutcome.NOT_APPLICABLE,
-            f"the adapter does not declare {kind} goals",
-        )
     assert report.planner.startswith("sscbirrt-")
     assert (report.adapter, report.adapter_distribution) == (
         "sscbirrt",
@@ -132,11 +136,8 @@ def test_example_adapter_passes_with_explicit_skips(artifacts: Path) -> None:
     for name in CONFIGURATION_CASES:
         if name != "cancellation":
             assert outcomes[name][0] is CheckOutcome.PASSED, (name, outcomes[name])
-    for name, kind in zip(REGION_CASES, ("pose", "offset", "tsr"), strict=True):
-        assert outcomes[name] == (
-            CheckOutcome.NOT_APPLICABLE,
-            f"the adapter does not declare {kind} goals",
-        )
+    for name, why in zip(REGION_CASES, UNDECLARED, strict=True):
+        assert outcomes[name] == (CheckOutcome.NOT_APPLICABLE, why)
     # It does not declare cancellation, so the case is skipped, never passed.
     assert outcomes["cancellation"] == (
         CheckOutcome.NOT_APPLICABLE,
@@ -189,11 +190,39 @@ class _Cancellable:
         return self.inner.plan(request, scene)
 
 
+class _Hybrid:
+    """The cancellable example adapter for configuration goals without a path
+    constraint, and sscbirrt with ssik kinematics for every request about a frame: an
+    honest adapter that declares every case, quicker than sscbirrt alone."""
+
+    def __init__(self, configuration: Any, regions: Any) -> None:
+        self.configuration, self.regions = configuration, regions
+
+    def _for(self, request: PlanningRequest) -> Any:
+        return self.regions if request.frame is not None else self.configuration
+
+    @property
+    def name(self) -> str:
+        return str(self.configuration.name)
+
+    def capabilities(self, request: PlanningRequest) -> Any:
+        return self._for(request).capabilities(request)
+
+    def validator(self, request: PlanningRequest, scene: PlanningScene) -> Any:
+        return self._for(request).validator(request, scene)
+
+    def plan(self, request: PlanningRequest, scene: PlanningScene, *, abort: Any = None) -> Any:
+        return dataclasses.replace(
+            self._for(request).plan(request, scene, abort=abort), planner=self.name
+        )
+
+
 class _Planted:
-    """The cancellable example adapter, unchanged except for its answer to one case's
-    request."""
+    """An honest adapter, unchanged except for its answer to one case's request: the
+    cancellable example adapter, or for a ``region`` case the hybrid."""
 
     case = ""
+    region = False
 
     def __init__(self, inner: Any) -> None:
         self.inner = inner
@@ -347,6 +376,91 @@ class _CredulousValidator(_Planted):
         return Credulous()
 
 
+class _ClampedTurn(_Planted):
+    """Clamps a continuous joint's goal into [-pi, pi] and stops there."""
+
+    case = "continuous_joint"
+
+    def corrupt(self, request: PlanningRequest, scene: PlanningScene, abort: Any) -> Any:
+        goal = request.goal.configurations[0]  # type: ignore[union-attr]
+        clamped = (*goal[:5], max(-math.pi, min(math.pi, goal[5])))
+        path = GeometricPath(
+            group=request.group, joints=request.joints, waypoints=(request.start, clamped)
+        )
+        report = self.inner.validator(request, scene).validate_path(path)
+        assert report.valid
+        return PlanResult(
+            request=request,
+            planner=self.name,
+            backend="python",
+            status=PlanStatus.SUCCEEDED,
+            path=path,
+            validation=(report,),
+        )
+
+
+class _IgnoresAllowance(_Planted):
+    """Without the allowance, claims the straight line into the contact is valid."""
+
+    case = "allowed_contact"
+
+    def corrupt(self, request: PlanningRequest, scene: PlanningScene, abort: Any) -> Any:
+        if request.description != reference_package().description.fingerprint():
+            return self.inner.plan(request, scene, abort=abort)
+        return self.claimed_valid(request, scene, request.start, CONTACT)
+
+
+class _Stopped(_Planted):
+    """Stops halfway to the goal, with an honest report of the shorter path."""
+
+    region = True
+
+    def corrupt(self, request: PlanningRequest, scene: PlanningScene, abort: Any) -> Any:
+        result = self.inner.plan(request, scene, abort=abort)
+        assert result.path is not None
+        end = result.path.waypoints[-1]
+        half = tuple((a + b) / 2 for a, b in zip(request.start, end, strict=True))
+        path = GeometricPath(
+            group=request.group, joints=request.joints, waypoints=(request.start, half)
+        )
+        report = self.inner.validator(request, scene).validate_path(path)
+        assert report.valid, report.witness
+        return dataclasses.replace(result, path=path, trajectory=None, validation=(report,))
+
+
+class _MissesPose(_Stopped):
+    case = "pose_goal"
+
+
+class _MissesRegion(_Stopped):
+    case = "tsr_goal"
+
+
+class _LeavesLine(_Planted):
+    """Swings the tool 0.1 rad sideways before the line, claiming it valid."""
+
+    case = "offset_goal"
+    region = True
+
+    def corrupt(self, request: PlanningRequest, scene: PlanningScene, abort: Any) -> Any:
+        result = self.inner.plan(request, scene, abort=abort)
+        assert result.path is not None
+        aside = (request.start[0] + 0.1, *request.start[1:])
+        return self.claimed_valid(request, scene, request.start, aside, *result.path.waypoints)
+
+
+class _TiltsHand(_Planted):
+    """Tilts the hand 0.3 rad on its way, claiming the path valid."""
+
+    case = "path_constraint"
+    region = True
+
+    def corrupt(self, request: PlanningRequest, scene: PlanningScene, abort: Any) -> Any:
+        goal = request.goal.configurations[0]  # type: ignore[union-attr]
+        tilted = (*request.start[:4], request.start[4] + 0.3, request.start[5])
+        return self.claimed_valid(request, scene, request.start, tilted, goal)
+
+
 PLANTED: tuple[tuple[type[_Planted], str], ...] = (
     (_ThroughPillar, "wrist_3_link/pillar"),
     (_PastLimit, "puts wrist_3 at 6.29, outside [-6.28319, 6.28319]"),
@@ -356,24 +470,37 @@ PLANTED: tuple[tuple[type[_Planted], str], ...] = (
     (_IgnoresAbort, "ended succeeded, not cancelled"),
     (_NotAPlanResult, "planner_contract: the planner answered {'status': 'succeeded'}"),
     (_CredulousValidator, "a path through the pillar was reported valid"),
+    (_ClampedTurn, "from the goal modulo a turn"),
+    (_IgnoresAllowance, "without the allowance"),
+    (_MissesPose, "outside the pose's tolerance"),
+    (_LeavesLine, "off the line, beyond its tolerance by"),
+    (_MissesRegion, "outside the goal region"),
+    (_TiltsHand, "outside the path constraint by"),
 )
 """Each planted violation, and what its case's failure must say."""
 
 
 def test_each_planted_violation_fails_exactly_its_case(artifacts: Path) -> None:
     example = _example()
-    # Uncorrupted, the cancellable example passes every case, cancellation included.
-    honest = run_planner_conformance(
-        lambda package, manipulator: _Cancellable(example.make(package, manipulator)),
-        processor=RestToRestProcessor(),
-    )
+
+    def cancellable(package: RobotPackage, manipulator: str) -> Any:
+        return _Cancellable(example.make(package, manipulator))
+
+    def hybrid(package: RobotPackage, manipulator: str) -> Any:
+        return _Hybrid(cancellable(package, manipulator), CBiRRT.from_package(package, manipulator))
+
+    # Uncorrupted, the hybrid declares and passes every case.
+    honest = run_planner_conformance(hybrid, processor=RestToRestProcessor())
     outcomes = _outcomes(honest)
-    assert all(outcomes[name][0] is CheckOutcome.PASSED for name in CONFIGURATION_CASES), outcomes
+    assert all(o is CheckOutcome.PASSED for o, _ in outcomes.values()), outcomes
     matrix: dict[str, Any] = {"honest": {"failed": {}}}
     for planted, explanation in PLANTED:
+        base = hybrid if planted.region else cancellable
 
-        def make(package: RobotPackage, manipulator: str, planted: Any = planted) -> Any:
-            return planted(_Cancellable(example.make(package, manipulator)))
+        def make(
+            package: RobotPackage, manipulator: str, planted: Any = planted, base: Any = base
+        ) -> Any:
+            return planted(base(package, manipulator))
 
         report = run_planner_conformance(make, processor=RestToRestProcessor())
         failed = {c.name: c.detail for c in report.checks if c.outcome is CheckOutcome.FAILED}

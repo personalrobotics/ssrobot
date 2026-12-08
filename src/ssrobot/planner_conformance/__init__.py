@@ -33,6 +33,7 @@ import importlib
 import importlib.metadata
 import itertools
 import math
+import shutil
 import sys
 import tempfile
 from collections.abc import Callable, Iterator, Sequence
@@ -45,13 +46,18 @@ from ssrobot.commands import TrajectoryContract, TrajectoryInterpolation
 from ssrobot.conformance import CheckOutcome, ConformanceCheck
 from ssrobot.conventions import Pose
 from ssrobot.description import RobotDescription
-from ssrobot.errors import SsrobotError, ValidationError
+from ssrobot.errors import CapabilityError, SsrobotError, ValidationError
 from ssrobot.package import RobotPackage, load_installed_package, load_package
 from ssrobot.planner_conformance.world import (
     JOINTS,
     WORLD,
     AnalyticPlanningScene,
+    Matrix,
+    compose,
+    inverse,
+    pose_matrix,
     reference_snapshot,
+    rpy,
 )
 from ssrobot.planning_contracts import (
     ConfigurationGoal,
@@ -157,6 +163,37 @@ AROUND_START, AROUND_GOAL = _home(-0.5), _home(1.0)
 """A query no straight line solves: the line between them sweeps the hand through the
 pillar, so a planner must search around it."""
 
+TOOL = "tcp"
+"""The frame pose, offset, and TSR goals and path constraints constrain."""
+
+REGION_SLACK = GOAL_TOLERANCE
+"""How far outside a goal or path-constraint region, in meters along a region axis or
+radians about one, a sampled pose may be: the goal tolerance ``prepare`` allows a
+region's distance, sscbirrt's default membership tolerance."""
+
+CONTINUOUS_JOINT = "wrist_3"
+"""The joint the continuous-joint case's package variant declares continuous."""
+
+CONTINUOUS_GOAL = _home(
+    0.15, shoulder_lift=-1.4, elbow=1.2, wrist_1=-1.4, wrist_3=-1.0 - 2 * math.pi
+)
+"""GOAL with the continuous joint at -1 - 2 pi = -7.28 rad: outside [-pi, pi], and past
+the 2 pi the joint reaches when revolute; the same state as -1 rad."""
+
+ALLOWED_PAIR = ("forearm_link", "left_finger")
+"""The pair the allowed-contact case's package variant allows to touch."""
+
+CONTACT = _home(-1.0, shoulder_lift=-1.701, elbow=2.318, wrist_1=0.379, wrist_2=-2.002)
+"""A state whose left finger is 13 mm into the forearm and that is otherwise free, by
+the clearance from the world and by the arm itself: reachable only if that pair may
+touch. The straight line from START touches nothing else."""
+
+OFFSET_DISTANCE = 0.1
+"""How far, in meters, the offset case moves the tool straight up."""
+
+POSITION_TOLERANCE, ROTATION_TOLERANCE = 0.005, 0.05
+"""The region cases' tolerances: 5 mm along each axis, 0.05 rad about each."""
+
 SEEDS = {
     "configuration_goal": 1,
     "position_limits": 1,
@@ -170,6 +207,12 @@ SEEDS = {
     "provenance": 8,
     "determinism": 9,
     "preparation": 10,
+    "continuous_joint": 11,
+    "allowed_contact": 12,
+    "pose_goal": 13,
+    "offset_goal": 14,
+    "tsr_goal": 15,
+    "path_constraint": 16,
 }
 """Each case's request seed. ``configuration_goal``, ``position_limits``, and
 ``clearance`` judge one plan; every other case has its own request."""
@@ -305,6 +348,8 @@ def _judge(
                         f"outside [{lower:.6g}, {upper:.6g}]"
                     )
             for s in scene.separations(q):
+                if (s.first, s.second) in scene.allowed:
+                    continue
                 pair = f"{s.first}/{s.second}"
                 world = s.kind is ContactKind.ROBOT_ENVIRONMENT
                 bound = scene.clearance_m if world else 0.0
@@ -332,9 +377,45 @@ def _goal_gap(q: Sequence[float], goal: Goal) -> float:
 class _Kit:
     planner: Planner
     processor: TrajectoryProcessor | None
-    description: RobotDescription
+    package: RobotPackage
+    make: PlannerFactory
+    root: Path
+    """Where the package's variants are written, for this run only."""
+    unavailable: str | None = None
     checks: list[ConformanceCheck] = field(default_factory=list)
     plans: dict[int, PlanResult] = field(default_factory=dict)
+    variants: dict[str, tuple[RobotDescription, Planner]] = field(default_factory=dict)
+
+    @property
+    def description(self) -> RobotDescription:
+        return self.package.description
+
+    def variant(self, name: str) -> tuple[RobotDescription, Planner]:
+        """The reference package changed as ``name`` says, and the adapter's planner for
+        it: ``continuous`` declares CONTINUOUS_JOINT continuous, and ``allowed`` allows
+        ALLOWED_PAIR to touch."""
+        if name not in self.variants:
+            root = self.root / name
+            shutil.copytree(self.package.root, root)
+            if name == "continuous":
+                model = root / "arm.xml"
+                old = f'<joint name="{CONTINUOUS_JOINT}" class="wrist"/>'
+                text = model.read_text()
+                if text.count(old) != 1:
+                    raise ValidationError("unknown_reference", f"the package's model has no {old}")
+                model.write_text(text.replace(old, old[:-2] + ' limited="false"/>'))
+            else:
+                manifest = root / "ssrobot.toml"
+                first, second = ALLOWED_PAIR
+                manifest.write_text(
+                    manifest.read_text()
+                    + f'\n[[semantics.collision_allowances]]\nframe_a = "{first}"\n'
+                    f'frame_b = "{second}"\nreason = "planner conformance kit"\n'
+                )
+            package = load_package(root)
+            planner = _adapter("the factory", lambda: self.make(package, MANIPULATOR))
+            self.variants[name] = (package.description, planner)
+        return self.variants[name]
 
     def record(self, name: str, run: Callable[[], str]) -> None:
         try:
@@ -361,21 +442,25 @@ class _Kit:
         start: tuple[float, ...] = START,
         timeout_s: float = TIMEOUT_S,
         frame: str | None = None,
+        path_constraint: Sequence[Tsr] = (),
+        description: RobotDescription | None = None,
     ) -> tuple[PlanningRequest, AnalyticPlanningScene]:
-        snapshot = reference_snapshot(self.description, start)
+        description = description or self.description
+        snapshot = reference_snapshot(description, start)
         request = build_request(
-            self.description,
+            description,
             snapshot,
             component=MANIPULATOR,
             group=MANIPULATOR,
             frame=frame,
             goal=goal,
+            path_constraint=path_constraint,
             timeout_s=timeout_s,
             seed=SEEDS.get(case, 0),
             clearance_m=CLEARANCE_M,
         )
         return request, AnalyticPlanningScene(
-            self.description, snapshot, MANIPULATOR, clearance_m=CLEARANCE_M
+            description, snapshot, MANIPULATOR, clearance_m=CLEARANCE_M
         )
 
     def plan(
@@ -383,11 +468,13 @@ class _Kit:
         request: PlanningRequest,
         scene: AnalyticPlanningScene,
         abort: Callable[[], bool] | None = None,
+        planner: Planner | None = None,
     ) -> PlanResult:
         """The adapter's answer, checked to be a ``PlanResult`` for exactly ``request``
         that decodes from its own wire form unchanged: every construction check holds
         of what was returned, however it was built."""
-        result = _adapter("plan", lambda: planned(self.planner, request, scene, abort))
+        by = planner or self.planner
+        result = _adapter("plan", lambda: planned(by, request, scene, abort))
         try:
             decoded = loads(dumps(result), PlanResult)
         except SsrobotError as e:
@@ -646,39 +733,311 @@ def _check_preparation(kit: _Kit) -> str:
     )
 
 
-def _region_goals(kit: _Kit) -> dict[str, tuple[GoalKind, Goal]]:
-    tcp = AnalyticPlanningScene(
-        kit.description, reference_snapshot(kit.description, GOAL)
-    ).forward_kinematics(GOAL, "tcp")
-    identity = Pose(position=(0.0, 0.0, 0.0), quat_wxyz=(1.0, 0.0, 0.0, 0.0))
-    return {
-        "pose_goal": (
-            GoalKind.POSE,
-            PoseGoal(pose=tcp, position_tolerance=0.005, rotation_tolerance=0.05),
-        ),
-        "offset_goal": (
-            GoalKind.OFFSET,
-            OffsetGoal(
-                direction=(0.0, 0.0, 1.0),
-                distance=0.05,
-                position_tolerance=0.005,
-                rotation_tolerance=0.05,
-            ),
-        ),
-        "tsr_goal": (
-            GoalKind.TSR,
-            TsrGoal(
-                tsrs=(
-                    Tsr(
-                        origin=tcp,
-                        offset=identity,
-                        position_bounds=((-0.01, 0.01), (-0.01, 0.01), (-0.01, 0.01)),
-                        rotation_bounds=((-0.05, 0.05), (-0.05, 0.05), (-0.05, 0.05)),
-                    ),
-                )
-            ),
-        ),
-    }
+def _ends(result: PlanResult) -> list[tuple[str, tuple[float, ...]]]:
+    """Where the path and the trajectory, whichever the result carries, end."""
+    ends = []
+    if result.path is not None:
+        ends.append(("path", result.path.waypoints[-1]))
+    if result.trajectory is not None:
+        ends.append(("trajectory", result.trajectory.goal))
+    return ends
+
+
+def _valid_motion(scene: AnalyticPlanningScene, kit: _Kit, result: PlanResult) -> str:
+    """Raise unless every sampled state of ``result`` is within the limits and clear;
+    otherwise say how many states were sampled."""
+    j = _judge(scene, _scene_description(scene, kit), _motions(result))
+    _expect(j.limit_breach is None, j.limit_breach or "")
+    _expect(j.contact_breach is None, j.contact_breach or "")
+    return f"{j.states} sampled states within the limits and the clearance"
+
+
+def _scene_description(scene: AnalyticPlanningScene, kit: _Kit) -> RobotDescription:
+    """The description ``scene`` was made from: the package's, or a variant's."""
+    for description, _ in [(kit.description, None), *kit.variants.values()]:
+        if description.fingerprint() == scene.snapshot.description:
+            return description
+    raise ValidationError("unknown_reference", "the scene is of no description this run made")
+
+
+def _continuous_gap(q: Sequence[float], goal: Sequence[float]) -> float:
+    """The largest joint gap, CONTINUOUS_JOINT's modulo a turn."""
+    gaps = []
+    for name, a, b in zip(JOINTS, q, goal, strict=True):
+        d = a - b
+        if name == CONTINUOUS_JOINT:
+            d = (d + math.pi) % (2 * math.pi) - math.pi
+        gaps.append(abs(d))
+    return max(gaps)
+
+
+def _check_continuous_joint(kit: _Kit) -> str:
+    description, planner = kit.variant("continuous")
+    request, scene = kit.request(
+        "continuous_joint",
+        ConfigurationGoal(configurations=(CONTINUOUS_GOAL,)),
+        description=description,
+    )
+    result = kit.plan(request, scene, planner=planner)
+    _expect(
+        result.status is PlanStatus.SUCCEEDED,
+        f"with {CONTINUOUS_JOINT} continuous, a goal at {CONTINUOUS_GOAL[5]:.3g} rad ended "
+        f"{result.status.value}: {_why(result)}",
+    )
+    reached = []
+    for label, q in _ends(result):
+        gap = _continuous_gap(q, CONTINUOUS_GOAL)
+        _expect(
+            gap <= GOAL_TOLERANCE,
+            f"with {CONTINUOUS_JOINT} continuous, the {label} ends with it at {q[5]:.6g} rad, "
+            f"{gap:.3g} from the goal modulo a turn, bound {GOAL_TOLERANCE}",
+        )
+        reached.append(f"{q[5]:.3g}")
+    motion = _valid_motion(scene, kit, result)
+    return (
+        f"with {CONTINUOUS_JOINT} continuous, a goal at {CONTINUOUS_GOAL[5]:.3g} rad, outside "
+        f"[-pi, pi], is reached modulo a turn (at {', '.join(reached)} rad), neither refused "
+        f"nor clamped; {motion}, as straight lines in raw joint values"
+    )
+
+
+def _check_allowed_contact(kit: _Kit) -> str:
+    first, second = ALLOWED_PAIR
+    description, planner = kit.variant("allowed")
+    goal = ConfigurationGoal(configurations=(CONTACT,))
+    request, scene = kit.request("allowed_contact", goal, description=description)
+    result = kit.plan(request, scene, planner=planner)
+    _expect(
+        result.status is PlanStatus.SUCCEEDED,
+        f"with {first}/{second} allowed, a goal where they touch ended "
+        f"{result.status.value}: {_why(result)}",
+    )
+    for label, q in _ends(result):
+        gap = _goal_gap(q, goal)
+        _expect(gap <= GOAL_TOLERANCE, f"the {label} ends {gap:.3g} rad from the goal")
+    motion = _valid_motion(scene, kit, result)
+    request, scene = kit.request("allowed_contact", goal)
+    refused = kit.plan(request, scene)
+    _expect(
+        refused.status is PlanStatus.INFEASIBLE,
+        f"without the allowance, a goal where {first} and {second} touch ended "
+        f"{refused.status.value}, not infeasible: {_why(refused)}",
+    )
+    return (
+        f"with {first}/{second} allowed, a goal where they touch is reached, {motion} "
+        "but that pair; without the allowance it is infeasible, with no motion"
+    )
+
+
+def _declared(kit: _Kit, request: PlanningRequest, what: str) -> None:
+    """Raise ``_Undeclared`` unless the adapter, with the processor, negotiates
+    ``request``: it declares ``what``."""
+    capabilities = _adapter("capabilities", lambda: kit.planner.capabilities(request))
+    try:
+        negotiate(request, capabilities, kit.processor)
+    except CapabilityError as e:
+        if e.code not in ("unsupported_goal", "unsupported_constraint"):
+            raise
+        note = "" if kit.unavailable is None else f" here: {kit.unavailable}"
+        raise _Undeclared(f"the adapter does not declare {what}{note}") from None
+
+
+def _region(
+    kit: _Kit, case: str, goal: Goal, what: str, path_constraint: Sequence[Tsr] = ()
+) -> tuple[AnalyticPlanningScene, PlanResult, str]:
+    """``case``'s plan for ``goal`` about TOOL, which must succeed with a valid motion."""
+    request, scene = kit.request(case, goal, frame=TOOL, path_constraint=path_constraint)
+    _declared(kit, request, what)
+    result = kit.plan(request, scene)
+    _expect(
+        result.status is PlanStatus.SUCCEEDED,
+        f"a reachable {what.removesuffix('s')} ended {result.status.value}: {_why(result)}",
+    )
+    return scene, result, _valid_motion(scene, kit, result)
+
+
+_AXES = ("x", "y", "z", "roll", "pitch", "yaw")
+
+
+def _excess(
+    coordinates: Sequence[float], bounds: Sequence[tuple[float, float]]
+) -> tuple[float, str]:
+    """How far the coordinates are outside their bounds at worst, and on which axis:
+    zero or less inside."""
+    return max(
+        (max(low - c, c - high), axis)
+        for c, (low, high), axis in zip(coordinates, bounds, _AXES, strict=True)
+    )
+
+
+def _by(excess: float, axis: str) -> str:
+    """An excess on one region axis, with its unit, at the first sampled pose beyond it."""
+    unit = "mm" if axis in _AXES[:3] else "rad"
+    value = excess * 1000 if unit == "mm" else excess
+    return f"{value:.3g} {unit} in {axis}"
+
+
+def _in_region(region: Tsr, pose: Matrix) -> tuple[float, str]:
+    """``_excess`` of ``pose`` in ``region``: its coordinates T_w, where the pose is
+    origin T_w offset, against the region's bounds."""
+    t_w = compose(
+        compose(inverse(pose_matrix(region.origin)), pose), inverse(pose_matrix(region.offset))
+    )
+    return _excess(
+        (t_w[0][3], t_w[1][3], t_w[2][3], *rpy(t_w)),
+        (*region.position_bounds, *region.rotation_bounds),
+    )
+
+
+def _tool_poses(scene: AnalyticPlanningScene, result: PlanResult) -> Iterator[tuple[str, Matrix]]:
+    for label, states in _motions(result):
+        for q in states:
+            yield label, pose_matrix(scene.forward_kinematics(q, TOOL))
+
+
+def _check_pose_goal(kit: _Kit) -> str:
+    target = _tool_pose(kit, GOAL)
+    goal = PoseGoal(
+        pose=target, position_tolerance=POSITION_TOLERANCE, rotation_tolerance=ROTATION_TOLERANCE
+    )
+    scene, result, motion = _region(kit, "pose_goal", goal, "pose goals")
+    region = _box(target, POSITION_TOLERANCE, ROTATION_TOLERANCE)
+    for label, q in _ends(result):
+        excess, axis = _in_region(region, pose_matrix(scene.forward_kinematics(q, TOOL)))
+        _expect(
+            excess <= REGION_SLACK,
+            f"the {label} ends with {TOOL} outside the pose's tolerance by {_by(excess, axis)}",
+        )
+    return (
+        f"the {TOOL} ends within {POSITION_TOLERANCE * 1000:g} mm along and "
+        f"{ROTATION_TOLERANCE:g} rad about each of the goal pose's axes; {motion}"
+    )
+
+
+def _check_tsr_goal(kit: _Kit) -> str:
+    target = _tool_pose(kit, GOAL)
+    region = Tsr(
+        origin=target,
+        offset=_IDENTITY,
+        position_bounds=((-0.01, 0.01), (-0.01, 0.01), (-0.01, 0.01)),
+        rotation_bounds=((-0.05, 0.05), (-0.05, 0.05), (-math.pi, math.pi)),
+    )
+    scene, result, motion = _region(kit, "tsr_goal", TsrGoal(tsrs=(region,)), "tsr goals")
+    for label, q in _ends(result):
+        excess, axis = _in_region(region, pose_matrix(scene.forward_kinematics(q, TOOL)))
+        _expect(
+            excess <= REGION_SLACK,
+            f"the {label} ends with {TOOL} outside the goal region by {_by(excess, axis)}",
+        )
+    return (
+        f"the {TOOL} ends in the goal region (1 cm box, free yaw), membership computed "
+        f"from the reference kinematics; {motion}"
+    )
+
+
+def _check_offset_goal(kit: _Kit) -> str:
+    goal = OffsetGoal(
+        direction=(0.0, 0.0, 1.0),
+        distance=OFFSET_DISTANCE,
+        position_tolerance=POSITION_TOLERANCE,
+        rotation_tolerance=ROTATION_TOLERANCE,
+    )
+    scene, result, motion = _region(kit, "offset_goal", goal, "offset goals")
+    reference = pose_matrix(scene.forward_kinematics(START, TOOL))
+    p, r, d, slack = POSITION_TOLERANCE, ROTATION_TOLERANCE, OFFSET_DISTANCE, REGION_SLACK
+    along_bounds = ((-p, p), (-p, p), (-p, d + p), (-r, r), (-r, r), (-r, r))
+    samples = 0
+    for label, pose in _tool_poses(scene, result):
+        samples += 1
+        excess, axis = _excess(_line_coordinates(reference, pose), along_bounds)
+        _expect(
+            excess <= slack,
+            f"the {label} takes {TOOL} off the line, beyond its tolerance by {_by(excess, axis)}",
+        )
+    end_bounds = ((-p, p), (-p, p), (d - p, d + p), (-r, r), (-r, r), (-r, r))
+    for label, q in _ends(result):
+        pose = pose_matrix(scene.forward_kinematics(q, TOOL))
+        excess, axis = _excess(_line_coordinates(reference, pose), end_bounds)
+        _expect(
+            excess <= slack,
+            f"the {label} ends with {TOOL} away from the line's end by {_by(excess, axis)}",
+        )
+    return (
+        f"{samples} sampled {TOOL} poses stay on the vertical line, within "
+        f"{p * 1000:g} mm across and {r:g} rad of the start's orientation, and end "
+        f"{d * 100:g} cm up; {motion}"
+    )
+
+
+def _check_path_constraint(kit: _Kit) -> str:
+    level = Tsr(
+        origin=Pose(position=(0.0, 0.0, 0.0), quat_wxyz=_tool_pose(kit, START).quat_wxyz),
+        offset=_IDENTITY,
+        position_bounds=((-10.0, 10.0), (-10.0, 10.0), (-10.0, 10.0)),
+        rotation_bounds=((-0.05, 0.05), (-0.05, 0.05), (-math.pi, math.pi)),
+    )
+    scene, result, motion = _region(
+        kit,
+        "path_constraint",
+        ConfigurationGoal(configurations=(GOAL,)),
+        "tsr_path constraints",
+        path_constraint=(level,),
+    )
+    samples = 0
+    for label, pose in _tool_poses(scene, result):
+        samples += 1
+        excess, axis = _in_region(level, pose)
+        _expect(
+            excess <= REGION_SLACK,
+            f"the {label} takes {TOOL} outside the path constraint by {_by(excess, axis)}",
+        )
+    for label, q in _ends(result):
+        gap = _goal_gap(q, ConfigurationGoal(configurations=(GOAL,)))
+        _expect(gap <= GOAL_TOLERANCE, f"the {label} ends {gap:.3g} rad from the goal")
+    return (
+        f"{samples} sampled {TOOL} poses keep it pointing down within 0.05 rad, as the "
+        f"constraint requires, and the motion ends at the goal; {motion}"
+    )
+
+
+_IDENTITY = Pose(position=(0.0, 0.0, 0.0), quat_wxyz=(1.0, 0.0, 0.0, 0.0))
+
+
+def _tool_pose(kit: _Kit, q: tuple[float, ...]) -> Pose:
+    return AnalyticPlanningScene(
+        kit.description, reference_snapshot(kit.description, q)
+    ).forward_kinematics(q, TOOL)
+
+
+def _box(pose: Pose, position: float, rotation: float) -> Tsr:
+    """The region a pose goal's tolerances bound: each axis of the goal pose's frame."""
+    return Tsr(
+        origin=pose,
+        offset=_IDENTITY,
+        position_bounds=((-position, position),) * 3,
+        rotation_bounds=((-rotation, rotation),) * 3,
+    )
+
+
+def _line_coordinates(reference: Matrix, pose: Matrix) -> tuple[float, ...]:
+    """A pose relative to the vertical line through ``reference``: across in x and y,
+    along in z, and its rotation from ``reference``'s about the world's axes."""
+    turn = compose(pose, inverse(reference))
+    return (
+        pose[0][3] - reference[0][3],
+        pose[1][3] - reference[1][3],
+        pose[2][3] - reference[2][3],
+        *rpy(turn),
+    )
+
+
+_REGION_CASES: tuple[tuple[str, Callable[[_Kit], str]], ...] = (
+    ("pose_goal", _check_pose_goal),
+    ("offset_goal", _check_offset_goal),
+    ("tsr_goal", _check_tsr_goal),
+    ("path_constraint", _check_path_constraint),
+)
+"""Cases about poses of TOOL, each not applicable unless the adapter declares it."""
 
 
 _CONFIGURATION_CASES: tuple[tuple[str, Callable[[_Kit], str]], ...] = (
@@ -705,6 +1064,8 @@ _CONFIGURATION_CASES: tuple[tuple[str, Callable[[_Kit], str]], ...] = (
     ("provenance", _check_provenance),
     ("determinism", _check_determinism),
     ("preparation", _check_preparation),
+    ("continuous_joint", _check_continuous_joint),
+    ("allowed_contact", _check_allowed_contact),
 )
 """The configuration-goal cases, in run order, after ``capabilities``."""
 
@@ -738,46 +1099,53 @@ def _distribution(module: str) -> str | None:
     return None
 
 
+def _run_cases(kit: _Kit) -> None:
+    request, _ = kit.request("capabilities", ConfigurationGoal(configurations=(GOAL,)))
+    try:
+        declared = _adapter("capabilities", lambda: kit.planner.capabilities(request)).goals
+    except (_Failed, SsrobotError) as e:
+        why = "the adapter's capabilities are unknown: capabilities failed"
+        kit.fail("capabilities", str(e))
+        for name, _ in (*_CONFIGURATION_CASES, *_REGION_CASES):
+            kit.skip(name, why)
+        return
+    if GoalKind.CONFIGURATION not in declared:
+        why = "the adapter does not declare configuration goals"
+        kit.skip("capabilities", why)
+        for name, _ in _CONFIGURATION_CASES:
+            kit.skip(name, why)
+    else:
+        kit.record("capabilities", lambda: _check_capabilities(kit))
+        for name, case in _CONFIGURATION_CASES:
+            kit.record(name, functools.partial(case, kit))
+    for name, case in _REGION_CASES:
+        kit.record(name, functools.partial(case, kit))
+
+
 def run_planner_conformance(
-    make_planner: PlannerFactory, *, processor: TrajectoryProcessor | None = None
+    make_planner: PlannerFactory,
+    *,
+    processor: TrajectoryProcessor | None = None,
+    unavailable: str | None = None,
 ) -> PlannerConformanceReport:
     """Build a planner with ``make_planner(reference_package(), "arm")`` and run every
-    case against it, with ``processor`` timing results that carry only a path."""
+    case against it, with ``processor`` timing results that carry only a path. Two
+    cases build another planner the same way, for a variant of the package.
+    ``unavailable`` says why the adapter, as built here, declares less than it can, such
+    as a missing extra; it is added to the details of the cases it does not declare."""
     package = reference_package()
     description = package.description
     planner = make_planner(package, MANIPULATOR)
-    kit = _Kit(planner=planner, processor=processor, description=description)
-    request, _ = kit.request("capabilities", ConfigurationGoal(configurations=(GOAL,)))
-    try:
-        declared = _adapter("capabilities", lambda: planner.capabilities(request)).goals
-    except (_Failed, SsrobotError) as e:
-        kit.fail("capabilities", str(e))
-        for name, _ in _CONFIGURATION_CASES:
-            kit.skip(name, "the adapter's capabilities are unknown: capabilities failed")
-    else:
-        if GoalKind.CONFIGURATION not in declared:
-            why = "the adapter does not declare configuration goals"
-            kit.skip("capabilities", why)
-            for name, _ in _CONFIGURATION_CASES:
-                kit.skip(name, why)
-        else:
-            kit.record("capabilities", lambda: _check_capabilities(kit))
-            for name, case in _CONFIGURATION_CASES:
-                kit.record(name, functools.partial(case, kit))
-    for name, (kind, goal) in _region_goals(kit).items():
-        region, _ = kit.request(name, goal, frame="tcp")
-        try:
-            goals = _adapter("capabilities", functools.partial(planner.capabilities, region)).goals
-        except (_Failed, SsrobotError) as e:
-            kit.fail(name, str(e))
-        else:
-            if kind in goals:
-                kit.skip(
-                    name,
-                    f"the adapter declares {kind.value} goals; this kit does not exercise them yet",
-                )
-            else:
-                kit.skip(name, f"the adapter does not declare {kind.value} goals")
+    with tempfile.TemporaryDirectory() as root:
+        kit = _Kit(
+            planner=planner,
+            processor=processor,
+            package=package,
+            make=make_planner,
+            root=Path(root),
+            unavailable=unavailable,
+        )
+        _run_cases(kit)
     validator, policy = _identity(kit)
     module = getattr(make_planner, "__module__", None) or "unknown"
     qualname = getattr(make_planner, "__qualname__", None) or type(make_planner).__qualname__
@@ -800,10 +1168,14 @@ def run_planner_conformance(
 # -- The command ----------------------------------------------------------------------------
 
 
-ADAPTERS = {"sscbirrt": "ssrobot.planning._cbirrt:configuration_adapter"}
+ADAPTERS = {"sscbirrt": "ssrobot.planning._cbirrt:conformance_adapter"}
 """Adapter names the command knows, as the module:attribute they name. ``sscbirrt`` is
-``CBiRRT`` for the reference robot without kinematics, so it declares configuration
-goals alone and needs no MuJoCo. Any other ``--adapter`` is a module:attribute itself."""
+``CBiRRT.from_package`` for the reference robot when MuJoCo is installed, and ``CBiRRT``
+for configuration goals alone when it is not. Any other ``--adapter`` is a
+module:attribute itself."""
+
+UNAVAILABLE = {"sscbirrt": "ssrobot.planning._cbirrt:conformance_unavailable"}
+"""For a named adapter, what says why it declares less here than it can, if anything."""
 
 PROCESSORS = {"rest_to_rest": "ssrobot.planning:RestToRestProcessor"}
 """Processor names the command knows; any other ``--processor`` is a module:attribute
@@ -830,7 +1202,8 @@ def _run(
 ) -> PlannerConformanceReport:
     """Run the kit and write its report into ``out``. ``adapter`` is the command's name
     for the factory, recorded in place of the factory's own module and name."""
-    report = run_planner_conformance(factory, processor=processor)
+    unavailable = None if adapter not in UNAVAILABLE else _load(adapter, UNAVAILABLE)()
+    report = run_planner_conformance(factory, processor=processor, unavailable=unavailable)
     if adapter is not None:
         report = dataclasses.replace(report, adapter=adapter)
     out.mkdir(parents=True, exist_ok=True)
