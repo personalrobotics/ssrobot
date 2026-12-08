@@ -64,7 +64,7 @@ is a reset. The runtime never exposes MuJoCo's `MjModel` or `MjData`.
 
 `MujocoRuntime(package, *, substeps=1, keyframe=None, profile=None, goal_tolerance=0.01,
 settle_ns=1_000_000_000, scene=None, scene_root=None, attach_tolerance_m=0.01,
-attach_tolerance_rad=0.1)`
+attach_tolerance_rad=0.1, contacts=(), controller=None)`
 only checks its arguments. It compiles nothing and starts no thread:
 
 - `substeps` must be a positive integer (`invalid_substeps`).
@@ -73,6 +73,9 @@ only checks its arguments. It compiles nothing and starts no thread:
   *Trajectories* and *Scene and attachments*.
 - `scene` is a path to an MJCF file of task objects, read at open with every file it
   depends on, under `scene_root` (the scene file's directory by default).
+- `controller` is a `StepController`: an object with `begin_tick(model, data)`,
+  `after_step1(model, data)` and `after_step2(model, data) -> bool`, or the argument is
+  refused (`invalid_argument`). See *Execution*.
 
 ## Opening
 
@@ -264,7 +267,10 @@ Recomputing writes nothing a step reads, so observing never changes the simulati
 would: the executions touching `components` (every one, if empty) stop, a `faulted`
 `RuntimeHealth` arrives at the next poll, and commands are rejected (`faulted`) until
 `recover()`. Physics goes on, and the stopped joints' actuators keep their last
-setpoints, so an application can rehearse its fault handling in simulation.
+setpoints, so an application can rehearse its fault handling in simulation. A
+`controller` that stops the robot faults the runtime in the same way, with code
+`controller_stop` and a message naming the physics step. The controller is not called
+again until `recover()`; resetting its own state is its owner's job.
 `backend_versions()` reports the MuJoCo version required, installed, loaded, and
 compiled, and whether sscbirrt's native MuJoCo adapter is usable.
 
@@ -522,7 +528,14 @@ the runtime:
 1. writes each running execution's due commands to the actuator controls. A control
    outside its `ctrlrange` is clipped, with a `clipped` `Modification`. Each emits an
    `AppliedCommand` stamped *t*, in the command's own units after clipping;
-2. runs `substeps` MuJoCo steps;
+2. runs `substeps` MuJoCo steps. With a `controller`, and while the runtime is not
+   faulted, it first calls `begin_tick`, after the controls are written, and then runs
+   each physics step as `mj_step1`, `after_step1`, `mj_step2`, `after_step2`, as a
+   robot's own controller runs inside its control loop. A controller that writes
+   nothing leaves the physics bit for bit as `mj_step` would. When `after_step2` returns
+   True, the robot has stopped at that physics step, as on a collision reflex. The
+   step's remaining physics steps run without the controller, and the runtime faults
+   with `controller_stop` at the end of the step (*Faults and conformance*);
 3. reports completions at the new time.
 
 | Command | Runs |
