@@ -48,7 +48,7 @@
         },
         "adapter": {
           "type": "string",
-          "description": "The adapter factory, as module:qualified name, or the command's name for it."
+          "description": "The adapter factory: from the command, --adapter as given; from Python, the factory's module:qualified name."
         },
         "adapter_distribution": {
           "anyOf": [

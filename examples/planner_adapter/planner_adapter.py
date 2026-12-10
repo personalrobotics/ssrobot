@@ -29,6 +29,7 @@ import time
 from collections.abc import Callable, Sequence
 
 from ssrobot import (
+    CapabilityError,
     ConfigurationGoal,
     ConstraintClass,
     Diagnostic,
@@ -217,7 +218,7 @@ class StraightLineValidator:
 
     def goal_distance(self, q: Sequence[float]) -> float:
         goal = self._request.goal
-        assert isinstance(goal, ConfigurationGoal)  # the only goal it is offered
+        assert isinstance(goal, ConfigurationGoal)  # validator() refuses any other
         gaps = []
         for target in goal.configurations:
             gap = 0.0
@@ -249,6 +250,12 @@ class StraightLinePlanner:
         )
 
     def validator(self, request: PlanningRequest, scene: PlanningScene) -> StraightLineValidator:
+        """The validator ``plan`` applies to ``request``. It cannot measure the distance
+        to a goal kind the planner does not declare, so it refuses such a request."""
+        if not isinstance(request.goal, ConfigurationGoal):
+            raise CapabilityError(
+                "unsupported_goal", "the straight-line planner validates configuration goals only"
+            )
         return StraightLineValidator(self._description, request, scene)
 
     def _ended(
