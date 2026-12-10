@@ -453,9 +453,14 @@ portfolios*).
   `PlanProjection`, on which the next stage may plan. A projection confers no validity.
 
 **The engine.** Every stage is negotiated, then planned in its own planning scene, built
-on the context's thread, on at most `workers` threads. A planner plans one stage at a
-time, so planners need not be thread-safe, and a planner shared by chains plans nothing
-while it validates another's stage. Every stage plans with its own planner's budget,
+on the context's thread, on at most `workers` threads. A planner object plans one stage
+at a time, so it need not be thread-safe, and a planner shared by chains plans nothing
+while it validates another's stage. Different planner objects, including several
+instances of one adapter, do plan at the same time on different workers. Whatever their
+backend keeps for the whole process, such as a global random seed, a log level, or a
+library that is not reentrant, is shared between them. Its adapter must serialize that
+use, or one plan's result depends on what else was planning
+([planner-adapters.md](planner-adapters.md#the-protocol)). Every stage plans with its own planner's budget,
 whatever the number of workers: workers change latency, never which stages are planned.
 Stages are handed to the pool highest chain priority first, then in declaration order,
 and a new one starts only after every finished one has been validated.
@@ -807,7 +812,9 @@ python -m ssrobot.planner_conformance --adapter my_adapter:make --processor rest
 
 `--adapter` names a factory, `make(package, manipulator) -> Planner`, as
 `module:attribute`. The factory is called for the reference package, and again for
-each variant. `sscbirrt`, recorded in the report by that name, is
+each variant. The report's `adapter` is `--adapter` exactly as given, so a factory
+defined in a private module and exported publicly is recorded by its public path. From
+Python, `run_planner_conformance` records the factory's own `module:qualified name`. `sscbirrt`, recorded in the report by that name, is
 `CBiRRT.from_package` with the `mujoco` extra installed: ssik builds its kinematics from
 the MJCF through MuJoCo. Without MuJoCo it is `CBiRRT` for configuration goals alone,
 and the pose, offset, TSR, and path-constraint checks are `not_applicable`, naming
@@ -825,8 +832,17 @@ release workflow verify both from the built wheels. From Python,
 `unavailable` says why the adapter, as built, declares less than it can, and is added to
 the details of the checks it does not declare.
 
-Every request asks for a 20 mm clearance. The oracle samples each path, trajectory, and
-compiled command at states at most 0.01 rad apart in every joint. The checks:
+Every request asks for a 20 mm clearance. A request that should succeed has a 10 s
+budget (`TIMEOUT_S`), generous so that a correct planner is never judged on its speed.
+The `timeout` check's budget is 1 ms (`TIGHT_TIMEOUT_S`). Each check's seed is in
+`SEEDS`; these constants are attributes of `ssrobot.planner_conformance`.
+
+The oracle samples each straight segment of a path, and of a compiled command, from
+`a` to `b` at `n = max(1, ceil(max_j |b_j - a_j| / STEP))` equal steps, both ends
+included, where `STEP` is 0.01 rad. It samples a trajectory at `n + 1` evenly spaced
+times, with `n = max(1, ceil(duration / dt))` and `dt = STEP / max(effective
+velocity)`, so that no joint moves more than `STEP` between samples. A validator that
+checks the same states sees what the oracle sees. The checks:
 
 | Check | Passes when |
 | --- | --- |

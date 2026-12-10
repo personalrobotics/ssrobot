@@ -561,7 +561,8 @@ decoded with nothing else. It also names the planner, its backend, a `PlanStatus
 and diagnostics that keep the planner's own messages. A success carries a
 `GeometricPath`, a `TimedTrajectory`, or both; a failure carries neither. Building or
 decoding a result checks that it answers its request (`request_mismatch`): the path
-and trajectory move the request's joints from its start, a trajectory was timed under
+and trajectory move the request's joints from its start, the first waypoint within 1e-9
+of it in raw joint values, a continuous joint's included (`CONTINUITY_TOLERANCE`), a trajectory was timed under
 the request's limits and validated every constraint class the request requires, and a
 trajectory ends where the path does.
 

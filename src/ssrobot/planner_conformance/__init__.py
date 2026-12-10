@@ -231,7 +231,8 @@ class PlannerConformanceReport(Record):
     ssrobot: str = field(metadata=meta("The ssrobot version that ran the kit."))
     adapter: str = field(
         metadata=meta(
-            "The adapter factory, as module:qualified name, or the command's name for it."
+            "The adapter factory: from the command, --adapter as given; from Python, the "
+            "factory's module:qualified name."
         )
     )
     adapter_distribution: str | None = field(
@@ -1287,7 +1288,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     action.add_argument("--out", type=Path, help=f"directory to write {REPORT} into")
     action.add_argument("--check", type=Path, help="a directory holding a report to verify")
     args = parser.parse_args(argv)
-    alias = args.adapter if args.adapter in ADAPTERS else None
+    # The report names the adapter as the command was given it, a public module:attribute
+    # or a known name, never the module the factory happens to be defined in.
+    alias = args.adapter
     try:
         factory = _load(args.adapter, ADAPTERS)
         processor = None if args.processor is None else _load(args.processor, PROCESSORS)()
