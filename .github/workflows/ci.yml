@@ -66,7 +66,8 @@ jobs:
       - run: uv run python scripts/generate_refusals.py --check
       - run: uv run python scripts/generate_stack.py --check
       - run: uv run python scripts/check_doc_links.py
-      - run: uv run pytest
+      # The whole-kit planner conformance tests run in planner-conformance, below.
+      - run: uv run pytest -m "not planner_kit"
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         if: always()
         with:
@@ -266,6 +267,59 @@ jobs:
         with:
           name: installed-conformance
           path: artifacts/installed-conformance/
+          if-no-files-found: error
+
+  planner-conformance:
+    # The planner conformance kit (#260): its whole-kit tests, the committed reports
+    # verified from the built ssrobot wheel (sscbirrt with MuJoCo; the example adapter,
+    # built as its own wheel, without), and the authoring guide's example as printed.
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7 # v10.2.0
+        with:
+          version: "0.12.15"
+          python-version: "3.13"
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          name: dist
+          path: dist/
+      - name: The built files, exactly
+        run: (cd dist && sha256sum -c SHA256SUMS)
+      - run: uv sync --locked
+      - name: The whole-kit tests (sscbirrt twice, and the planted-failure matrix)
+        run: uv run pytest -m planner_kit
+      - name: sscbirrt's committed report verifies from the built wheel, with MuJoCo
+        working-directory: ${{ runner.temp }}
+        run: |
+          uv venv --no-project "$GITHUB_WORKSPACE/clean-planner"
+          uv pip install --python "$GITHUB_WORKSPACE/clean-planner" "$(echo $GITHUB_WORKSPACE/dist/*.whl)[mujoco,planning]"
+          "$GITHUB_WORKSPACE/clean-planner/bin/python" -P -m ssrobot.planner_conformance --adapter sscbirrt --check "$GITHUB_WORKSPACE/conformance/planner/sscbirrt"
+      - name: The example adapter, as its own wheel without MuJoCo, verifies its committed report
+        working-directory: ${{ runner.temp }}
+        run: |
+          uv build --wheel --out-dir "$GITHUB_WORKSPACE/dist-example" "$GITHUB_WORKSPACE/examples/planner_adapter"
+          uv venv --no-project "$GITHUB_WORKSPACE/clean-example"
+          uv pip install --python "$GITHUB_WORKSPACE/clean-example" "$(echo $GITHUB_WORKSPACE/dist/*.whl)[planning]" "$GITHUB_WORKSPACE"/dist-example/*.whl
+          python="$GITHUB_WORKSPACE/clean-example/bin/python"
+          if "$python" -P -c "import mujoco" 2> /dev/null; then echo "MuJoCo is installed"; exit 1; fi
+          "$python" -P -m ssrobot.planner_conformance --adapter planner_adapter:make --processor rest_to_rest --check "$GITHUB_WORKSPACE/conformance/planner/example"
+      - name: The authoring guide's example runs from the installed wheels and prints what it documents
+        working-directory: ${{ runner.temp }}
+        run: |
+          section() { sed -n '/^## Preparing the result/,/^## /p' "$GITHUB_WORKSPACE/docs/planner-adapters.md"; }
+          section | sed -n '/^```python$/,/^```$/{p;/^```$/q;}' | sed '1d;$d' > guide_example.py
+          section | sed -n '/^```text$/,/^```$/{p;/^```$/q;}' | sed '1d;$d' > guide_documented.txt
+          "$GITHUB_WORKSPACE/clean-example/bin/python" -P guide_example.py | tee guide_example.txt
+          diff guide_documented.txt guide_example.txt
+          mkdir -p "$GITHUB_WORKSPACE/artifacts/planner-guide"
+          cp guide_example.py guide_example.txt "$GITHUB_WORKSPACE/artifacts/planner-guide/"
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: always()
+        with:
+          name: planner-conformance
+          path: artifacts/
           if-no-files-found: error
 
   stack:

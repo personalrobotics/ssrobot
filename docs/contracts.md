@@ -1439,7 +1439,8 @@ With the `mujoco` extra, `python -m ssrobot.mujoco.conformance` adds `mujoco`: t
 MuJoCo conformance robot (`ssrobot/mujoco/conformance_robot/`, `reference_robot`'s two
 arms as a package, with a tool on each and a table and block as its scene), written as
 a run bundle (`DIR/mujoco/bundle/`). Either command's `--check DIR` regenerates every run
-`DIR` holds, twice, and requires the same checks and outcomes as the committed report,
+`DIR` holds, except `DIR/planner/`, the planner conformance kit's reports
+([planning.md](planning.md#checking-a-planner-adapter)), twice, and requires the same checks and outcomes as the committed report,
 none failed, and the two regenerations byte-identical. It binds each report
 (`ConformanceReport` version 2) to its artifacts: the trace reads strictly and its
 `opened` record names the report's runtime, version, description, clock, and clock mode,

@@ -28,7 +28,13 @@ artifacts they apply to.
   `CBiRRT` declares it. `PlannerCapabilities` is not part of any record, so no wire
   format changes.
 - `examples/planner_adapter/`: a straight-line, configuration-only adapter that passes
-  the kit.
+  the kit, installable as its own distribution (`ssrobot-planner-adapter-example`).
+- [Writing a planner adapter](docs/planner-adapters.md): the authoring guide, from a
+  request to a prepared result and a conformance report.
+- `conformance/planner/` holds the kit's reports for sscbirrt, with MuJoCo, and for the
+  example adapter; CI's `planner-conformance` job, which the release workflow runs,
+  verifies both from the built wheels. `python -m ssrobot.conformance --check` and
+  `python -m ssrobot.mujoco.conformance --check` skip that directory.
 
 ## 0.1.1 — 2026-12-07
 

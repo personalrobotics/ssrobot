@@ -71,6 +71,7 @@ their readers need and link to that owner for the rest.
 | `docs/contracts.md` | Normative public behavior, schemas, lifecycle, ownership, refusal semantics, and runtime conformance |
 | `docs/mujoco.md` | MuJoCo-specific construction, mapping, simulation behavior, scenes, observations, and evidence |
 | `docs/planning.md` | Planning calls, planner adaptation, validation, preparation, chains and portfolios, projections, and continuations |
+| `docs/planner-adapters.md` | The workflow for writing a planner adapter and checking it with the planner conformance kit |
 | `docs/traces.md` | The practical distinction between traces, run bundles, visual reconstruction, and `ReplayRuntime` |
 | `docs/decisions/` | The reason for a durable design choice when that history remains useful after the implementation lands |
 | `docs/figures/README.md` | Figure sources, visual conventions, ownership, and reproduction instructions |

@@ -10,7 +10,8 @@ name: Release
 # To release: in a pull request, set the version in pyproject.toml and the tag its PyPI
 # description links to (`v` plus the version, in the fancy-pypi-readme substitutions), relock (`uv lock`),
 # regenerate conformance/ (`python -m ssrobot.mujoco.conformance --out DIR`, then copy its
-# three runs over conformance/: the committed run records ssrobot's version), and, for a
+# three runs over conformance/: the committed run records ssrobot's version, and likewise
+# conformance/planner/ with the commands in conformance/README.md), and, for a
 # release, date its CHANGELOG.md section. After it merges, tag that commit on main with an
 # annotated tag `git tag -a vX.Y.Z[rcN]` and push the tag. Each publish job waits in its protected
 # environment (testpypi or pypi) until a maintainer approves it.

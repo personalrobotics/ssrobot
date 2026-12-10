@@ -784,6 +784,9 @@ Every failed check is named in one `execution_unready` error. A successful
 
 ## Checking a planner adapter
 
+[Writing a planner adapter](planner-adapters.md) walks through an adapter from request to
+prepared result and through reading the kit's report; this section specifies the kit.
+
 A planner adapter is correct when what it returns means what the contract says,
 whatever algorithm produced it. `ssrobot.planner_conformance` checks that for any
 adapter, in a world whose geometry it states itself: ssrobot's `ur5_like` example arm,
@@ -814,7 +817,10 @@ called with no arguments; `rest_to_rest` is `RestToRestProcessor`. Both named on
 the `planning` extra. The kit writes `DIR/planner-conformance-report.json`, a
 `PlannerConformanceReport`, and exits 0 when no check failed. `--check DIR` regenerates
 the report twice and requires the same outcomes as the one in `DIR`, none failed, the
-same adapter, robot, and world, and the two regenerations byte-identical. From Python,
+same adapter, robot, and world, and the two regenerations byte-identical. The reports for
+sscbirrt, with MuJoCo, and for the example adapter are committed under
+[`conformance/planner/`](../conformance/README.md#planner-adapters), and CI and the
+release workflow verify both from the built wheels. From Python,
 `run_planner_conformance(make, processor=None, unavailable=None)` returns the report;
 `unavailable` says why the adapter, as built, declares less than it can, and is added to
 the details of the checks it does not declare.
@@ -862,8 +868,8 @@ guarantees nothing between the states it checks, so a motion that dips inside th
 clearance between them fails `clearance` though the adapter's own report is valid. The
 queries leave room: the straight line to the goal keeps 29 mm from the pillar.
 
-[`examples/planner_adapter/`](../examples/planner_adapter/planner_adapter.py) is a
-complete adapter in one module: the straight joint-space line to a configuration goal,
+[`examples/planner_adapter/`](../examples/planner_adapter/planner_adapter.py), installable
+as its own distribution, is a complete adapter in one module: the straight joint-space line to a configuration goal,
 with its own validator. It declares only configuration goals and geometric paths, and
 not cancellation, so it runs with `--processor rest_to_rest`, passes every other
 configuration check, the continuous joint and the allowed contact included, and is

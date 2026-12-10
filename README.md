@@ -250,6 +250,7 @@ that all of them must share.
 | Understand the package format precisely | [Robot packages](docs/packages.md) |
 | Simulate scenes, commands, observations, and attachments | [MuJoCo integration](docs/mujoco.md) |
 | Plan, race candidates, validate, and plan ahead | [Planning](docs/planning.md) |
+| Adapt a planning library and check it against the contract | [Writing a planner adapter](docs/planner-adapters.md) |
 | Record, bundle, inspect, and replay a run | [Traces and replay](docs/traces.md) |
 | Implement a runtime or consume exact public records | [Contracts](docs/contracts.md) |
 | Understand scope and dependency ownership | [Architecture and charter](docs/architecture.md) |
