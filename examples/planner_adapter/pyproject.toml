@@ -7,7 +7,7 @@ version = "0.1.0"
 description = "A straight-line planner adapter that passes ssrobot's planner conformance kit."
 requires-python = ">=3.11"
 license = "MIT"
-dependencies = ["ssrobot[planning]>=0.1.2rc1,<0.2"]
+dependencies = ["ssrobot[planning]>=0.1.2,<0.2"]
 
 [build-system]
 requires = ["hatchling>=1.27"]
