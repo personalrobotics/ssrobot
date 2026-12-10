@@ -5,7 +5,10 @@ Each release's changes to the public surface, classified as
 section names its known limitations; the release report repeats them with the exact
 artifacts they apply to.
 
-## Unreleased
+## 0.1.2 — Unreleased
+
+The planner conformance kit and its authoring guide, so a planner adapter can be written
+and checked against ssrobot's planning contract from the released package.
 
 - **Fixed (documentation):** `PoseGoal` and `OffsetGoal` say which frame their tolerances
   bound each axis of: the goal pose's, and the line's, whose x axis is the direction
@@ -39,6 +42,28 @@ artifacts they apply to.
   example adapter; CI's `planner-conformance` job, which the release workflow runs,
   verifies both from the built wheels. `python -m ssrobot.conformance --check` and
   `python -m ssrobot.mujoco.conformance --check` skip that directory.
+
+### Known limitations
+
+- Only Linux on x86-64 has a verified stack, on Python 3.11 and 3.13
+  ([stack.md](docs/stack.md#not-yet-covered)).
+- MuJoCo is the only simulated runtime. sscbirrt is the only released planner adapter;
+  the OMPL adapter, ssompl, is checked against ssrobot by commit and is not yet released.
+- The kit's pose, offset, TSR and path-constraint checks run sscbirrt only with the
+  `mujoco` extra, because sscbirrt's kinematics read the MJCF through MuJoCo. Without it
+  they are not applicable.
+- A planner conformance report repeats byte for byte on one platform but may differ
+  across platforms in plan-dependent details: sscbirrt's `allowed_contact` sample count
+  differs between macOS and Linux. `--check` compares outcomes and identity with the
+  committed report, which is generated on Linux.
+- The MuJoCo planning scene's native collision checker is sscbirrt's, so another planner
+  checks MuJoCo states through `is_valid`, one Python call per state (#322).
+- Geodude is checked against this release by commit and is not released.
+- Learned-policy execution, physical hardware, and teleoperation are not available
+  (M6 and M7).
+- The adapter protocols, the planner conformance kit, speculative planning,
+  `ssrobot.planning`, and `ssrobot.mujoco` are provisional, and the base-motion types are
+  deferred: a 0.x minor release may change them without deprecation.
 
 ## 0.1.1 — 2026-12-07
 
