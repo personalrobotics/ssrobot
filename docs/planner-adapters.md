@@ -15,6 +15,12 @@ It then shows how the conformance kit checks it. The normative contracts are in
 full-featured one, is described in [planning.md](planning.md). Nothing here requires
 reading either adapter's source.
 
+The conformance kit, `ssrobot.planner_conformance`, and
+`PlannerCapabilities.cancellation` arrive in the next release, ssrobot 0.1.2; no earlier
+release has them. An adapter that uses either depends on `ssrobot>=0.1.2`, with the
+`planning` extra if it uses `RestToRestProcessor`. Until 0.1.2 is published, install
+ssrobot from a checkout of its main branch.
+
 ## The protocol
 
 A planner is any object with four members (`ssrobot.Planner`):
@@ -30,14 +36,30 @@ The example's `make(package, manipulator)` builds one for a robot package. That 
 shape, a package and a manipulator's name in and a planner out, is also what the
 conformance kit calls.
 
+One planner object plans one request at a time, so it need not be thread-safe. Other
+planner objects, other instances of the same adapter among them, may plan at the same
+time on other threads, as races and portfolios do
+([planning.md](planning.md#racing-chains)). State that a backend keeps for the whole
+process is therefore shared between them: a global random seed, a log level, a library
+that is not reentrant. An adapter over such a backend serializes its use, with a lock
+held from seeding to the end of the search, or its results would depend on what else
+was planning at the time.
+
 ## From a request to a plan
 
 A `PlanningRequest` is fully resolved before a planner sees it. Its `start` is the
 group's joint positions in the snapshot, its `joints` are in group order, and its
 `limits` are the effective velocity and acceleration limits. It also carries the
 `clearance_m` the motion must keep, a `timeout_s` budget, and a `seed`. A planner reads
-these fields rather than the robot description. It needs the description only for what
-the request does not restate, such as which joints are continuous.
+these fields rather than the robot description. It needs the description for what the
+request does not restate:
+
+- **Position limits.** The request carries velocity and acceleration limits only. A
+  sampling planner needs each joint's position bounds to sample in, from
+  `description.joint(name).limits` (`lower` and `upper`). `scene.is_valid` also refuses
+  a state outside them, so a planner that only checks states needs nothing more.
+- **Continuous joints.** A joint whose `kind` is `JointKind.CONTINUOUS` has no position
+  limits, and its value is meaningful modulo a turn.
 
 The `PlanningScene` is the world, frozen at the snapshot. It answers
 `is_valid(q)`, which checks limits and disallowed contact at the request's clearance;
@@ -59,7 +81,15 @@ for q in goals:
 A path is a sequence of waypoints joined by straight lines in raw joint values, which
 is how a runtime executes it. A continuous joint is not wrapped: a line from 3 to -3
 turns it six radians the long way. A planner that thinks of continuous joints modulo a
-turn must write waypoints that move the way it intends.
+turn must write waypoints that move the way it intends: in raw values, each continuous
+joint moved by whole turns to within half a turn of the waypoint before.
+
+The first waypoint is `request.start` itself, within 1e-9
+(`ssrobot.planning_contracts.CONTINUITY_TOLERANCE`), in raw values. A continuous joint's
+start may lie outside [-π, π], so a backend that wraps its states returns a path from
+another start. `PlanResult` refuses such a path when it is built, with a
+`ValidationError` (`request_mismatch`), not a status. Start the path from
+`request.start`, and convert the backend's later states back to raw values from there.
 
 ## Declaring capabilities
 
@@ -105,7 +135,17 @@ Each report names its exact subject by identity: `state_identity`, `motion_ident
 failure (`position_limits`, `collision`, `path_constraint` or `unsupported_motion`), its
 location, and the contacts the scene named. `goal_distance(q)` is 0 inside the goal and
 never negative. For a configuration goal, it is the largest joint gap to the nearest
-goal configuration, continuous joints modulo a turn.
+goal configuration, continuous joints modulo a turn. It is always a finite float:
+`prepare` refuses any other answer (`planner_contract`).
+
+A validator measures only the goals its planner declares. Asked for a request it
+cannot validate, such as one with a goal kind the planner does not declare,
+`validator(request, scene)` refuses with a `CapabilityError` (`unsupported_goal`, or
+`unsupported_constraint` for a constraint class), as sscbirrt refuses a path constraint
+it has no kinematics for. It does not return a validator whose `goal_distance` cannot
+answer. Negotiation refuses such a request before planning, so only a caller that skips
+negotiation reaches this. The example's `validator` refuses any goal but a
+configuration goal.
 
 ## Statuses, timeouts and cancellation
 
@@ -123,10 +163,39 @@ when it is built. The example spends one attempt per goal configuration, so a li
 collides ends `timeout`. A goal inside the clearance is invalid, so it is `infeasible`,
 not `timeout`.
 
+Decide `infeasible` with the validator, before searching. Validate the start and each
+goal configuration. If the start is invalid, or every goal is, the request is
+`infeasible`; search only toward the valid goals. A backend's own statuses do not map
+one to one onto these. OMPL's `INVALID_START`, `INVALID_GOAL` and `INFEASIBLE`, for
+example, are each its own judgement, under its own state space and checker. With the
+validator's check made first, a backend that then stops without a solution means
+`timeout` if the budget ran out, `cancelled` if `abort` stopped it, and otherwise
+`backend_failure`, with the backend's reason as a diagnostic.
+
 `timeout_s` is a budget, not a wait: a planner may succeed sooner. A planner that
-declares cancellation polls `abort` often enough to stop within its budget, and ends
-`cancelled` with no motion once it returns True. One that does not declare cancellation
-may ignore `abort`.
+declares cancellation polls `abort` throughout `plan`, in setup, between the backend's
+iterations, and inside long checks. It stops soon after `abort` returns True, however
+much of `timeout_s` remains. Once it has seen True, it ends `cancelled` with no motion,
+even in setup, and even if it would otherwise have succeeded or timed out. It need not
+poll before the quick checks that decide `infeasible` or `invalid_input`: such a result
+is correct whatever `abort` says. A planner that does not declare cancellation may
+ignore `abort`.
+
+## Seeds, budgets and repeatability
+
+Equal requests give equal results: `PlanningRequest.seed` exists so that they can.
+Seed every random choice the backend makes from `request.seed`, at the start of each
+plan. Never draw from a generator that persists between plans, or from the clock. A
+backend that seeds one process-wide generator must reseed it on every plan, and hold it
+for the whole search (*The protocol*).
+
+Nothing in a result may depend on time. A diagnostic records no elapsed time, and a
+success does not depend on where the budget happened to cut the search. The kit's
+`determinism` check plans one request twice and requires equal results, and `--check`
+requires byte-identical reports. The kit gives each request that should succeed a
+10 s budget (`ssrobot.planner_conformance.TIMEOUT_S`), generous enough that a correct
+planner finishes well within it. Its `timeout` check gives a query no straight line
+solves 1 ms (`TIGHT_TIMEOUT_S`). Each check's seed is in `SEEDS`.
 
 ## Evidence and provenance
 
@@ -137,6 +206,15 @@ trajectory's. A trajectory timed along the path cites the path as its evidence
 decoded that every report is valid, comes from one validator bound to the request, and
 is about exactly that motion, and that the motion starts at the request's start. It
 does not check that the motion reaches the goal; the conformance kit and `prepare` do.
+
+`backend` names what ran: the library, its version, and the algorithm, such as
+`ompl-2.0.1/RRTConnect`. The request is the neutral question, the same for every
+planner, so a backend's own options are not in it. They are the adapter's
+configuration, like `CBiRRTConfig`. Record any option that can change the answer on
+every result, success or failure, as a diagnostic whose code is namespaced by the
+backend, such as `ompl.options`, with a message that lists every setting. Record the
+settings that shape validation, such as the resolution, in the validator's
+`ValidationPolicy.parameters`, where each report carries them.
 
 ## Choosing a processor
 
@@ -213,7 +291,9 @@ processor=processor)` does the same against the live runtime's contract.
 ## Running the conformance kit
 
 Install the adapter as a distribution, then run the kit
-([planning.md](planning.md#checking-a-planner-adapter) lists every check):
+([planning.md](planning.md#checking-a-planner-adapter) lists every check). The example
+installs from a checkout of ssrobot, from the repository's root. Your own adapter
+installs from its own project:
 
 ```sh
 pip install ./examples/planner_adapter
@@ -244,6 +324,12 @@ are in [`conformance/planner/`](../conformance/README.md#planner-adapters).
 
 The kit judges the motion against its own reference world, never with the adapter's
 validator. A discrete validator guarantees nothing between the states it checks, so a
-motion that passes its own validator can still fail the kit. The kit samples states at
-most 0.01 rad apart. A validator that checks more coarsely than that may pass its own
-check and still fail the kit.
+motion that passes its own validator can still fail the kit. The kit samples each
+straight segment at `max(1, ceil(max |Δq| / 0.01))` equal steps, both ends included
+(`ssrobot.planner_conformance.STEP` is 0.01 rad); [planning.md](planning.md#checking-a-planner-adapter)
+states exactly which states. A validator that checks those same states sees what the kit
+sees. One that checks more coarsely may pass its own check and still fail the kit.
+
+The report names the adapter as `--adapter` gave it. Name a factory by its public
+path, such as `my_adapter:make`, even if it is defined in a private module. From Python,
+`run_planner_conformance` records the factory's own `module:qualified name`.
