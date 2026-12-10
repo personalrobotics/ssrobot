@@ -169,10 +169,17 @@ class PoseGoal(Record):
 
     pose: Pose = field(metadata=meta("The frame's goal pose in the world."))
     position_tolerance: float = field(
-        metadata=meta("Allowed distance from the goal position.", unit="m")
+        metadata=meta(
+            "Allowed offset from the goal position along each axis of the goal pose's frame.",
+            unit="m",
+        )
     )
     rotation_tolerance: float = field(
-        metadata=meta("Allowed rotation from the goal orientation, per axis.", unit="rad")
+        metadata=meta(
+            "Allowed roll, pitch and yaw from the goal orientation, each about the goal pose's "
+            "axes.",
+            unit="rad",
+        )
     )
 
     def _validate(self) -> None:
@@ -200,10 +207,18 @@ class OffsetGoal(Record):
     )
     distance: float = field(metadata=meta("How far to move.", unit="m"))
     position_tolerance: float = field(
-        metadata=meta("Allowed distance from the line and the goal.", unit="m")
+        metadata=meta(
+            "Allowed offset from the line and the goal along each axis of the line's frame: x "
+            "along the direction, at the reference position.",
+            unit="m",
+        )
     )
     rotation_tolerance: float = field(
-        metadata=meta("Allowed rotation from the reference orientation, per axis.", unit="rad")
+        metadata=meta(
+            "Allowed roll, pitch and yaw from the reference orientation, each about the line's "
+            "frame's axes.",
+            unit="rad",
+        )
     )
     reference_pose: Pose | None = field(
         default=None,

@@ -7,6 +7,10 @@ artifacts they apply to.
 
 ## Unreleased
 
+- **Fixed (documentation):** `PoseGoal` and `OffsetGoal` say which frame their tolerances
+  bound each axis of: the goal pose's, and the line's, whose x axis is the direction
+  (#317). The meaning is unchanged; it is the bound sscbirrt and the planner conformance
+  kit already apply.
 - **Added (provisional):** `ssrobot.planner_conformance`, a conformance kit for planner
   adapters (#260): `run_planner_conformance(make, processor=None)`, which returns a
   `PlannerConformanceReport` (`ssrobot.PlannerConformanceReport` v1), and
