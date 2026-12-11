@@ -120,8 +120,11 @@ The committed comparison,
 
 [`conformance/planner/comparison/`](../../conformance/planner/comparison/) holds
 `comparison.json`, `snapshot.json` and `request.json`, generated on Linux x86-64 with
-Python 3.13 from the built wheels, as above. On one host, two runs give byte-identical
-traces, results and comparisons. The comparison was identical on macOS arm64. The run
+Python 3.13 from the built wheels, as above. Python 3.11 there gave the same bytes, and
+on each host two runs give byte-identical traces, results and comparisons. On macOS
+arm64 the snapshot, the request and every outcome are the same. Only `pose_request`
+differs: the pose goal is the forward kinematics of the goal configuration, whose last
+bits depend on the platform's floating point. The run
 bundles, about 3 MB for sscbirrt and 6 MB for ssompl, are not committed. CI's
 `planner-conformance` job builds both wheels, installs them into a clean environment,
 runs both planners and the comparison, and fails unless the result is byte-identical to

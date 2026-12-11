@@ -1,0 +1,199 @@
+{
+  "robot": "ur5_like",
+  "scene_sha256": "5e6c0fc2065cb957c235dd01d878d8cfd9ea530d3d69be7bc2245791f5298779",
+  "snapshot": "b800d5c99c1f370554fc7f49b74f0ca5d83e27257793f67c91c32a75581bcc4b",
+  "request": {
+    "fingerprint": "8a963ad92171b3913742de18e3699972834c1fd213168a8859e2c388ab0b66ec",
+    "goal": [
+      [
+        1.0,
+        -1.5707963267948966,
+        1.5707963267948966,
+        -1.5707963267948966,
+        -1.5707963267948966,
+        0.0
+      ]
+    ],
+    "clearance_m": 0.005,
+    "seed": 0,
+    "timeout_s": 10.0,
+    "velocity_scaling": 0.5
+  },
+  "pose_request": "60f4634493bb3248d475bed19809ff5dd32dafc29251e0cca61b42c9f83ce63b",
+  "straight_line_blocked": true,
+  "planners": {
+    "sscbirrt": {
+      "planner": "sscbirrt-4.0.0",
+      "backend": "native",
+      "options": [],
+      "status": "succeeded",
+      "motion": {
+        "path": true,
+        "trajectory": true
+      },
+      "validation": [
+        {
+          "subject": "path",
+          "valid": true,
+          "validator": "sscbirrt 4.0.0 native",
+          "policy": "joint_l2_subdivision",
+          "guarantee": "discrete"
+        },
+        {
+          "subject": "trajectory",
+          "valid": true,
+          "validator": "sscbirrt 4.0.0 native",
+          "policy": "joint_l2_subdivision",
+          "guarantee": "discrete"
+        }
+      ],
+      "processor": null,
+      "preparation": {
+        "checks": [
+          {
+            "name": "source_motion",
+            "passed": true
+          },
+          {
+            "name": "compiled_motion",
+            "passed": true
+          },
+          {
+            "name": "description_limits",
+            "passed": true
+          },
+          {
+            "name": "effective_rates",
+            "passed": true
+          },
+          {
+            "name": "start",
+            "passed": true
+          },
+          {
+            "name": "goal",
+            "passed": true
+          }
+        ],
+        "source_valid": true,
+        "command_valid": true,
+        "geometry_preserved": false
+      },
+      "execution": {
+        "state": "succeeded",
+        "goal_tolerance": 0.01,
+        "reached_goal": true
+      },
+      "bundle": {
+        "verifies": true,
+        "snapshot_recorded": true,
+        "compiled_request_matches": true,
+        "compiled_is_the_preparation": true,
+        "submission_names_it": true,
+        "terminal_state": "succeeded"
+      },
+      "pose_goal": {
+        "declared_goals": [
+          "configuration",
+          "offset",
+          "pose",
+          "tsr"
+        ],
+        "context_plan": {
+          "outcome": "result",
+          "status": "succeeded",
+          "code": null
+        },
+        "adapter_plan": {
+          "outcome": "result",
+          "status": "succeeded",
+          "code": null
+        }
+      }
+    },
+    "ssompl": {
+      "planner": "ssompl-0.1.0",
+      "backend": "ompl-2.0.1/RRTConnect",
+      "options": [
+        {
+          "code": "ompl.options",
+          "message": "planner=RRTConnect; simplify=reduce; resolution=0.01"
+        }
+      ],
+      "status": "succeeded",
+      "motion": {
+        "path": true,
+        "trajectory": false
+      },
+      "validation": [
+        {
+          "subject": "path",
+          "valid": true,
+          "validator": "ssompl-0.1.0",
+          "policy": "joint_max_subdivision",
+          "guarantee": "discrete"
+        }
+      ],
+      "processor": "RestToRestProcessor",
+      "preparation": {
+        "checks": [
+          {
+            "name": "source_motion",
+            "passed": true
+          },
+          {
+            "name": "compiled_motion",
+            "passed": true
+          },
+          {
+            "name": "description_limits",
+            "passed": true
+          },
+          {
+            "name": "effective_rates",
+            "passed": true
+          },
+          {
+            "name": "start",
+            "passed": true
+          },
+          {
+            "name": "goal",
+            "passed": true
+          }
+        ],
+        "source_valid": true,
+        "command_valid": true,
+        "geometry_preserved": false
+      },
+      "execution": {
+        "state": "succeeded",
+        "goal_tolerance": 0.01,
+        "reached_goal": true
+      },
+      "bundle": {
+        "verifies": true,
+        "snapshot_recorded": true,
+        "compiled_request_matches": true,
+        "compiled_is_the_preparation": true,
+        "submission_names_it": true,
+        "terminal_state": "succeeded"
+      },
+      "pose_goal": {
+        "declared_goals": [
+          "configuration"
+        ],
+        "context_plan": {
+          "outcome": "refused",
+          "error": "CapabilityError",
+          "code": "unsupported_goal"
+        },
+        "adapter_plan": {
+          "outcome": "result",
+          "status": "invalid_input",
+          "code": "unsupported_goal"
+        }
+      }
+    }
+  }
+}
