@@ -102,7 +102,7 @@ python_version = "3.11"
 files = ["src", "tests", "scripts", "examples"]
 
 [[tool.mypy.overrides]]
-module = ["jsonschema", "jsonschema.*", "mujoco", "mujoco.*", "sscbirrt", "sscbirrt.*", "ssik", "ssik.*", "tsr", "tsr.*", "mj_viser", "mj_viser.*", "readme_renderer", "readme_renderer.*"]
+module = ["jsonschema", "jsonschema.*", "mujoco", "mujoco.*", "sscbirrt", "sscbirrt.*", "ssik", "ssik.*", "tsr", "tsr.*", "mj_viser", "mj_viser.*", "ssompl", "ssompl.*", "ompl", "ompl.*", "readme_renderer", "readme_renderer.*"]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]

@@ -82,6 +82,13 @@ The reference check runs this example on Geodude and ADA and reports its cost:
 - 3 setup lines and 3 motion lines;
 - each explicit choice above.
 
+Choosing another planner means constructing another adapter and passing it as
+`planner=`, with a processor if it returns only a path. Nothing else in the application
+changes. [`examples/planner_comparison/`](../examples/planner_comparison/README.md) runs
+one application with sscbirrt or with ssompl, OMPL's planners behind the same contract.
+Both plan the same request on the same snapshot, and the example compares the runs by
+their status, evidence, preparation, and execution.
+
 The adapter depends only on the neutral
 `PlanningScene`, never on `MujocoRuntime` or a live context. Without the extra, `import ssrobot.planning` fails with an `ImportError`
 naming the missing package; core never imports it, and the dependency gate checks both.
