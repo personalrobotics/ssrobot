@@ -272,7 +272,8 @@ jobs:
   planner-conformance:
     # The planner conformance kit (#260): its whole-kit tests, the committed reports
     # verified from the built ssrobot wheel (sscbirrt with MuJoCo; the example adapter,
-    # built as its own wheel, without), and the authoring guide's example as printed.
+    # built as its own wheel, without), the authoring guide's example as printed, and the
+    # planner comparison (sscbirrt and ssompl) against its committed result.
     needs: build
     runs-on: ubuntu-latest
     steps:
@@ -315,6 +316,21 @@ jobs:
           diff guide_documented.txt guide_example.txt
           mkdir -p "$GITHUB_WORKSPACE/artifacts/planner-guide"
           cp guide_example.py guide_example.txt "$GITHUB_WORKSPACE/artifacts/planner-guide/"
+      # ssompl and OMPL are installed here only, from PyPI, beside the built ssrobot wheel.
+      - name: The planner comparison, as its own wheel, runs sscbirrt and ssompl and gives the committed comparison
+        working-directory: ${{ runner.temp }}
+        run: |
+          uv build --wheel --out-dir "$GITHUB_WORKSPACE/dist-comparison" "$GITHUB_WORKSPACE/examples/planner_comparison"
+          uv venv --no-project "$GITHUB_WORKSPACE/clean-comparison"
+          uv pip install --python "$GITHUB_WORKSPACE/clean-comparison" "$(echo $GITHUB_WORKSPACE/dist/*.whl)[mujoco,planning]" "$GITHUB_WORKSPACE"/dist-comparison/*.whl
+          python="$GITHUB_WORKSPACE/clean-comparison/bin/python"
+          out="$GITHUB_WORKSPACE/artifacts/planner-comparison"
+          mkdir -p "$out"
+          uv pip freeze --python "$python" > "$out/environment.txt"
+          "$python" -P -m planner_comparison run --planner sscbirrt --out "$out/sscbirrt"
+          "$python" -P -m planner_comparison run --planner ssompl --out "$out/ssompl"
+          "$python" -P -m planner_comparison compare "$out/sscbirrt" "$out/ssompl" --out "$out/comparison"
+          diff -r "$GITHUB_WORKSPACE/conformance/planner/comparison" "$out/comparison"
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         if: always()
         with:

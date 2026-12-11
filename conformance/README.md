@@ -33,6 +33,13 @@ platforms. CI runs it from the installed wheel.
   own distribution, with `--processor rest_to_rest`. Its 14 declared checks pass, and
   cancellation and the four region checks are not applicable.
 
+- `planner/comparison/`: not a conformance report. It is the semantic comparison of one
+  application request planned and executed with sscbirrt and with ssompl, with the
+  snapshot and request both runs used (`examples/planner_comparison`, whose README
+  explains it and gives the commands that regenerate and verify it). CI's
+  `planner-conformance` job regenerates it from the built wheels and requires the same
+  bytes.
+
 The runtime commands above leave `planner/` alone. Regenerate or verify these from a
 clean environment with the built wheels, from the repository root:
 
