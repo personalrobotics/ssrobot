@@ -211,13 +211,14 @@ def run(name: str, out: Path) -> dict[str, Any]:
 
 
 def _attempt(plan: Callable[[], PlanResult]) -> dict[str, Any]:
-    """How one planning call ended: a result's status and first diagnostic, or the
-    refusal the contract raises before planning."""
+    """How one planning call ended: a result's status and first diagnostic that is not a
+    backend's options (namespaced, as ``compare`` reads them), or the refusal the
+    contract raises before planning."""
     try:
         result = plan()
     except CapabilityError as e:
         return {"outcome": "refused", "error": type(e).__name__, "code": e.code}
-    first = result.diagnostics[0].code if result.diagnostics else None
+    first = next((d.code for d in result.diagnostics if "." not in d.code), None)
     return {"outcome": "result", "status": result.status.value, "code": first}
 
 
