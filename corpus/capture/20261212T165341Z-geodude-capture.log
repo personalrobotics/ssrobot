@@ -1,0 +1,161 @@
+[2026-12-12T16:53:42Z] start host siddh Linux 7.0.0-38-generic x86_64 commit d48a266a7f4d3fc74fe2c845f2a9763d884cf82d load: 0.05 0.08 0.42 2/1901 4034795
+[2026-12-12T16:53:42Z] uv uv 0.13.0 (x86_64-unknown-linux-gnu)
+[2026-12-12T16:53:43Z] checkout d48a266a7f4d3fc74fe2c845f2a9763d884cf82d dirty=0
+[2026-12-12T16:53:43Z] stage capture env: geodude@88fe6b330fc683d1548dfd133dec7214e361a3c7
+Using Python 3.13.3 environment at: capture-env
+certifi==2026.11.20
+charset-normalizer==3.5.3
+cython==3.3.2
+fast-simplification==0.2.0
+geodude @ git+https://github.com/personalrobotics/geodude@88fe6b330fc683d1548dfd133dec7214e361a3c7
+geodude-assets @ git+https://github.com/personalrobotics/geodude_assets@9b53f79af2dd68a6eb14a41afde77c989a99c5dc
+glfw==2.11.1
+idna==3.22
+imageio==2.38.2
+markdown-it-py==4.3.0
+mdurl==0.1.2
+mpmath==1.3.0
+msgspec==0.23.0
+mujoco==4.0.1
+mujoco-core==4.0.1
+mujoco-studio==4.0.1
+mujoco-studio-wasm==4.0.1
+numpy==2.5.5
+numpy-stl==4.1.4
+pillow==13.0.0
+prl-assets @ git+https://github.com/personalrobotics/prl_assets@5838b06bcb287633d86326920bf3647e90ba4b38
+pygments==2.21.0
+pyopengl==3.1.10
+python-utils==5.0.0
+pyyaml==6.0.4
+requests==2.34.2
+rich==14.3.4
+scipy==1.18.1
+sscbirrt==4.0.0
+ssgrasping==0.1.0
+ssik==8.2.0
+ssmjviser==1.2.0
+ssrobot==0.1.2
+sstsr==4.5.0
+sympy==1.14.0
+tqdm==4.70.1
+trimesh==5.2.5
+typing-extensions==4.16.0
+urllib3==2.8.0
+viser==1.1.1
+websockets==16.1.1
+zstandard==0.26.0
+[2026-12-12T16:53:45Z] stage capture
+wrote ../captured
+f40249fc73eb6d44f5538c3afd96eb0c47a552a9760dc98e6aff204b444bcec5  ./licenses/geodude_assets-LICENSE.txt
+23a124750e7c4e09a682eea65dfa8abda5335e3a25434ac9cb25c2ebeef77e4d  ./licenses/NOTICE.md
+f40249fc73eb6d44f5538c3afd96eb0c47a552a9760dc98e6aff204b444bcec5  ./licenses/prl_assets-LICENSE.txt
+3d5edd18d1e22a17666e9bb84270171ed5ac90b192d24e0177fd171708ea2316  ./licenses/robotiq_2f140-LICENSE.txt
+5ec71ccf66c8d03261448f2441a586765b97f2248c860a1ae19689fb1c45cee6  ./licenses/universal_robots_ur5e-LICENSE.txt
+b1847f0629b5bb8828eefeb81047c08ebe57606d2aa6da4f416077f99b24c379  ./scenes/geodude-recycling/scene.xml
+68796ceed347bde053ba8c3b4fdd6fd7b9df384796816afe571c8b3be18186c1  ./worlds/geodude/models/geodude/base-89a0661a7293371ffe78c9605d5b7ccef2a78430.stl
+cc66b120e3678be3d02a2b8e79fe51768ff610e22153e2718e80c76e90bfbab0  ./worlds/geodude/models/geodude/base_mount-492692230394a1ebdce431c652d89a9c9a4211b5.stl
+6a17d97e2c86317a6e6254913f430c6d0c9faeb1ab761b22e393370a0f28b4a6  ./worlds/geodude/models/geodude/coupler-e866eb8db5bf2b3f0922658edc8dd3dff1e96529.stl
+6f1bcbcaf4421f8e71551ce8034e065759450e82e1773d74238d18ce089a4e55  ./worlds/geodude/models/geodude/driver-a0c14c2ec91c3e05ccc3e9499456623628d28b1a.stl
+6bdceefca6ae43f87813c0db4770035538b2a2e6cd81185fcf5f3fc14c74abd2  ./worlds/geodude/models/geodude/follower-90ac7cc434d804e958140d6f37fcc14bdbf74f5b.stl
+c2fc06c0b7d8163add5fe0e4bd5ac9a4af779197bd66795eec526d3a0d8005c9  ./worlds/geodude/models/geodude/geodude.xml
+478fd1f9bfe06a66dde8383d12cee12fc9948864f71434ea0582be0bc271fb51  ./worlds/geodude/models/geodude/spring_link-3730a0af47afa032388b26d12d24919377c589c7.stl
+220b80b1afc35198a4118c07cd9e96497ed54f6524db25d4bac6607f5ca38585  ./worlds/geodude/mujoco.toml
+2517b65a540e7874341958b87547d6335cb27227e4529aafb625041d861b1f4f  ./worlds/geodude/provenance.json
+ddcdbd182ab0d8edf3ad7bf679bfda54332c64ed858cf8a6c2c3fb088abffa57  ./worlds/geodude/ssrobot.toml
+[2026-12-12T16:53:54Z] stage capture check: a second capture, compared
+the committed Geodude world is what the pinned sources capture to
+[2026-12-12T16:54:03Z] stage corpus env
+df8e985dc31b9cf4dfa532c4467ea2d38e45c2a58a248321a1f572fd27664cb1  dist/ssrobot-0.1.2-py3-none-any.whl
+f67df2fd079152294f31b41883d492a29f98cc4df9b1f95cf8f11f82c0689ca4  dist/ssrobot_planning_corpus-0.2.0-py3-none-any.whl
+Using Python 3.13.3 environment at: corpus-env
+cython==3.3.2
+glfw==2.11.1
+mpmath==1.3.0
+mujoco==4.0.1
+mujoco-core==4.0.1
+mujoco-studio==4.0.1
+mujoco-studio-wasm==4.0.1
+numpy==2.5.5
+pyopengl==3.1.10
+pyyaml==6.0.4
+scipy==1.18.1
+sscbirrt==4.0.0
+ssik==8.2.0
+ssrobot @ file:///home/siddh/code/ssrobot/runs/20261212T165341Z-geodude-capture/dist/ssrobot-0.1.2-py3-none-any.whl
+ssrobot-planning-corpus @ file:///home/siddh/code/ssrobot/runs/20261212T165341Z-geodude-capture/dist/ssrobot_planning_corpus-0.2.0-py3-none-any.whl
+sstsr==4.5.0
+sympy==1.14.0
+websockets==17.4
+[2026-12-12T16:54:03Z] stage freeze
+wrote ../frozen
+2acc65a4aa37d5d82285df712d0441facdb11ae9418b463efa260d2bf0d174f1  ./corpus.json
+f40249fc73eb6d44f5538c3afd96eb0c47a552a9760dc98e6aff204b444bcec5  ./licenses/geodude_assets-LICENSE.txt
+23a124750e7c4e09a682eea65dfa8abda5335e3a25434ac9cb25c2ebeef77e4d  ./licenses/NOTICE.md
+f40249fc73eb6d44f5538c3afd96eb0c47a552a9760dc98e6aff204b444bcec5  ./licenses/prl_assets-LICENSE.txt
+3d5edd18d1e22a17666e9bb84270171ed5ac90b192d24e0177fd171708ea2316  ./licenses/robotiq_2f140-LICENSE.txt
+5ec71ccf66c8d03261448f2441a586765b97f2248c860a1ae19689fb1c45cee6  ./licenses/universal_robots_ur5e-LICENSE.txt
+161cacb833a3e234e49f8884b7e187cc8c3442dec8327f13c058ee9c4b1bee90  ./packages/ur5_like/actuators.xml
+161cacb833a3e234e49f8884b7e187cc8c3442dec8327f13c058ee9c4b1bee90  ./packages/ur5_like-allowed/actuators.xml
+0f1dc061161496417201dd51fee7988171c282f93d487b8e9593f8feffdf3ce9  ./packages/ur5_like-allowed/arm.xml
+a0e2410e3057c3625dfa5dfc4fab4172645faba2af8cf397d668be3b96965f60  ./packages/ur5_like-allowed/mujoco.toml
+b49e7ab0077e9b0fae1de7f2467e564483d3bd71c2f089d4f266f6c5a5dc5fdf  ./packages/ur5_like-allowed/ssrobot.toml
+0f1dc061161496417201dd51fee7988171c282f93d487b8e9593f8feffdf3ce9  ./packages/ur5_like/arm.xml
+161cacb833a3e234e49f8884b7e187cc8c3442dec8327f13c058ee9c4b1bee90  ./packages/ur5_like-continuous/actuators.xml
+0c86d40dd11bd90bfb78af2a13b391ba6f018c301a8a8bbe29593f8a8cb3f405  ./packages/ur5_like-continuous/arm.xml
+a0e2410e3057c3625dfa5dfc4fab4172645faba2af8cf397d668be3b96965f60  ./packages/ur5_like-continuous/mujoco.toml
+65fe8e41846d3a214a0d101e304dda5889ae78ce966bcc44a199cf7a87bb79d7  ./packages/ur5_like-continuous/ssrobot.toml
+a0e2410e3057c3625dfa5dfc4fab4172645faba2af8cf397d668be3b96965f60  ./packages/ur5_like/mujoco.toml
+65fe8e41846d3a214a0d101e304dda5889ae78ce966bcc44a199cf7a87bb79d7  ./packages/ur5_like/ssrobot.toml
+2a19fedbe2ad6463b0361372f4186f36a7af17b8dfb592407703a6c5e1d790e3  ./problems/dev-allowed-contact/problem.json
+32c8de32b49bf43fd35203ec2cca17e4e95cd7fc52c9f39c1b1dc676c46a945c  ./problems/dev-allowed-contact/request.json
+3daafd7f7ea770b4413e10a09139ee6d48b0a987d724ec84dae52d9b789b4b52  ./problems/dev-allowed-contact/snapshot.json
+73cd0e965d6c333f0c5fc79d21cb19f9fa4b5092f888de6ff274fcc14e4f149a  ./problems/dev-clutter/problem.json
+e782d456e04fac02c9a608ef1737c7cd2ad71ec9f8038ea3c9d6c3e6ca949e67  ./problems/dev-clutter/request.json
+ccf96f2ea5a1381c860b151b1c864aa1bfa5d427aecc6f76ea08fc5516af2e70  ./problems/dev-clutter/snapshot.json
+651fbdb34443b39ab301557c183e06463426e21cfe8770ee5901b197cd203246  ./problems/dev-constrained-cartesian/problem.json
+058b67c81a4ba31c69ed16f2caf423cc9d5abf3918975aeffb4004feb55ecc72  ./problems/dev-constrained-cartesian/request.json
+5cc5778067386d4e6b97d7fe3034371809774194b9cbd72c7b105a5846d89b2e  ./problems/dev-constrained-cartesian/snapshot.json
+ba8c8104a06a75992a1345798101c1fe2b9a8923ed029be8cee5d9762052e843  ./problems/dev-continuous-joint/problem.json
+5dee0505c7bef147b4b956d0a8d83aaedc5946abb9ba5749bd10a4e0a012719c  ./problems/dev-continuous-joint/request.json
+4e2e0d772b154d0bbc2c8d540026031adf0b493ed11f23c6aa3c9a7e4a1d68f6  ./problems/dev-continuous-joint/snapshot.json
+0da36bd2cedbab5d88d40f67227b1ef25e02614d30ee7d02d0ec94ad26d09038  ./problems/dev-free-space/problem.json
+e41f42f335e731b649350f80afe41f318879bf40a2067a322f9d869e9b758404  ./problems/dev-free-space/request.json
+3ba58a0dd0a409e8613c3662a872c1d99166171af83fcb08229a4b7800314216  ./problems/dev-free-space/snapshot.json
+66d36f83201c1237ca2eeb0244606e56e020ee150842f76e5b0ae2933ee87d15  ./problems/dev-held-object/problem.json
+17e36678716d22b7e42cf7e36b7ddf764ff04f7e88e4c8d3642f93088c203c28  ./problems/dev-held-object/request.json
+bfc57199d864ceb998b8d3505f3bec3c9eb542e80fac802616c5136ff40e6344  ./problems/dev-held-object/snapshot.json
+66dd4ffd88f8e9b82967710f6307b755b70060816d69d1f4e9bf9c101d6e418c  ./problems/dev-infeasible/problem.json
+563f101662b7d9f0ed9237ffb3412490eb9248358d3a892bdbddc31f030ebed8  ./problems/dev-infeasible/request.json
+5cc5778067386d4e6b97d7fe3034371809774194b9cbd72c7b105a5846d89b2e  ./problems/dev-infeasible/snapshot.json
+744cd6d632a0f848b6c5c39d67714fbd97d1b28e0047599980514c5631f7dd72  ./problems/eval-allowed-contact/problem.json
+c01ca37551bd6c22d8411dfae9b9af6e29e612678ec35e68b1330a03ac432f8c  ./problems/eval-allowed-contact/request.json
+09b4c8aaf7459b2fb81cc7871b701ed0fb99f3055bd82f2935368f3f21ccb5cd  ./problems/eval-allowed-contact/snapshot.json
+1294ae83ab0535836cf613735f8f7434127e435972e018b3165f9080af110759  ./problems/eval-free-space/problem.json
+17f2fa42e095762a444dad0c82850f1352c47a97956b6dd7f246870f511041a7  ./problems/eval-free-space/request.json
+5cc5778067386d4e6b97d7fe3034371809774194b9cbd72c7b105a5846d89b2e  ./problems/eval-free-space/snapshot.json
+a005783097908fb6f42fe378e7d42f9267e06d40b5407a9adc1701331432441c  ./problems/eval-geodude-clutter/problem.json
+14e370adc6aa53afea32f3fd931064da43739c1126f2ebd4275c99e4ccb65a98  ./problems/eval-geodude-clutter/request.json
+a385558694bbcbb7a210cfab5a5bdb28ebca5971081f53ce852c360c3241c974  ./problems/eval-geodude-clutter/snapshot.json
+64382ea1fb45320800b25b5605d938fecf43d88b1469214db883a0c176b329be  ./problems/eval-geodude-held-object/problem.json
+5b9dc595297deedb3232b2c801eb543ba6fada8b7eebd799519a422c87648583  ./problems/eval-geodude-held-object/request.json
+d7cb926e447c3f82aece7377439771b5bdd5453ea135b1cb64c2ad413d04f370  ./problems/eval-geodude-held-object/snapshot.json
+93e5bf13aeaa6806a9f8fb0c86f3c8ce877885c1a36c9d4e975efe1beff3c465  ./problems/eval-geodude-infeasible/problem.json
+39cd69488bb33b39f45e957e113d2d090e5d23cced436c85a547d8df4b00056a  ./problems/eval-geodude-infeasible/request.json
+a385558694bbcbb7a210cfab5a5bdb28ebca5971081f53ce852c360c3241c974  ./problems/eval-geodude-infeasible/snapshot.json
+7266782598553815b249fa19bdd44f45fb804efe5cac76c982b51c3128b21197  ./scenes/clutter/scene.xml
+b1847f0629b5bb8828eefeb81047c08ebe57606d2aa6da4f416077f99b24c379  ./scenes/geodude-recycling/scene.xml
+197ad29578d8e9f918d7ebab4aba51c322244ea29a6be06916ce960ae4678f73  ./scenes/held/scene.xml
+5e6c0fc2065cb957c235dd01d878d8cfd9ea530d3d69be7bc2245791f5298779  ./scenes/pillar/scene.xml
+68796ceed347bde053ba8c3b4fdd6fd7b9df384796816afe571c8b3be18186c1  ./worlds/geodude/models/geodude/base-89a0661a7293371ffe78c9605d5b7ccef2a78430.stl
+cc66b120e3678be3d02a2b8e79fe51768ff610e22153e2718e80c76e90bfbab0  ./worlds/geodude/models/geodude/base_mount-492692230394a1ebdce431c652d89a9c9a4211b5.stl
+6a17d97e2c86317a6e6254913f430c6d0c9faeb1ab761b22e393370a0f28b4a6  ./worlds/geodude/models/geodude/coupler-e866eb8db5bf2b3f0922658edc8dd3dff1e96529.stl
+6f1bcbcaf4421f8e71551ce8034e065759450e82e1773d74238d18ce089a4e55  ./worlds/geodude/models/geodude/driver-a0c14c2ec91c3e05ccc3e9499456623628d28b1a.stl
+6bdceefca6ae43f87813c0db4770035538b2a2e6cd81185fcf5f3fc14c74abd2  ./worlds/geodude/models/geodude/follower-90ac7cc434d804e958140d6f37fcc14bdbf74f5b.stl
+c2fc06c0b7d8163add5fe0e4bd5ac9a4af779197bd66795eec526d3a0d8005c9  ./worlds/geodude/models/geodude/geodude.xml
+478fd1f9bfe06a66dde8383d12cee12fc9948864f71434ea0582be0bc271fb51  ./worlds/geodude/models/geodude/spring_link-3730a0af47afa032388b26d12d24919377c589c7.stl
+220b80b1afc35198a4118c07cd9e96497ed54f6524db25d4bac6607f5ca38585  ./worlds/geodude/mujoco.toml
+2517b65a540e7874341958b87547d6335cb27227e4529aafb625041d861b1f4f  ./worlds/geodude/provenance.json
+ddcdbd182ab0d8edf3ad7bf679bfda54332c64ed858cf8a6c2c3fb088abffa57  ./worlds/geodude/ssrobot.toml
+[2026-12-12T16:54:04Z] end
+EXIT=0

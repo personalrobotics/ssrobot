@@ -1,19 +1,27 @@
 """Freeze the planning corpus: write ``ssrobot_planning_corpus/data`` from its sources.
 
 The corpus is authored here and committed frozen; the package only ever reads the
-frozen copy. Every package file is copied verbatim from ``examples/packages/ur5_like``
-(two problems use a variant, changed as the planner conformance kit changes it), every
-scene from ``tools/scenes`` or the planner comparison, and each snapshot and request is
-built from those files and the declarations below. Run from the repository root, with
-ssrobot[mujoco] installed::
+frozen copy. Every ur5_like package file is copied verbatim from
+``examples/packages/ur5_like`` (two problems use a variant, changed as the planner
+conformance kit changes it), every ur5_like scene from ``tools/scenes`` or the planner
+comparison, and each snapshot and request is built from those files and the
+declarations below. Geodude's world, its scene and the corpus's ``licenses/`` are
+captured from their pinned sources by ``corpus/capture/geodude_world.py``, which needs Geodude
+installed, and are committed once, in the corpus: this script copies them from the
+committed corpus verbatim, and ``corpus/capture/geodude_world.py check`` captures them again
+to compare. Run from the repository root, with ssrobot-planning-corpus installed::
 
     python corpus/tools/freeze.py --out DIR      # write a corpus into the new DIR
     python corpus/tools/freeze.py --check        # rebuild it and compare with the committed one
 
 The committed corpus was frozen on Linux x86-64, and ``--check`` reproduces its bytes
-there. Elsewhere two files may differ in their last bits: the held block's pose and the
+there. Elsewhere files may differ in their last bits: the held objects' poses and the
 path constraint's orientation are MuJoCo's forward kinematics, whose round-off differs
 on macOS arm64 (components of order 1e-17, and one ulp).
+
+Every problem's start must be valid by the oracle, and its goal valid if the problem is
+feasible and in collision if it is not; a problem whose straight line is declared
+blocked must be, by what it names. Freezing fails otherwise.
 
 A frozen corpus is immutable: a changed problem is a new corpus version, and its
 reports are generated again.
@@ -36,6 +44,8 @@ from typing import Any
 
 import mujoco
 import numpy as np
+from ssrobot_planning_corpus._corpus import Policy
+from ssrobot_planning_corpus.oracle import Oracle, states
 
 from ssrobot import (
     Attachment,
@@ -54,13 +64,20 @@ from ssrobot.planning_contracts import build_request
 
 REPO = Path(__file__).resolve().parents[2]
 CORPUS = REPO / "corpus" / "ssrobot_planning_corpus" / "data"
-VERSION = "0.1.0"
+VERSION = "0.2.0"
+"""The corpus version. Its minor number moves whenever a problem is added, changed or
+dropped, and the reports are generated again; see the README."""
 SCENES = {
     "pillar": REPO / "examples" / "planner_comparison" / "planner_comparison" / "pillar.xml",
     "clutter": Path(__file__).resolve().parent / "scenes" / "clutter.xml",
     "held": Path(__file__).resolve().parent / "scenes" / "held.xml",
+    "geodude-recycling": CORPUS / "scenes" / "geodude-recycling" / "scene.xml",
 }
 SOURCE_PACKAGE = REPO / "examples" / "packages" / "ur5_like"
+WORLDS = ("geodude",)
+"""Captured worlds, each a package under ``worlds/``, copied from the committed corpus."""
+CAPTURED = (*(f"worlds/{w}" for w in WORLDS), "licenses")
+"""What ``corpus/capture/geodude_world.py`` writes, besides its scene, copied verbatim."""
 
 MANIPULATOR = "arm"
 SEEDS = (0, 1, 2, 3, 4)
@@ -71,6 +88,8 @@ CLEARANCE_M = 0.005
 parent-filter that pair."""
 FINGERS = (0.04, 0.04)
 """The fingers, open, in every snapshot."""
+READY = "ready"
+"""Geodude's start: the keyframe its MuJoCo profile starts it at, every joint."""
 POLICY = {
     "oracle_step_rad": 0.01,
     "limit_tolerance": 1e-9,
@@ -108,6 +127,41 @@ palm into the forearm too in MuJoCo's geometry, so this state replaces it."""
 ALLOWED_PAIR = ("forearm_link", "left_finger")
 CONTINUOUS_JOINT = "wrist_3"
 
+GEODUDE_ARM = "right_arm"
+GEODUDE_CLEARANCE_M = 0.0
+"""Geodude's requests keep no clearance, as ``GeodudeArm.move_to``'s do."""
+GEODUDE_GOAL = (3.389, -2.145, -1.315, -0.98, 1.787, 0.038)
+"""The right arm's goal in Geodude's planner comparison (personalrobotics/geodude@88fe6b3,
+``scripts/planner_comparison.py``): its straight line from the start sweeps the right
+wrist and gripper through the left arm, at rest at ``ready``."""
+GEODUDE_OVER_BIN = (3.101, -0.056, -1.282, 1.337, -0.041, -0.643)
+"""The right gripper pointing down 1.05 m above the right bin's centre, holding the can
+level 0.17 m above its rim: a solution of the arm's inverse kinematics, rounded."""
+GEODUDE_IN_LEFT_ARM = (3.013, -1.659, -1.632, 0.15, 1.699, 0.485)
+"""The right gripper at the left arm's wrist_1 link, at rest at ``ready``, 46 mm into it."""
+SQRT_HALF = math.sqrt(0.5)
+CAN_GRASP = Pose(position=(0.0, 0.0, 0.04), quat_wxyz=(SQRT_HALF, 0.0, SQRT_HALF, 0.0))
+"""The can in the right hand: its axis along the grasp frame's x, across the fingers'
+opening, its centre 40 mm out along the approach, clear of the gripper's base."""
+GEODUDE_FINGERS = tuple(
+    sorted(
+        f"right_ur5e/gripper/{side}_{link}"
+        for side in ("left", "right")
+        for link in ("follower", "pad")
+    )
+)
+
+
+@dataclass(frozen=True)
+class Held:
+    """An object held in a problem's snapshot: by ``end_effector`` at ``transform``,
+    touching only ``allow``."""
+
+    object: str
+    end_effector: str
+    transform: Pose
+    allow: tuple[str, ...]
+
 
 @dataclass(frozen=True)
 class Spec:
@@ -117,12 +171,21 @@ class Spec:
     summary: str
     package: str
     scene: str
-    start: tuple[float, ...]
+    start: tuple[float, ...] | str
+    """The group's start, every other joint at zero but the fingers (``FINGERS``), or a
+    keyframe of the package's model that sets every joint."""
     goal: tuple[float, ...]
     expected: str = "feasible"
     path_constraint: str | None = None
     objects: tuple[tuple[str, tuple[float, float, float]], ...] = ()
-    held: str | None = None
+    """Scene objects posed here; any other, unless held, is where its scene puts it."""
+    held: Held | None = None
+    manipulator: str = MANIPULATOR
+    clearance_m: float = CLEARANCE_M
+    line_blocked_by: str | None = None
+    """A name the worst pair on the start-to-goal straight line must include."""
+    goal_inside: str | None = None
+    """For an infeasible problem: a name the goal's worst pair must include."""
 
 
 PROBLEMS = (
@@ -193,7 +256,12 @@ PROBLEMS = (
         scene="held",
         start=AROUND_START,
         goal=AROUND_GOAL,
-        held="block",
+        held=Held(
+            object="block",
+            end_effector="hand",
+            transform=Pose(position=(0.0, 0.0, 0.0), quat_wxyz=(1.0, 0.0, 0.0, 0.0)),
+            allow=("gripper", "left_finger", "right_finger"),
+        ),
     ),
     Spec(
         id="dev-allowed-contact",
@@ -227,6 +295,56 @@ PROBLEMS = (
         start=START,
         goal=THROUGH_PILLAR,
         expected="infeasible",
+        goal_inside="pillar",
+    ),
+    Spec(
+        id="eval-geodude-clutter",
+        category="clutter",
+        split="evaluation",
+        summary="Geodude's right arm, in the recycling scene at seed 0 (one can on the "
+        "worktop, a bin either side), from ready to the planner comparison's goal: the "
+        "straight line sweeps the right wrist and gripper through the left arm.",
+        package="geodude",
+        scene="geodude-recycling",
+        start=READY,
+        goal=GEODUDE_GOAL,
+        manipulator=GEODUDE_ARM,
+        clearance_m=GEODUDE_CLEARANCE_M,
+        line_blocked_by="left_ur5e/",
+    ),
+    Spec(
+        id="eval-geodude-held-object",
+        category="held_object",
+        split="evaluation",
+        summary="Geodude's right arm holding the can level in its gripper, which only the "
+        "fingers may touch, from ready to above the right bin, in the recycling scene.",
+        package="geodude",
+        scene="geodude-recycling",
+        start=READY,
+        goal=GEODUDE_OVER_BIN,
+        held=Held(
+            object="can_0",
+            end_effector="right_hand",
+            transform=CAN_GRASP,
+            allow=GEODUDE_FINGERS,
+        ),
+        manipulator=GEODUDE_ARM,
+        clearance_m=GEODUDE_CLEARANCE_M,
+    ),
+    Spec(
+        id="eval-geodude-infeasible",
+        category="infeasible",
+        split="evaluation",
+        summary="Geodude's right arm to a goal with its gripper inside the left arm, at "
+        "rest at ready: no valid motion reaches it.",
+        package="geodude",
+        scene="geodude-recycling",
+        start=READY,
+        goal=GEODUDE_IN_LEFT_ARM,
+        expected="infeasible",
+        manipulator=GEODUDE_ARM,
+        clearance_m=GEODUDE_CLEARANCE_M,
+        goal_inside="left_ur5e/",
     ),
 )
 
@@ -256,49 +374,121 @@ def write_package(name: str, out: Path) -> None:
         assert name == "ur5_like", name
 
 
-def _tcp(package: RobotPackage, scene: Path, world: str, q: Sequence[float]) -> Pose:
+def _pose(
+    package: RobotPackage,
+    scene: Path,
+    world: str,
+    joints: dict[str, float],
+    site: str,
+    transform: Pose | None = None,
+) -> Pose:
+    """The pose of ``site``, composed with ``transform``, with ``joints`` set and every
+    other joint where the model puts it."""
     materialized = materialize_world_from(package, world=world, scene=scene)
     model, data = materialized.model, materialized.data()
-    for joint, value in zip(_JOINTS, q, strict=True):
+    for joint, value in joints.items():
         data.qpos[model.jnt_qposadr[mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_JOINT, joint)]] = (
             value
         )
     mujoco.mj_kinematics(model, data)
-    site = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_SITE, "tcp")
+    i = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_SITE, site)
+    rotation = data.site_xmat[i].reshape(3, 3)
+    position = data.site_xpos[i]
+    if transform is not None:
+        local = np.empty(9)
+        mujoco.mju_quat2Mat(local, np.asarray(transform.quat_wxyz, dtype=float))
+        position = position + rotation @ np.asarray(transform.position, dtype=float)
+        rotation = rotation @ local.reshape(3, 3)
     quat = np.empty(4)
-    mujoco.mju_mat2Quat(quat, data.site_xmat[site])
+    mujoco.mju_mat2Quat(quat, np.ascontiguousarray(rotation).flatten())
     if quat[0] < 0:
         quat = -quat
-    x, y, z = (float(v) for v in data.site_xpos[site])
-    w, i, j, k = (float(v) for v in quat)
+    x, y, z = (float(v) for v in position)
+    w, i_, j, k = (float(v) for v in quat)
+    return Pose(position=(x, y, z), quat_wxyz=(w, i_, j, k))
+
+
+def _tcp(package: RobotPackage, scene: Path, world: str, q: Sequence[float]) -> Pose:
+    return _pose(package, scene, world, dict(zip(_JOINTS, q, strict=True)), "tcp")
+
+
+def _keyframe(package: RobotPackage, name: str) -> dict[str, float]:
+    """Every description joint's position in the package model's keyframe ``name``."""
+    entry = next(m for m in package.manifest.models if m.name == package.manifest.canonical_model)
+    model = mujoco.MjModel.from_xml_path(str(package.root / entry.path))
+    key = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_KEY, name)
+    assert key >= 0, name
+    return {
+        j.name: float(
+            model.key_qpos[key][
+                model.jnt_qposadr[mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_JOINT, j.name)]
+            ]
+        )
+        for j in package.description.joints
+    }
+
+
+def _scene_pose(package: RobotPackage, scene: Path, world: str, name: str) -> Pose:
+    """Where ``scene`` puts object ``name``: its free joint's compiled ``qpos0``."""
+    model = materialize_world_from(package, world=world, scene=scene).model
+    body = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_BODY, name)
+    at = int(model.jnt_qposadr[model.body_jntadr[body]])
+    x, y, z, w, i, j, k = (float(v) for v in model.qpos0[at : at + 7])
     return Pose(position=(x, y, z), quat_wxyz=(w, i, j, k))
 
 
+def _package_dir(name: str) -> str:
+    return f"worlds/{name}" if name in WORLDS else f"packages/{name}"
+
+
 def problem(spec: Spec, root: Path) -> None:
-    package = load_package(root / "packages" / spec.package)
+    package = load_package(root / _package_dir(spec.package))
     description = package.description
     scene = root / "scenes" / spec.scene / "scene.xml"
     runtime = MujocoRuntime(package, scene=scene)
     info = runtime.open(description)
     world = runtime.world()
     runtime.close()
-    values = dict(zip(_JOINTS, spec.start, strict=True))
-    values.update(zip(("left_finger_joint", "right_finger_joint"), FINGERS, strict=True))
+    if isinstance(spec.start, str):
+        values = _keyframe(package, spec.start)
+        group = description.group(spec.manipulator).joints
+        start = tuple(values[j] for j in group)
+    else:
+        start = spec.start
+        values = dict(zip(_JOINTS, start, strict=True))
+        values.update(zip(("left_finger_joint", "right_finger_joint"), FINGERS, strict=True))
     identity = (1.0, 0.0, 0.0, 0.0)
     objects = [
         ObjectState(name=n, pose=Pose(position=p, quat_wxyz=identity)) for n, p in spec.objects
     ]
     attachments = []
     if spec.held is not None:
-        objects.append(ObjectState(name=spec.held, pose=_tcp(package, scene, world, spec.start)))
+        held = spec.held
+        frame_of = description.end_effector(held.end_effector).frame
+        unmoved = held.transform == Pose(position=(0.0, 0.0, 0.0), quat_wxyz=identity)
+        carried = _pose(
+            package,
+            scene,
+            world,
+            values if isinstance(spec.start, str) else dict(zip(_JOINTS, start, strict=True)),
+            frame_of,
+            None if unmoved else held.transform,
+        )
+        objects.append(ObjectState(name=held.object, pose=carried))
         attachments.append(
             Attachment(
-                object=spec.held,
-                end_effector="hand",
-                transform=Pose(position=(0.0, 0.0, 0.0), quat_wxyz=identity),
-                allow=("gripper", "left_finger", "right_finger"),
+                object=held.object,
+                end_effector=held.end_effector,
+                transform=held.transform,
+                allow=held.allow,
             )
         )
+    posed = {o.name for o in objects}
+    objects += [
+        ObjectState(name=n, pose=_scene_pose(package, scene, world, n))
+        for n in info.objects
+        if n not in posed
+    ]
     assert sorted(o.name for o in objects) == list(info.objects), info.objects
     snapshot = SceneSnapshot(
         description=description.fingerprint(),
@@ -310,13 +500,12 @@ def problem(spec: Spec, root: Path) -> None:
         positions=tuple(float(values[j.name]) for j in description.joints),
         objects=tuple(sorted(objects, key=lambda o: o.name)),
         fixtures=info.fixtures,
-        attachments=tuple(attachments),
-    )
+    ).with_attachments(attachments)
     path_constraint: tuple[Tsr, ...] = ()
     frame = None
     if spec.path_constraint == "level":
         frame = "tcp"
-        down = _tcp(package, scene, world, spec.start).quat_wxyz
+        down = _tcp(package, scene, world, start).quat_wxyz
         path_constraint = (
             Tsr(
                 origin=Pose(position=(0.0, 0.0, 0.0), quat_wxyz=down),
@@ -328,15 +517,16 @@ def problem(spec: Spec, root: Path) -> None:
     request = build_request(
         description,
         snapshot,
-        component=MANIPULATOR,
-        group=MANIPULATOR,
+        component=spec.manipulator,
+        group=spec.manipulator,
         frame=frame,
         goal=ConfigurationGoal(configurations=(spec.goal,)),
         path_constraint=path_constraint,
         timeout_s=TIME_BUDGET_S,
         seed=0,
-        clearance_m=CLEARANCE_M,
+        clearance_m=spec.clearance_m,
     )
+    _require_valid(spec, package, scene, snapshot, request)
     directory = root / "problems" / spec.id
     directory.mkdir(parents=True)
     (directory / "snapshot.json").write_text(dumps(snapshot) + "\n", encoding="utf-8")
@@ -348,9 +538,9 @@ def problem(spec: Spec, root: Path) -> None:
         "category": spec.category,
         "split": spec.split,
         "summary": spec.summary,
-        "manipulator": MANIPULATOR,
+        "manipulator": spec.manipulator,
         "world": {
-            "package": f"packages/{spec.package}",
+            "package": _package_dir(spec.package),
             "scene": f"scenes/{spec.scene}/scene.xml",
             "identity": world,
         },
@@ -362,13 +552,40 @@ def problem(spec: Spec, root: Path) -> None:
     _write_json(directory / "problem.json", data)
 
 
+def _require_valid(
+    spec: Spec, package: RobotPackage, scene: Path, snapshot: SceneSnapshot, request: Any
+) -> None:
+    """The problem is what it declares, by the oracle: the start valid, the goal valid
+    if feasible and in collision if not, and a declared blocked line blocked."""
+    policy = Policy.read(POLICY)
+    oracle = Oracle(package, scene, snapshot, request, policy)
+
+    def findings(*waypoints: Sequence[float]) -> Any:
+        return oracle.judge(states(waypoints, policy.oracle_step_rad), waypoints[-1])
+
+    start = findings(request.start)
+    assert not {"collision", "limits"} & set(start.violations), (spec.id, start.report())
+    goal = findings(spec.goal)
+    if spec.expected == "feasible":
+        assert not goal.violations, (spec.id, goal.report())
+    else:
+        assert goal.violations == ["collision"], (spec.id, goal.report())
+        assert spec.goal_inside in goal.collision_pair, (spec.id, goal.report())
+    if spec.line_blocked_by is not None:
+        line = findings(request.start, spec.goal)
+        assert "collision" in line.violations, (spec.id, line.report())
+        assert spec.line_blocked_by in line.collision_pair, (spec.id, line.report())
+
+
 def _write_json(path: Path, data: Any) -> None:
     path.write_text(json.dumps(data, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 
 
 def freeze(root: Path) -> None:
     root.mkdir(parents=True)
-    for name in sorted({p.package for p in PROBLEMS}):
+    for captured in CAPTURED:
+        shutil.copytree(CORPUS / captured, root / captured)
+    for name in sorted({p.package for p in PROBLEMS} - set(WORLDS)):
         write_package(name, root / "packages" / name)
     for name in sorted({p.scene for p in PROBLEMS}):
         (root / "scenes" / name).mkdir(parents=True)

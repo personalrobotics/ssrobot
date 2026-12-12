@@ -1,0 +1,104 @@
+# MujocoRuntime settings for Geodude (see ssrobot's docs/mujoco.md): start at the cell's
+# "ready" pose, and drive each Robotiq 2F-140 through its tendon actuator, whose control
+# runs from 0 (open) to 255 (closed).
+#
+# The 2F-140's driver joints travel their full range whether or not the fingers are
+# blocked: the spring links give way instead. So the actuator reads "closed" with an
+# object between the fingers, and each gripper's opening is measured from its spring-link
+# joint instead, the same on both grippers. Its closed and open values, -0.7019 and
+# -0.0278 rad, are the completion detector's calibration points: where a full close or
+# open counts as having reached its target under the 1/255 rule below. They are not where
+# the fingers settle. The drive approaches its target exponentially, and closed on nothing
+# the fingers come to rest slightly beyond, at -0.7056 rad with the pads together and at
+# -0.0042 rad open, so the opening reads about -0.005 closed and 1.035 open at rest
+# (ssrobot clamps it to 0 and 1). Declaring the settled positions instead makes an empty
+# close and an open end stopped_short at the 100 ms dwell: the fingers' approach slows to
+# less than 1/255 per 100 ms before it comes within 1/255 of where it settles (MuJoCo
+# 3.14, replaying the detector on each 2 ms tick: the empty close stops short at 1.376 s,
+# the open at 1.40 s). The settled positions are declared instead as the gripper's
+# open_positions and closed_positions in ssrobot.toml (personalrobotics/ssrobot#243),
+# which the collision check uses. Closed on a
+# 66 mm cylinder held across the fingers at the depths of sstsr's Robotiq2F140 side
+# grasp, the opening reads 0.451 to 0.463 (MuJoCo 3.14; personalrobotics/
+# geodude_assets#48, #49).
+#
+# A gripper command ends when its fingers' motion ends (personalrobotics/ssrobot#219), by
+# each gripper's completion detector on that opening: it reached its target once within
+# goal_tolerance of it; it stopped short once its openings over stall_dwell_ns vary by
+# no more than stall_delta. Both tolerances are 1/255, the resolution of the 2F-140's
+# position register. The dwell was measured in MuJoCo 3.14 over an empty close from the
+# ready pose, the unobstructed open that follows it, and closes on that 66 mm cylinder:
+# a dwell of 10 ms declares a stall before the fingers start; from 20 to 60 ms the empty
+# close stalls as its approach slows near the pads (at 20 ms the open does too); from
+# 80 ms up the outcomes are the same: reached at 1.252 s, reached at 1.004 s, and stopped
+# short at 0.451 to 0.463 (personalrobotics/geodude_assets#48). It is 100 ms, which was
+# also consistent with the previous finger servo (80 ms and up).
+schema = "ssrobot.MujocoProfile"
+version = 2
+keyframe = "ready"
+
+[[grippers]]
+gripper = "left_gripper"
+actuators = [{ actuator = "left_ur5e/gripper/fingers_actuator", closed = 255.0, open = 0.0 }]
+opening = { joint = "left_ur5e/gripper/right_spring_link_joint", closed = -0.7019, open = -0.0278 }
+completion = { goal_tolerance = 0.00392156862745098, stall_delta = 0.00392156862745098, stall_dwell_ns = 100_000_000 }
+
+[[grippers]]
+gripper = "right_gripper"
+actuators = [{ actuator = "right_ur5e/gripper/fingers_actuator", closed = 255.0, open = 0.0 }]
+opening = { joint = "right_ur5e/gripper/right_spring_link_joint", closed = -0.7019, open = -0.0278 }
+completion = { goal_tolerance = 0.00392156862745098, stall_delta = 0.00392156862745098, stall_dwell_ns = 100_000_000 }
+
+# When left_arm_with_lift_q counts as at rest in this simulation: every joint within its
+# variation for 96 ms, read every 2 ms control tick with none dropped. The variation is
+# declared, the bound on what counts as still: the lift within 2 um, and each revolute
+# joint within (2, 3, 2, 2, 2, 2) steps of 2*pi/2^17 rad, in joint order, carried over
+# from personalrobotics/ssrobot#223. MuJoCo's settled state converges to solver or float
+# tolerance, so it has no chatter to set a bound by (personalrobotics/ssrobot#224). The
+# dwell is measured against it on the readings exactly as observed: one tick longer than
+# the longest interval they stayed within it and then moved (94 ms), over reaches, out-
+# and-backs through zero velocity, pauses, and single-joint moves, judged from each
+# trajectory's end. MuJoCo source's values; the hardware is unmeasured. Evidence:
+# evidence/mujoco-rest.json (sha256
+# dee8d3926f1b00358c5fca9684697455dc61659db998b6daa9a8db16f1972549), written by
+# ssrobot's scripts/calibrate_rest.py --robot geodude --commit geodude=e9538a26553e at
+# ssrobot f0827bff1bc3 on this repository at e9538a26553e, on MuJoCo 4.0.1, 14 of 14
+# judged trials passing. Every unloaded trial comes to rest at the same tick as on MuJoCo
+# 3.14.0 (ssrobot b120b4efab29, #53). The criteria are those first measured at
+# e7be8b437cd9, before the drive's forcerange moved to 6.3
+# (personalrobotics/geodude_assets#49) and its driver travel to 0.7 rad (#48). No payload trial runs on this arm: ssrobot's reference
+# scenario holds its object with the right arm.
+[[rest]]
+channel = "left_arm_with_lift_q"
+criteria = { max_gap_ns = 2000000, dwell_ns = 96000000, variation = [2e-06, 9.587379924285257e-05, 0.00014381069886427886, 9.587379924285257e-05, 9.587379924285257e-05, 9.587379924285257e-05, 9.587379924285257e-05], source = "MuJoCo source's values: variation declared per joint ([2e-06, 9.587379924285257e-05, 0.00014381069886427886, 9.587379924285257e-05, 9.587379924285257e-05, 9.587379924285257e-05, 9.587379924285257e-05]), the bound on what counts as still; dwell one tick longer than the longest interval that looked still and then moved, 94000000 ns, judged from each trajectory's end; measured by ssrobot scripts/calibrate_rest.py at ssrobot a93a329afc1d on personalrobotics/geodude_assets@40c38a05e7df; the hardware is unmeasured; evidence/mujoco-rest.json sha256 75b282288f770b4e01685b31e2cd5568107bc4e902f243d8e81ddc78fdee1178" }
+
+# When right_arm_with_lift_q counts as at rest in this simulation: every joint within
+# its variation for 106 ms, read every 2 ms control tick with none dropped. The
+# variation is declared, the bound on what counts as still: the lift within 1 um, and
+# each revolute joint within (2, 3, 2, 3, 2, 2) steps of 2*pi/2^17 rad, in joint order,
+# carried over from personalrobotics/ssrobot#223. MuJoCo's settled state converges to
+# solver or float tolerance, so it has no chatter to set a bound by
+# (personalrobotics/ssrobot#224). The dwell is measured against it on the readings
+# exactly as observed: one tick longer than the longest interval they stayed within it
+# and then moved (104 ms), over reaches, out-and-backs through zero velocity, pauses,
+# and single-joint moves, judged from each trajectory's end. MuJoCo source's values;
+# the hardware is unmeasured. Evidence:
+# evidence/mujoco-rest.json (sha256
+# dee8d3926f1b00358c5fca9684697455dc61659db998b6daa9a8db16f1972549), written by
+# ssrobot's scripts/calibrate_rest.py --robot geodude --commit geodude=e9538a26553e at
+# ssrobot f0827bff1bc3 on this repository at e9538a26553e, on MuJoCo 4.0.1, 16 of 16
+# judged trials passing. Every unloaded trial comes to rest at the same tick as on MuJoCo
+# 3.14.0 (ssrobot b120b4efab29, #53). The criteria are those first measured at
+# e7be8b437cd9, before the drive's forcerange moved to 6.3
+# (personalrobotics/geodude_assets#49) and its driver travel to 0.7 rad (#48). The 14
+# unloaded trials set the dwell. The three motions carrying the reference cylinder are
+# valid on MuJoCo 4.0.1: the deep grasp settles and holds. On 3.14.0 it did not settle
+# before the deadline, and two of the motions were refused because the object held would
+# collide (personalrobotics/geodude_assets#42). Two are judged (the slow creep is outside
+# the envelope), both passing; the longest interval that looked still and then moved,
+# 76 ms, is shorter than the unloaded 104 ms, so the dwell stands. Evidence before #47
+# judged a loaded trial measured through a collision with the table, which is not valid
+# evidence.
+[[rest]]
+channel = "right_arm_with_lift_q"
+criteria = { max_gap_ns = 2000000, dwell_ns = 106000000, variation = [1e-06, 9.587379924285257e-05, 0.00014381069886427886, 9.587379924285257e-05, 0.00014381069886427886, 9.587379924285257e-05, 9.587379924285257e-05], source = "MuJoCo source's values: variation declared per joint ([1e-06, 9.587379924285257e-05, 0.00014381069886427886, 9.587379924285257e-05, 0.00014381069886427886, 9.587379924285257e-05, 9.587379924285257e-05]), the bound on what counts as still; dwell one tick longer than the longest interval that looked still and then moved, 104000000 ns, judged from each trajectory's end; measured by ssrobot scripts/calibrate_rest.py at ssrobot a93a329afc1d on personalrobotics/geodude_assets@40c38a05e7df; the hardware is unmeasured; evidence/mujoco-rest.json sha256 75b282288f770b4e01685b31e2cd5568107bc4e902f243d8e81ddc78fdee1178" }

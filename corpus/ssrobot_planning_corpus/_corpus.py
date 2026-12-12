@@ -4,6 +4,9 @@ The corpus is a directory, ``data`` in the installed package::
 
     corpus.json                       the manifest: version, problems, every file's sha256
     packages/<name>/...               robot packages, copied verbatim
+    worlds/<name>/...                 captured robot packages, collision geometry only, with
+                                      their provenance.json
+    licenses/                         the licenses of the captured worlds' sources, NOTICE.md
     scenes/<name>/scene.xml           MuJoCo scenes, with any files they include
     problems/<id>/problem.json        what is asked and how it is judged
     problems/<id>/snapshot.json       the SceneSnapshot it plans in (ssrobot wire format)

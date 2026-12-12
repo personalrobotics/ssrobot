@@ -1,15 +1,17 @@
-# The planning benchmark corpus as its own distribution: frozen ur5_like planning problems,
-# an oracle independent of every adapter's validator, and the command that runs an
+# The planning benchmark corpus as its own distribution: frozen ur5_like and Geodude
+# planning problems, an oracle independent of every adapter's validator, and the command that runs an
 # adapter on them and verifies the result. It needs MuJoCo for the worlds and the oracle,
 # and ssrobot's planning extra for sscbirrt and the rest-to-rest processor. ssompl, OMPL's
 # adapter, is the optional second reference adapter. None of these is a dependency of
 # ssrobot itself.
 [project]
 name = "ssrobot-planning-corpus"
-version = "0.1.0"
+version = "0.2.0"
 description = "Frozen planning problems, an independent oracle, and semantic reports for ssrobot planner adapters."
 requires-python = ">=3.11,<3.14"  # ompl 2.0.1, which ssompl needs, has wheels for cp311 to cp313
-license = "MIT"
+# The corpus is MIT; its Geodude world carries the Robotiq 2F-140 (BSD-2-Clause) and UR5e
+# (BSD-3-Clause) models, whose texts it ships in data/licenses/.
+license = "MIT AND BSD-2-Clause AND BSD-3-Clause"
 dependencies = ["ssrobot[mujoco,planning]>=0.1.2,<0.2"]
 
 [project.optional-dependencies]

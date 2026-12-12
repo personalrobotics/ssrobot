@@ -1,0 +1,50 @@
+{
+  "admitted_pairs": 1494,
+  "contact_band_m": 0.001,
+  "contact_set_mismatches": 0,
+  "distances_identical": true,
+  "distances_within_tolerance": true,
+  "frame_mismatches": 0,
+  "frozen_model_sha256": "c2fc06c0b7d8163add5fe0e4bd5ac9a4af779197bd66795eec526d3a0d8005c9",
+  "frozen_scene_sha256": "b1847f0629b5bb8828eefeb81047c08ebe57606d2aa6da4f416077f99b24c379",
+  "geoms": {
+    "frozen": 59,
+    "original": 125
+  },
+  "inertia_matches": true,
+  "original": {
+    "geodude": "88fe6b330fc683d1548dfd133dec7214e361a3c7",
+    "geodude_assets": "9b53f79af2dd68a6eb14a41afde77c989a99c5dc",
+    "prl_assets": "5838b06bcb287633d86326920bf3647e90ba4b38"
+  },
+  "passed": true,
+  "schema": "ssrobot_planning_corpus.WorldEquivalence",
+  "schema_version": 1,
+  "seed": 0,
+  "states": {
+    "colliding": 479,
+    "near_contact": 200,
+    "total": 600,
+    "uniform": 400,
+    "within_contact_band": 200
+  },
+  "structure": {
+    "actuators": true,
+    "admitted_pairs": true,
+    "bodies": true,
+    "body_placement": true,
+    "collision_allowances": true,
+    "collision_geoms": true,
+    "description_fingerprint": true,
+    "excludes": true,
+    "frames": true,
+    "joint_ranges": true,
+    "joints": true,
+    "no_visual_geoms": true,
+    "sites": true
+  },
+  "tolerance_m": 1e-09,
+  "verdict_mismatches": 0,
+  "world": "geodude",
+  "worst_distance_difference_m": 0.0
+}

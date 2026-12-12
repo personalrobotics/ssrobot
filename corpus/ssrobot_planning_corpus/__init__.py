@@ -1,10 +1,10 @@
 """A correctness-first planning corpus for ssrobot planner adapters.
 
-Frozen problems on the ``ur5_like`` example arm, each a robot package and MuJoCo scene
-copied verbatim, a snapshot, a neutral request, a seed set, a time budget and a
-validation policy; an oracle that judges every motion without any adapter's validator;
-and semantic reports of what an adapter did with each problem. It is not a leaderboard:
-see README.md.
+Frozen problems on the ``ur5_like`` example arm and on Geodude, each a robot package and
+MuJoCo scene (ur5_like's copied verbatim, Geodude's collision geometry only), a
+snapshot, a neutral request, a seed set, a time budget and a validation policy; an
+oracle that judges every motion without any adapter's validator; and semantic reports of
+what an adapter did with each problem. It is not a leaderboard: see README.md.
 
     python -m ssrobot_planning_corpus run --adapter sscbirrt --out DIR
     python -m ssrobot_planning_corpus run --adapter ssompl --out DIR

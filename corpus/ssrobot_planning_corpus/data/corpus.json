@@ -1,6 +1,26 @@
 {
   "files": [
     {
+      "path": "licenses/NOTICE.md",
+      "sha256": "23a124750e7c4e09a682eea65dfa8abda5335e3a25434ac9cb25c2ebeef77e4d"
+    },
+    {
+      "path": "licenses/geodude_assets-LICENSE.txt",
+      "sha256": "f40249fc73eb6d44f5538c3afd96eb0c47a552a9760dc98e6aff204b444bcec5"
+    },
+    {
+      "path": "licenses/prl_assets-LICENSE.txt",
+      "sha256": "f40249fc73eb6d44f5538c3afd96eb0c47a552a9760dc98e6aff204b444bcec5"
+    },
+    {
+      "path": "licenses/robotiq_2f140-LICENSE.txt",
+      "sha256": "3d5edd18d1e22a17666e9bb84270171ed5ac90b192d24e0177fd171708ea2316"
+    },
+    {
+      "path": "licenses/universal_robots_ur5e-LICENSE.txt",
+      "sha256": "5ec71ccf66c8d03261448f2441a586765b97f2248c860a1ae19689fb1c45cee6"
+    },
+    {
       "path": "packages/ur5_like-allowed/actuators.xml",
       "sha256": "161cacb833a3e234e49f8884b7e187cc8c3442dec8327f13c058ee9c4b1bee90"
     },
@@ -157,8 +177,48 @@
       "sha256": "5cc5778067386d4e6b97d7fe3034371809774194b9cbd72c7b105a5846d89b2e"
     },
     {
+      "path": "problems/eval-geodude-clutter/problem.json",
+      "sha256": "a005783097908fb6f42fe378e7d42f9267e06d40b5407a9adc1701331432441c"
+    },
+    {
+      "path": "problems/eval-geodude-clutter/request.json",
+      "sha256": "14e370adc6aa53afea32f3fd931064da43739c1126f2ebd4275c99e4ccb65a98"
+    },
+    {
+      "path": "problems/eval-geodude-clutter/snapshot.json",
+      "sha256": "a385558694bbcbb7a210cfab5a5bdb28ebca5971081f53ce852c360c3241c974"
+    },
+    {
+      "path": "problems/eval-geodude-held-object/problem.json",
+      "sha256": "64382ea1fb45320800b25b5605d938fecf43d88b1469214db883a0c176b329be"
+    },
+    {
+      "path": "problems/eval-geodude-held-object/request.json",
+      "sha256": "5b9dc595297deedb3232b2c801eb543ba6fada8b7eebd799519a422c87648583"
+    },
+    {
+      "path": "problems/eval-geodude-held-object/snapshot.json",
+      "sha256": "d7cb926e447c3f82aece7377439771b5bdd5453ea135b1cb64c2ad413d04f370"
+    },
+    {
+      "path": "problems/eval-geodude-infeasible/problem.json",
+      "sha256": "93e5bf13aeaa6806a9f8fb0c86f3c8ce877885c1a36c9d4e975efe1beff3c465"
+    },
+    {
+      "path": "problems/eval-geodude-infeasible/request.json",
+      "sha256": "39cd69488bb33b39f45e957e113d2d090e5d23cced436c85a547d8df4b00056a"
+    },
+    {
+      "path": "problems/eval-geodude-infeasible/snapshot.json",
+      "sha256": "a385558694bbcbb7a210cfab5a5bdb28ebca5971081f53ce852c360c3241c974"
+    },
+    {
       "path": "scenes/clutter/scene.xml",
       "sha256": "7266782598553815b249fa19bdd44f45fb804efe5cac76c982b51c3128b21197"
+    },
+    {
+      "path": "scenes/geodude-recycling/scene.xml",
+      "sha256": "b1847f0629b5bb8828eefeb81047c08ebe57606d2aa6da4f416077f99b24c379"
     },
     {
       "path": "scenes/held/scene.xml",
@@ -167,6 +227,46 @@
     {
       "path": "scenes/pillar/scene.xml",
       "sha256": "5e6c0fc2065cb957c235dd01d878d8cfd9ea530d3d69be7bc2245791f5298779"
+    },
+    {
+      "path": "worlds/geodude/models/geodude/base-89a0661a7293371ffe78c9605d5b7ccef2a78430.stl",
+      "sha256": "68796ceed347bde053ba8c3b4fdd6fd7b9df384796816afe571c8b3be18186c1"
+    },
+    {
+      "path": "worlds/geodude/models/geodude/base_mount-492692230394a1ebdce431c652d89a9c9a4211b5.stl",
+      "sha256": "cc66b120e3678be3d02a2b8e79fe51768ff610e22153e2718e80c76e90bfbab0"
+    },
+    {
+      "path": "worlds/geodude/models/geodude/coupler-e866eb8db5bf2b3f0922658edc8dd3dff1e96529.stl",
+      "sha256": "6a17d97e2c86317a6e6254913f430c6d0c9faeb1ab761b22e393370a0f28b4a6"
+    },
+    {
+      "path": "worlds/geodude/models/geodude/driver-a0c14c2ec91c3e05ccc3e9499456623628d28b1a.stl",
+      "sha256": "6f1bcbcaf4421f8e71551ce8034e065759450e82e1773d74238d18ce089a4e55"
+    },
+    {
+      "path": "worlds/geodude/models/geodude/follower-90ac7cc434d804e958140d6f37fcc14bdbf74f5b.stl",
+      "sha256": "6bdceefca6ae43f87813c0db4770035538b2a2e6cd81185fcf5f3fc14c74abd2"
+    },
+    {
+      "path": "worlds/geodude/models/geodude/geodude.xml",
+      "sha256": "c2fc06c0b7d8163add5fe0e4bd5ac9a4af779197bd66795eec526d3a0d8005c9"
+    },
+    {
+      "path": "worlds/geodude/models/geodude/spring_link-3730a0af47afa032388b26d12d24919377c589c7.stl",
+      "sha256": "478fd1f9bfe06a66dde8383d12cee12fc9948864f71434ea0582be0bc271fb51"
+    },
+    {
+      "path": "worlds/geodude/mujoco.toml",
+      "sha256": "220b80b1afc35198a4118c07cd9e96497ed54f6524db25d4bac6607f5ca38585"
+    },
+    {
+      "path": "worlds/geodude/provenance.json",
+      "sha256": "2517b65a540e7874341958b87547d6335cb27227e4529aafb625041d861b1f4f"
+    },
+    {
+      "path": "worlds/geodude/ssrobot.toml",
+      "sha256": "ddcdbd182ab0d8edf3ad7bf679bfda54332c64ed858cf8a6c2c3fb088abffa57"
     }
   ],
   "problems": [
@@ -178,9 +278,12 @@
     "dev-held-object",
     "dev-infeasible",
     "eval-allowed-contact",
-    "eval-free-space"
+    "eval-free-space",
+    "eval-geodude-clutter",
+    "eval-geodude-held-object",
+    "eval-geodude-infeasible"
   ],
   "schema": "ssrobot_planning_corpus.Corpus",
   "schema_version": 1,
-  "version": "0.1.0"
+  "version": "0.2.0"
 }

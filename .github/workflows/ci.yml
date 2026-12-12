@@ -341,7 +341,7 @@ jobs:
           uv venv --no-project "$GITHUB_WORKSPACE/clean-corpus"
           uv pip install --python "$GITHUB_WORKSPACE/clean-corpus" "$(echo $GITHUB_WORKSPACE/dist/*.whl)[mujoco,planning]" "$(echo $GITHUB_WORKSPACE/dist-corpus/*.whl)[ssompl]" "$GITHUB_WORKSPACE"/dist-example/*.whl
           corpus="$GITHUB_WORKSPACE/clean-corpus/bin/python -P -m ssrobot_planning_corpus"
-          reports="$GITHUB_WORKSPACE/corpus/reports/0.1.0"
+          reports="$GITHUB_WORKSPACE/corpus/reports/0.2.0"
           out="$GITHUB_WORKSPACE/artifacts/planning-corpus"
           mkdir -p "$out"
           uv pip freeze --python "$GITHUB_WORKSPACE/clean-corpus" > "$out/environment.txt"
