@@ -5,6 +5,7 @@ from __future__ import annotations
 import dataclasses
 import importlib.util
 import math
+import numbers
 from collections.abc import Callable, Sequence
 from importlib.metadata import version
 from typing import Any
@@ -124,6 +125,12 @@ class CBiRRT:
     rebase, and a continuation use the original line; a plan made with a margin is
     validated against it again, and says so in a ``line_margin`` diagnostic. A margin at
     least half a bound's width is refused (``line_margin``).
+
+    Every result made once the request's ``CBiRRTConfig`` is built records it, last, in
+    an ``sscbirrt.options`` diagnostic: each setting as the plan applied it, with the
+    request's timeout and continuous joints, then ``line_margin_m``. ``abort_fn`` is
+    left out. A request refused before then, such as a rebase of a result with no path,
+    carries none.
     """
 
     LINE_MARGIN_M = 25e-6
@@ -294,6 +301,7 @@ class CBiRRT:
         abort: Callable[[], bool] | None = None,
     ) -> PlanResult:
         planner, constraints, goals = self._setup(request, scene, abort)
+        options = self._options(planner.config)
         validator = SscbirrtValidator(
             planner.validator(constraint_tsrs=constraints or None),
             request=request,
@@ -313,6 +321,7 @@ class CBiRRT:
                     "line_margin",
                     f"a {self.line_margin_m:g} m margin is not inside the line's "
                     f"{goal.position_tolerance:g} m half-width",
+                    options=options,
                 )
             margin = self.line_margin_m
             planning = [region(t) for t in request.path_constraint] + _offset(
@@ -334,9 +343,13 @@ class CBiRRT:
                 ),
             )
         except _INFEASIBLE as e:
-            return self._failure(request, PlanStatus.INFEASIBLE, type(e).__name__, str(e))
+            return self._failure(
+                request, PlanStatus.INFEASIBLE, type(e).__name__, str(e), options=options
+            )
         except (MotionContractError, UnsupportedCapability, ValueError) as e:
-            return self._failure(request, PlanStatus.INVALID_INPUT, type(e).__name__, str(e))
+            return self._failure(
+                request, PlanStatus.INVALID_INPUT, type(e).__name__, str(e), options=options
+            )
         backend = str(native_result.backend)
         if not native_result.success:
             reason = str(native_result.failure_reason or "no path found")
@@ -347,7 +360,7 @@ class CBiRRT:
                 code, status = "invalid_result", PlanStatus.BACKEND_FAILURE
             elif not reason.startswith(("Timeout", "Max iterations")):
                 status = PlanStatus.BACKEND_FAILURE
-            return self._failure(request, status, code, reason, backend)
+            return self._failure(request, status, code, reason, backend, options=options)
         source = native_result.trajectory
         if len(native_result.path) < 2 or not any(
             ramp.pieces for piece in source.pieces for ramp in piece.ramps
@@ -360,6 +373,7 @@ class CBiRRT:
                 "goal_at_start",
                 "the start already satisfies the goal; there is nothing to plan",
                 backend,
+                options=options,
             )
         path = GeometricPath(
             group=request.group,
@@ -392,6 +406,7 @@ class CBiRRT:
                     "invalid_result",
                     "planned against the narrowed line, invalid against the original",
                     backend,
+                    options=options,
                 )
             reports = (path_report, trajectory_report)
             diagnostics += (
@@ -411,7 +426,7 @@ class CBiRRT:
             planner=self.name,
             backend=backend,
             status=PlanStatus.SUCCEEDED,
-            diagnostics=diagnostics,
+            diagnostics=(*diagnostics, options),
             path=path,
             trajectory=trajectory,
             validation=reports,
@@ -441,6 +456,7 @@ class CBiRRT:
                 request, PlanStatus.INVALID_INPUT, "rebase_failed", "the path is of other joints"
             )
         planner, constraints, goals = self._setup(request, scene)
+        options = self._options(planner.config)
         validator = SscbirrtValidator(
             planner.validator(constraint_tsrs=constraints or None),
             request=request,
@@ -470,6 +486,7 @@ class CBiRRT:
                 PlanStatus.INFEASIBLE,
                 "rebase_failed",
                 f"the bridge from the actual start is invalid: {path_report.witness}",
+                options=options,
             )
         limits = request.limits
         try:
@@ -485,7 +502,11 @@ class CBiRRT:
             )
         except InvalidPath as e:
             return self._failure(
-                request, PlanStatus.INFEASIBLE, "rebase_failed", f"timing failed: {e}"
+                request,
+                PlanStatus.INFEASIBLE,
+                "rebase_failed",
+                f"timing failed: {e}",
+                options=options,
             )
         trajectory = _timed(request, source)
         trajectory_report = (
@@ -511,6 +532,7 @@ class CBiRRT:
                     message=f"{account}; retimed, {len(trajectory.pieces)} pieces, "
                     f"{trajectory.duration:.3f} s (was {_duration(plan):.3f} s)",
                 ),
+                options,
             ),
             path=rebased,
             trajectory=trajectory,
@@ -524,14 +546,30 @@ class CBiRRT:
         code: str,
         message: str,
         backend: str = "none",
+        *,
+        options: Diagnostic | None = None,
     ) -> PlanResult:
+        reason = Diagnostic(code=_code(code), message=message)
         return PlanResult(
             request=request,
             planner=self.name,
             backend=backend,
             status=status,
-            diagnostics=(Diagnostic(code=_code(code), message=message),),
+            diagnostics=(reason,) if options is None else (reason, options),
         )
+
+    def _options(self, config: CBiRRTConfig) -> Diagnostic:
+        """The ``sscbirrt.options`` diagnostic: every setting of ``config``, the one the
+        plan used, in sscbirrt's field order, but ``abort_fn``, a callable with no stable
+        text; then ``line_margin_m``. Floats are written exactly (``repr``)."""
+        settings = [
+            (f.name, getattr(config, f.name))
+            for f in dataclasses.fields(config)
+            if f.name != "abort_fn"
+        ]
+        settings.append(("line_margin_m", self.line_margin_m))
+        message = "; ".join(f"{name}={_setting(value)}" for name, value in settings)
+        return Diagnostic(code="sscbirrt.options", message=message)
 
 
 def conformance_adapter(package: RobotPackage, manipulator: str) -> CBiRRT:
@@ -553,6 +591,20 @@ def conformance_unavailable() -> str | None:
             "ssrobot[mujoco,planning]"
         )
     return None
+
+
+def _setting(value: object) -> str:
+    """One option's value as text that is the same on every platform: None, a boolean,
+    an integer, a float written exactly, or a sequence of them in brackets."""
+    if value is None or isinstance(value, bool | np.bool_):
+        return str(None if value is None else bool(value))
+    if isinstance(value, numbers.Integral):
+        return str(int(value))
+    if isinstance(value, numbers.Real):
+        return repr(float(value))
+    if isinstance(value, tuple | list | np.ndarray):
+        return "[" + ", ".join(_setting(v) for v in value) + "]"
+    raise TypeError(f"no text for the sscbirrt option {value!r}")
 
 
 def _duration(plan: PlanResult) -> float:

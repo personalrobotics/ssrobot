@@ -182,7 +182,11 @@ with ssik kinematics runs on sscbirrt's native backend when ssik's native solver
 supports the arm's family (`ssik.cpp.NATIVE_FAMILIES`), as it does for the UR5e and the
 JACO2. Other kinematics, or a scene without a native checker, use the Python backend,
 and the result's diagnostics give the reasons. The validator reports which backend
-answered.
+answered. Every result made once the request's `CBiRRTConfig` is built, success or
+failure, ends with an `sscbirrt.options` diagnostic: each setting as the plan applied
+it (its timeout and continuous joints are the request's), then `line_margin_m`, with
+floats written exactly. `abort_fn` is left out. A request refused before then, such as a
+scene of other joints (raised) or a rebase of a result with no path, carries none.
 
 **Offset lines and their margin.** CBiRRT satisfies a path constraint by projecting
 samples onto it, so a planned waypoint often lies exactly on the boundary of the

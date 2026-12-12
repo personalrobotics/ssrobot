@@ -104,9 +104,10 @@ The committed comparison,
 - **Differences are each planner's declared behavior.** sscbirrt returns a path and a
   timed trajectory, validated by sscbirrt's `joint_l2_subdivision` policy, and needs no
   processor. ssompl returns a path alone, validated under `joint_max_subdivision`, and
-  `RestToRestProcessor` times it. ssompl records its options in an `ompl.options`
-  diagnostic. sscbirrt 4.0.0 records none on its results; its validation resolution
-  appears only in its validator's policy. For both, `geometry_preserved` is false: the
+  `RestToRestProcessor` times it. Each records its options in a diagnostic: ssompl's
+  `ompl.options`, and sscbirrt's `sscbirrt.options`, every `CBiRRTConfig` setting as the
+  plan applied it, the request's timeout and continuous joints included, and the
+  adapter's line margin. For both, `geometry_preserved` is false: the
   command is the trajectory resampled at the runtime's 2 ms period, and the planner's
   validator checked that command again.
 - **A backend-specific refusal is typed.** For the pose goal, sscbirrt declares
