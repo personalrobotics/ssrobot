@@ -1,0 +1,25 @@
+<!-- The planning corpus's clutter scene for examples/packages/ur5_like: the planner
+     comparison's table and pillar, a second, lower post on the far side of the arm's
+     home, a shelf board across the table's near edge, and a crate on the table. The posts
+     and the shelf have no joint, so MujocoRuntime treats them as fixtures; the crate has a
+     free joint, so it is a scene object whose pose each snapshot states. -->
+<mujoco model="clutter">
+  <worldbody>
+    <body name="table" pos="0.5 0 -0.02">
+      <geom type="box" size="0.25 0.4 0.02" rgba="0.6 0.4 0.2 1"/>
+    </body>
+    <body name="pillar" pos="0.45 0.3 0.4">
+      <geom type="box" size="0.05 0.05 0.4" rgba="0.3 0.3 0.8 1"/>
+    </body>
+    <body name="post" pos="0.55 -0.08 0.3">
+      <geom type="box" size="0.04 0.04 0.3" rgba="0.3 0.6 0.3 1"/>
+    </body>
+    <body name="shelf" pos="0.32 0.0 0.62">
+      <geom type="box" size="0.03 0.2 0.01" rgba="0.5 0.5 0.5 1"/>
+    </body>
+    <body name="crate" pos="0.32 0.15 0.05">
+      <freejoint/>
+      <geom type="box" size="0.05 0.05 0.05" mass="0.5" rgba="0.8 0.6 0.2 1"/>
+    </body>
+  </worldbody>
+</mujoco>

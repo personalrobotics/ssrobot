@@ -1,0 +1,17 @@
+<!-- The planner comparison's scene for examples/packages/ur5_like: the table from
+     examples/scenes/table.xml, without its box, and the planner conformance kit's pillar,
+     a 10 cm square post 0.8 m tall at (0.45, 0.3). The arm starts at home, reaching along
+     +x beside the pillar, and goes to home turned 1 rad toward +y: the straight
+     joint-space line between them sweeps the hand through the pillar, so each planner
+     must search around it. Both bodies have no joint, so MujocoRuntime treats them as
+     fixtures. -->
+<mujoco model="pillar">
+  <worldbody>
+    <body name="table" pos="0.5 0 -0.02">
+      <geom type="box" size="0.25 0.4 0.02" rgba="0.6 0.4 0.2 1"/>
+    </body>
+    <body name="pillar" pos="0.45 0.3 0.4">
+      <geom type="box" size="0.05 0.05 0.4" rgba="0.3 0.3 0.8 1"/>
+    </body>
+  </worldbody>
+</mujoco>

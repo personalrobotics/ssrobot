@@ -1,0 +1,35 @@
+{
+  "category": "clutter",
+  "expected": "feasible",
+  "id": "dev-clutter",
+  "manipulator": "arm",
+  "schema": "ssrobot_planning_corpus.Problem",
+  "schema_version": 1,
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "split": "development",
+  "summary": "From the kit's START, home turned 2 rad, past a post, the pillar, a shelf overhead, and a crate on the table.",
+  "time_budget_s": 10.0,
+  "validation": {
+    "contract": {
+      "fixed_period": true,
+      "interpolation": "linear",
+      "period_ns": 8000000
+    },
+    "distance_tolerance": 1e-09,
+    "goal_tolerance": 0.001,
+    "limit_tolerance": 1e-09,
+    "oracle_step_rad": 0.01,
+    "region_slack": 0.001
+  },
+  "world": {
+    "identity": "82e68341b4efb30f2f8c599319b963b12d2495630d66646e212369e5e4b42cce:949dcd533259d9183432eceb112cdeff39d44a5dfa0c147050b1a543a6b53b14",
+    "package": "packages/ur5_like",
+    "scene": "scenes/clutter/scene.xml"
+  }
+}

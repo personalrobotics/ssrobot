@@ -1,0 +1,35 @@
+{
+  "category": "allowed_contact",
+  "expected": "feasible",
+  "id": "dev-allowed-contact",
+  "manipulator": "arm",
+  "schema": "ssrobot_planning_corpus.Problem",
+  "schema_version": 1,
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "split": "development",
+  "summary": "From home turned to -0.5 rad to the state where the left finger is in the forearm, a pair the package variant allows to touch.",
+  "time_budget_s": 10.0,
+  "validation": {
+    "contract": {
+      "fixed_period": true,
+      "interpolation": "linear",
+      "period_ns": 8000000
+    },
+    "distance_tolerance": 1e-09,
+    "goal_tolerance": 0.001,
+    "limit_tolerance": 1e-09,
+    "oracle_step_rad": 0.01,
+    "region_slack": 0.001
+  },
+  "world": {
+    "identity": "82e68341b4efb30f2f8c599319b963b12d2495630d66646e212369e5e4b42cce:40ca4ca188040d3bb37cb114fc8e7137f1f35523c0d22fa00c4e2831bb25d66c",
+    "package": "packages/ur5_like-allowed",
+    "scene": "scenes/pillar/scene.xml"
+  }
+}
