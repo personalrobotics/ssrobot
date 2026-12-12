@@ -459,7 +459,7 @@ def test_an_offset_line_is_planned_with_a_declared_margin(artifacts: Path, tmp_p
     ]
     assert declared["valid_as_planned"]
     assert declared["fails_shifted_10um"] == declared["fails_shifted_24um"] == 0
-    assert out["oversized"] == ["invalid_input", ["line_margin"]]
+    assert out["oversized"] == ["invalid_input", ["line_margin", "sscbirrt.options"]]
     assert out["refused"] == {
         "-1e-06": "out_of_limits",
         "nan": "out_of_limits",

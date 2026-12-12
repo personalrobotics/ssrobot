@@ -5,6 +5,16 @@ Each release's changes to the public surface, classified as
 section names its known limitations; the release report repeats them with the exact
 artifacts they apply to.
 
+## Unreleased
+
+- **Added (provisional):** every `CBiRRT` result made once the request's `CBiRRTConfig`
+  is built, `plan`'s and `rebase`'s, successes and failures, records it in an
+  `sscbirrt.options` diagnostic, after any other: each setting as the plan applied it,
+  in sscbirrt's field order, with the request's timeout and continuous joints, then
+  `line_margin_m`; `abort_fn` is left out, and floats are written exactly (#327). The
+  diagnostic is the same on sscbirrt's native and Python backends. The planner
+  comparison's committed `comparison.json` records it.
+
 ## 0.1.2 — 2026-12-10
 
 The planner conformance kit and its authoring guide, so a planner adapter can be written
