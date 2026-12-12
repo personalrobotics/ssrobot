@@ -2,7 +2,7 @@
   "captured_by": {
     "mujoco": "4.0.1",
     "script": "corpus/capture/geodude_world.py",
-    "sha256": "9229ac7a9964574b10b78f36626bd6ad5c147c99daa03db738e3b3e2b56617f7"
+    "sha256": "a058f32751e3b620d0735381c4da9a00e4bd29cfb5a6ea9f63f76cc34ae355a3"
   },
   "licenses": {
     "geodude_assets-LICENSE.txt": {
