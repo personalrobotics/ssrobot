@@ -1,0 +1,35 @@
+{
+  "category": "held_object",
+  "expected": "feasible",
+  "id": "dev-held-object",
+  "manipulator": "arm",
+  "schema": "ssrobot_planning_corpus.Problem",
+  "schema_version": 1,
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "split": "development",
+  "summary": "Around the pillar holding a 5 cm block between the open fingers, which moves with the hand and may touch only the hand.",
+  "time_budget_s": 10.0,
+  "validation": {
+    "contract": {
+      "fixed_period": true,
+      "interpolation": "linear",
+      "period_ns": 8000000
+    },
+    "distance_tolerance": 1e-09,
+    "goal_tolerance": 0.001,
+    "limit_tolerance": 1e-09,
+    "oracle_step_rad": 0.01,
+    "region_slack": 0.001
+  },
+  "world": {
+    "identity": "82e68341b4efb30f2f8c599319b963b12d2495630d66646e212369e5e4b42cce:ea1e3fcc848bbe4ba187667fadd88a00314d34ea8d6ee5ffa26d2e79ea05bb49",
+    "package": "packages/ur5_like",
+    "scene": "scenes/held/scene.xml"
+  }
+}

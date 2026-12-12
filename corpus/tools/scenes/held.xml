@@ -1,0 +1,17 @@
+<!-- The planning corpus's held-object scene for examples/packages/ur5_like: the planner
+     comparison's table and pillar, and a 5 cm block with a free joint, a scene object the
+     arm's hand holds between its fingers in the held-object problem's snapshot. -->
+<mujoco model="held">
+  <worldbody>
+    <body name="table" pos="0.5 0 -0.02">
+      <geom type="box" size="0.25 0.4 0.02" rgba="0.6 0.4 0.2 1"/>
+    </body>
+    <body name="pillar" pos="0.45 0.3 0.4">
+      <geom type="box" size="0.05 0.05 0.4" rgba="0.3 0.3 0.8 1"/>
+    </body>
+    <body name="block" pos="0.6 -0.2 0.025">
+      <freejoint/>
+      <geom type="box" size="0.025 0.025 0.025" mass="0.1" rgba="0.8 0.2 0.2 1"/>
+    </body>
+  </worldbody>
+</mujoco>

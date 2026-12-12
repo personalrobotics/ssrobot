@@ -1,0 +1,186 @@
+{
+  "files": [
+    {
+      "path": "packages/ur5_like-allowed/actuators.xml",
+      "sha256": "161cacb833a3e234e49f8884b7e187cc8c3442dec8327f13c058ee9c4b1bee90"
+    },
+    {
+      "path": "packages/ur5_like-allowed/arm.xml",
+      "sha256": "0f1dc061161496417201dd51fee7988171c282f93d487b8e9593f8feffdf3ce9"
+    },
+    {
+      "path": "packages/ur5_like-allowed/mujoco.toml",
+      "sha256": "a0e2410e3057c3625dfa5dfc4fab4172645faba2af8cf397d668be3b96965f60"
+    },
+    {
+      "path": "packages/ur5_like-allowed/ssrobot.toml",
+      "sha256": "b49e7ab0077e9b0fae1de7f2467e564483d3bd71c2f089d4f266f6c5a5dc5fdf"
+    },
+    {
+      "path": "packages/ur5_like-continuous/actuators.xml",
+      "sha256": "161cacb833a3e234e49f8884b7e187cc8c3442dec8327f13c058ee9c4b1bee90"
+    },
+    {
+      "path": "packages/ur5_like-continuous/arm.xml",
+      "sha256": "0c86d40dd11bd90bfb78af2a13b391ba6f018c301a8a8bbe29593f8a8cb3f405"
+    },
+    {
+      "path": "packages/ur5_like-continuous/mujoco.toml",
+      "sha256": "a0e2410e3057c3625dfa5dfc4fab4172645faba2af8cf397d668be3b96965f60"
+    },
+    {
+      "path": "packages/ur5_like-continuous/ssrobot.toml",
+      "sha256": "65fe8e41846d3a214a0d101e304dda5889ae78ce966bcc44a199cf7a87bb79d7"
+    },
+    {
+      "path": "packages/ur5_like/actuators.xml",
+      "sha256": "161cacb833a3e234e49f8884b7e187cc8c3442dec8327f13c058ee9c4b1bee90"
+    },
+    {
+      "path": "packages/ur5_like/arm.xml",
+      "sha256": "0f1dc061161496417201dd51fee7988171c282f93d487b8e9593f8feffdf3ce9"
+    },
+    {
+      "path": "packages/ur5_like/mujoco.toml",
+      "sha256": "a0e2410e3057c3625dfa5dfc4fab4172645faba2af8cf397d668be3b96965f60"
+    },
+    {
+      "path": "packages/ur5_like/ssrobot.toml",
+      "sha256": "65fe8e41846d3a214a0d101e304dda5889ae78ce966bcc44a199cf7a87bb79d7"
+    },
+    {
+      "path": "problems/dev-allowed-contact/problem.json",
+      "sha256": "2a19fedbe2ad6463b0361372f4186f36a7af17b8dfb592407703a6c5e1d790e3"
+    },
+    {
+      "path": "problems/dev-allowed-contact/request.json",
+      "sha256": "32c8de32b49bf43fd35203ec2cca17e4e95cd7fc52c9f39c1b1dc676c46a945c"
+    },
+    {
+      "path": "problems/dev-allowed-contact/snapshot.json",
+      "sha256": "3daafd7f7ea770b4413e10a09139ee6d48b0a987d724ec84dae52d9b789b4b52"
+    },
+    {
+      "path": "problems/dev-clutter/problem.json",
+      "sha256": "73cd0e965d6c333f0c5fc79d21cb19f9fa4b5092f888de6ff274fcc14e4f149a"
+    },
+    {
+      "path": "problems/dev-clutter/request.json",
+      "sha256": "e782d456e04fac02c9a608ef1737c7cd2ad71ec9f8038ea3c9d6c3e6ca949e67"
+    },
+    {
+      "path": "problems/dev-clutter/snapshot.json",
+      "sha256": "ccf96f2ea5a1381c860b151b1c864aa1bfa5d427aecc6f76ea08fc5516af2e70"
+    },
+    {
+      "path": "problems/dev-constrained-cartesian/problem.json",
+      "sha256": "651fbdb34443b39ab301557c183e06463426e21cfe8770ee5901b197cd203246"
+    },
+    {
+      "path": "problems/dev-constrained-cartesian/request.json",
+      "sha256": "739424c43dcebdb2b8d7a98da09c8efdb8bb3ad54e48c8aeecbc1809815447d3"
+    },
+    {
+      "path": "problems/dev-constrained-cartesian/snapshot.json",
+      "sha256": "5cc5778067386d4e6b97d7fe3034371809774194b9cbd72c7b105a5846d89b2e"
+    },
+    {
+      "path": "problems/dev-continuous-joint/problem.json",
+      "sha256": "ba8c8104a06a75992a1345798101c1fe2b9a8923ed029be8cee5d9762052e843"
+    },
+    {
+      "path": "problems/dev-continuous-joint/request.json",
+      "sha256": "5dee0505c7bef147b4b956d0a8d83aaedc5946abb9ba5749bd10a4e0a012719c"
+    },
+    {
+      "path": "problems/dev-continuous-joint/snapshot.json",
+      "sha256": "4e2e0d772b154d0bbc2c8d540026031adf0b493ed11f23c6aa3c9a7e4a1d68f6"
+    },
+    {
+      "path": "problems/dev-free-space/problem.json",
+      "sha256": "0da36bd2cedbab5d88d40f67227b1ef25e02614d30ee7d02d0ec94ad26d09038"
+    },
+    {
+      "path": "problems/dev-free-space/request.json",
+      "sha256": "e41f42f335e731b649350f80afe41f318879bf40a2067a322f9d869e9b758404"
+    },
+    {
+      "path": "problems/dev-free-space/snapshot.json",
+      "sha256": "3ba58a0dd0a409e8613c3662a872c1d99166171af83fcb08229a4b7800314216"
+    },
+    {
+      "path": "problems/dev-held-object/problem.json",
+      "sha256": "66d36f83201c1237ca2eeb0244606e56e020ee150842f76e5b0ae2933ee87d15"
+    },
+    {
+      "path": "problems/dev-held-object/request.json",
+      "sha256": "2b074ece1b714d98552893bf2729e616b687a5219563606aa19138d3962dc23c"
+    },
+    {
+      "path": "problems/dev-held-object/snapshot.json",
+      "sha256": "75cbf85f384fcbd6300b731e7bd17d73d0154e3fe8dd0662ca812e0fbb90e604"
+    },
+    {
+      "path": "problems/dev-infeasible/problem.json",
+      "sha256": "66dd4ffd88f8e9b82967710f6307b755b70060816d69d1f4e9bf9c101d6e418c"
+    },
+    {
+      "path": "problems/dev-infeasible/request.json",
+      "sha256": "563f101662b7d9f0ed9237ffb3412490eb9248358d3a892bdbddc31f030ebed8"
+    },
+    {
+      "path": "problems/dev-infeasible/snapshot.json",
+      "sha256": "5cc5778067386d4e6b97d7fe3034371809774194b9cbd72c7b105a5846d89b2e"
+    },
+    {
+      "path": "problems/eval-allowed-contact/problem.json",
+      "sha256": "744cd6d632a0f848b6c5c39d67714fbd97d1b28e0047599980514c5631f7dd72"
+    },
+    {
+      "path": "problems/eval-allowed-contact/request.json",
+      "sha256": "c01ca37551bd6c22d8411dfae9b9af6e29e612678ec35e68b1330a03ac432f8c"
+    },
+    {
+      "path": "problems/eval-allowed-contact/snapshot.json",
+      "sha256": "09b4c8aaf7459b2fb81cc7871b701ed0fb99f3055bd82f2935368f3f21ccb5cd"
+    },
+    {
+      "path": "problems/eval-free-space/problem.json",
+      "sha256": "1294ae83ab0535836cf613735f8f7434127e435972e018b3165f9080af110759"
+    },
+    {
+      "path": "problems/eval-free-space/request.json",
+      "sha256": "17f2fa42e095762a444dad0c82850f1352c47a97956b6dd7f246870f511041a7"
+    },
+    {
+      "path": "problems/eval-free-space/snapshot.json",
+      "sha256": "5cc5778067386d4e6b97d7fe3034371809774194b9cbd72c7b105a5846d89b2e"
+    },
+    {
+      "path": "scenes/clutter/scene.xml",
+      "sha256": "7266782598553815b249fa19bdd44f45fb804efe5cac76c982b51c3128b21197"
+    },
+    {
+      "path": "scenes/held/scene.xml",
+      "sha256": "197ad29578d8e9f918d7ebab4aba51c322244ea29a6be06916ce960ae4678f73"
+    },
+    {
+      "path": "scenes/pillar/scene.xml",
+      "sha256": "5e6c0fc2065cb957c235dd01d878d8cfd9ea530d3d69be7bc2245791f5298779"
+    }
+  ],
+  "problems": [
+    "dev-allowed-contact",
+    "dev-clutter",
+    "dev-constrained-cartesian",
+    "dev-continuous-joint",
+    "dev-free-space",
+    "dev-held-object",
+    "dev-infeasible",
+    "eval-allowed-contact",
+    "eval-free-space"
+  ],
+  "schema": "ssrobot_planning_corpus.Corpus",
+  "schema_version": 1,
+  "version": "0.1.0"
+}
