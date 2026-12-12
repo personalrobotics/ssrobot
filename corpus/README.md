@@ -226,6 +226,51 @@ exactly that record:
 
 ## Committed reports
 
-`reports/0.1.0/` holds, for corpus 0.1.0, each reference adapter's run, `planted.json`,
-and the scripts and logs that generated them on Linux x86-64 from a clean checkout of
-the commit they name.
+[`reports/0.1.0/`](reports/0.1.0/) holds, for corpus 0.1.0, each reference adapter's run
+(`sscbirrt/`, `ssompl/`, `planner_adapter/`, each with its records), `planted.json`, and
+the script and log that generated them,
+[`20261212T161937Z-corpus-reports.sh`](reports/0.1.0/20261212T161937Z-corpus-reports.sh)
+and its `.log`. They were generated on Linux x86-64 with Python 3.13 from a clean
+checkout of `cafd4eb` and the wheels built from it. The script ran every adapter and
+the planted matrix twice, and the two runs were byte-identical but for
+`environment.json`. Every run verifies, the crosscheck agrees, and the corpus rebuilds
+from its sources to the same bytes.
+
+Verdicts per problem, over seeds 0 to 4:
+
+| Problem | sscbirrt | ssompl | example adapter |
+| --- | --- | --- | --- |
+| `eval-free-space` | 5 correct | 5 correct | 5 correct |
+| `eval-allowed-contact` | 5 correct | 5 correct | 5 correct |
+| `dev-free-space` | 4 correct, 1 incorrect | 5 correct | 5 incomplete (`timeout`) |
+| `dev-clutter` | 4 correct, 1 incorrect | 5 correct | 5 incomplete (`timeout`) |
+| `dev-constrained-cartesian` | 5 correct | 5 unsupported (`unsupported_constraint`) | 5 unsupported (`unsupported_constraint`) |
+| `dev-held-object` | 4 correct, 1 incorrect | 5 correct | 5 incomplete (`timeout`) |
+| `dev-allowed-contact` | 5 correct | 5 correct | 5 correct |
+| `dev-continuous-joint` | 5 correct | 5 correct | 5 correct |
+| `dev-infeasible` | 5 correct failures (`infeasible`) | 5 correct failures (`infeasible`) | 5 correct failures (`infeasible`) |
+
+The example adapter tries one straight line, so it times out wherever the line is
+blocked, and neither it nor ssompl declares path constraints.
+
+sscbirrt's three incorrect records are real. Each is a success whose own validation
+reports say valid, but whose motion the oracle finds inside the 5 mm clearance of the
+pillar: the right finger comes within 2.7 to 4.2 mm. In `dev-clutter` seed 3 the path
+itself does; in `dev-free-space` and `dev-held-object` seed 2 the path keeps 5.09 mm
+and the timed trajectory, which leaves the path to smooth it, comes within 3.1 mm.
+sscbirrt's validator checks states up to 0.05 apart in joint-space distance
+(`edge_resolution`, recorded in each result's `sscbirrt.options`); the oracle checks
+every 0.01 rad in every joint. ssrobot's
+preparation refuses all three: sscbirrt's own validator finds the 8 ms command invalid
+(`compiled_motion`), so none could have executed.
+
+### What repeats where
+
+- On one machine, every file but `environment.json` repeats byte for byte.
+- `semantic.json` is the same on two platforms only where the adapters return the same
+  motions. On macOS arm64, sscbirrt plans `dev-free-space` and `dev-held-object` seed 2
+  differently, and both are correct there; ssompl's command for seed 1 of the same two
+  problems preserves its path's geometry there and not on Linux, a 1e-9 tolerance
+  decided by round-off. Every other record, and every identity, is the same. CI compares
+  with the committed Linux reports.
+- The records add about 5 MB, 1.9 MB compressed, and `verify` needs them.
