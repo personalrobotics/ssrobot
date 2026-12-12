@@ -78,7 +78,7 @@
     },
     {
       "path": "problems/dev-constrained-cartesian/request.json",
-      "sha256": "739424c43dcebdb2b8d7a98da09c8efdb8bb3ad54e48c8aeecbc1809815447d3"
+      "sha256": "058b67c81a4ba31c69ed16f2caf423cc9d5abf3918975aeffb4004feb55ecc72"
     },
     {
       "path": "problems/dev-constrained-cartesian/snapshot.json",
@@ -114,11 +114,11 @@
     },
     {
       "path": "problems/dev-held-object/request.json",
-      "sha256": "2b074ece1b714d98552893bf2729e616b687a5219563606aa19138d3962dc23c"
+      "sha256": "17e36678716d22b7e42cf7e36b7ddf764ff04f7e88e4c8d3642f93088c203c28"
     },
     {
       "path": "problems/dev-held-object/snapshot.json",
-      "sha256": "75cbf85f384fcbd6300b731e7bd17d73d0154e3fe8dd0662ca812e0fbb90e604"
+      "sha256": "bfc57199d864ceb998b8d3505f3bec3c9eb542e80fac802616c5136ff40e6344"
     },
     {
       "path": "problems/dev-infeasible/problem.json",

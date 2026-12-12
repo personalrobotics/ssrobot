@@ -70,7 +70,10 @@ is at least 11 mm apart.
 
 `tools/freeze.py` writes the corpus from its sources, `examples/packages/ur5_like`, the
 planner comparison's `pillar.xml` and `tools/scenes/`, and `--check` rebuilds it and
-compares it with the committed copy.
+compares it with the committed copy. The corpus was frozen on Linux x86-64, where
+`--check` gives the same bytes; on macOS arm64 the two values that come from MuJoCo's
+forward kinematics, the held block's pose and the path constraint's orientation, differ
+in their last bits.
 
 ### The validation policy
 

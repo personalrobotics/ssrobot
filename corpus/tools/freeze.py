@@ -10,6 +10,11 @@ ssrobot[mujoco] installed::
     python corpus/tools/freeze.py --out DIR      # write a corpus into the new DIR
     python corpus/tools/freeze.py --check        # rebuild it and compare with the committed one
 
+The committed corpus was frozen on Linux x86-64, and ``--check`` reproduces its bytes
+there. Elsewhere two files may differ in their last bits: the held block's pose and the
+path constraint's orientation are MuJoCo's forward kinematics, whose round-off differs
+on macOS arm64 (components of order 1e-17, and one ulp).
+
 A frozen corpus is immutable: a changed problem is a new corpus version, and its
 reports are generated again.
 """
