@@ -18,9 +18,11 @@ adapter, is its `ssompl` extra.
 
 ## The problems
 
-Corpus 0.1.0 is the `ur5_like` example arm (`examples/packages/ur5_like`) by the planner
-comparison's table and pillar, a 10 cm square post 0.8 m tall at (0.45, 0.3). Later
-corpus versions add frozen Geodude and ADA worlds.
+Corpus 0.2.0 has two robots. Nine problems are on the `ur5_like` example arm
+(`examples/packages/ur5_like`) by the planner comparison's table and pillar, a 10 cm
+square post 0.8 m tall at (0.45, 0.3). Three are on Geodude's right arm in the recycling
+scene, in a frozen copy of Geodude's world ([below](#geodudes-world)). A later corpus
+version adds ADA.
 
 | Problem | Split | Category | Expected |
 | --- | --- | --- | --- |
@@ -33,16 +35,31 @@ corpus versions add frozen Geodude and ADA worlds.
 | `dev-allowed-contact` | development | allowed contact: from another start to the same contact | feasible |
 | `dev-continuous-joint` | development | continuous joint: wrist_3 continuous, its goal at -1 - 2 pi rad | feasible |
 | `dev-infeasible` | development | infeasible: a goal with the hand inside the pillar | infeasible |
+| `eval-geodude-clutter` | evaluation | clutter: the recycling scene at seed 0 (one can, a bin either side), from ready to the goal of Geodude's planner comparison, whose straight line the left arm blocks | feasible |
+| `eval-geodude-held-object` | evaluation | held object: the can held level in the right gripper, only the fingers allowed to touch it, from ready to above the right bin | feasible |
+| `eval-geodude-infeasible` | evaluation | infeasible: a goal with the right gripper 46 mm inside the left arm's wrist | infeasible |
 
 Every category the issue names has a ur5_like analogue; none had to be left out. Each
-problem is run at seeds 0 to 4, with a 10 s budget and 5 mm clearance from the
-environment. The clearance is the planner comparison's, not the kit's 20 mm: the
+problem is run at seeds 0 to 4, with a 10 s budget. The ur5_like problems keep 5 mm
+clearance from the environment, the planner comparison's, not the kit's 20 mm: the
 ur5_like base is 7.2 mm from the shoulder housing at every configuration, and MuJoCo
-does not filter that pair.
+does not filter that pair. The Geodude problems keep none, as `GeodudeArm.move_to`'s
+requests do. Geodude's left arm, both lifts and both grippers stay where the snapshot
+puts them, at `ready` with the grippers open; for the right arm they are environment.
 
 The development split is for building and debugging an adapter; the evaluation split
 is the frozen comparison. A problem is never changed or dropped after results are seen:
 a change is a new corpus version, whose reports are generated again.
+
+### Versions
+
+The corpus version is `corpus.json`'s `version` and the distribution's. Its minor number
+moves whenever a problem is added, changed or dropped, or a world's files change, and
+every report is generated again; its patch number moves for a release that changes no
+corpus file. A report names the corpus manifest it was made from and verifies only
+against it, so `reports/` holds the current version's reports; earlier versions' are in
+the repository's history. 0.2.0 added the three Geodude problems and changed none of
+0.1.0's: every ur5_like file is the same bytes.
 
 ### Layout
 
@@ -51,7 +68,10 @@ The package carries the corpus as data, `ssrobot_planning_corpus/data/`:
 ```
 corpus.json                    version, problems, and every file's sha256
 packages/<name>/               robot packages, copied verbatim (two are variants)
+worlds/<name>/                 captured robot packages, collision geometry only, each with
+                               its provenance.json
 scenes/<name>/scene.xml        MuJoCo scenes
+licenses/                      the licenses of the captured worlds' sources, and NOTICE.md
 problems/<id>/problem.json     category, split, world, expectation, seeds, budget, policy
 problems/<id>/snapshot.json    the SceneSnapshot it plans in (ssrobot's wire format)
 problems/<id>/request.json     the PlanningRequest at seed 0 (ssrobot's wire format)
@@ -69,11 +89,14 @@ one where only the left finger is in the forearm (11 mm) and every other pair of
 is at least 11 mm apart.
 
 `tools/freeze.py` writes the corpus from its sources, `examples/packages/ur5_like`, the
-planner comparison's `pillar.xml` and `tools/scenes/`, and `--check` rebuilds it and
-compares it with the committed copy. The corpus was frozen on Linux x86-64, where
-`--check` gives the same bytes; on macOS arm64 the two values that come from MuJoCo's
-forward kinematics, the held block's pose and the path constraint's orientation, differ
-in their last bits.
+planner comparison's `pillar.xml`, `tools/scenes/`, and the captured Geodude world, and
+`--check` rebuilds it and compares it with the committed copy. Freezing fails unless
+the oracle finds every start valid, every feasible goal valid, every infeasible goal in
+collision with what the problem names (`pillar`, the left arm), and Geodude's clutter
+line blocked by the left arm. The corpus was frozen on Linux x86-64, where `--check`
+gives the same bytes; on macOS arm64 the values that come from MuJoCo's forward
+kinematics, the held objects' poses and the path constraint's orientation, differ in
+their last bits.
 
 ### The validation policy
 
@@ -87,6 +110,55 @@ Each `problem.json` declares how its results are judged:
 | `goal_tolerance` | 1e-3 | how far the motion may end from the goal, largest joint gap |
 | `region_slack` | 1e-3 | how far outside a path-constraint region a sampled pose may be |
 | `contract` | 8 ms, linear | the trajectory contract a success is prepared for |
+
+## Geodude's world
+
+The corpus carries Geodude as collision geometry only. `worlds/geodude/` is Geodude's
+package from personalrobotics/geodude_assets@9b53f79 (ssrobot's reference pin,
+`references/robots.toml`), with its `ssrobot.toml` and `mujoco.toml` verbatim and its
+MJCF without the 65 geoms no contact can involve; `scenes/geodude-recycling/` is the
+recycling scene at seed 0 as personalrobotics/geodude@88fe6b3 stages it from
+personalrobotics/prl_assets@5838b06, without the can's visual mesh. Of Geodude's 28
+meshes it keeps the 6 the grippers' collision geoms use, 1.4 MB; no UR5e or Vention
+mesh is included. The world is its own, with its own identity: every problem names it,
+not the original.
+
+[`capture/geodude_world.py`](capture/geodude_world.py) makes it, in an environment with
+Geodude installed at its pin, and is not part of the distribution:
+
+- `write --out DIR` edits the original MJCF as XML: it removes each geom MuJoCo compiles
+  with `contype` and `conaffinity` zero that no `<pair>` names (what MuJoCo's
+  `discardvisual`, and ssrobot's planning model, leave out) and each mesh only those
+  geoms used, and gives each body that lost a geom and declared no `<inertial>` the
+  original compiled model's, so masses and inertias are unchanged. Every other element
+  and number is the original's text. It does not re-save the model through MuJoCo:
+  MuJoCo 4.0.1's `MjSpec.to_xml` and `mj_saveLastXML` write six significant digits and
+  normalize quaternions, so a re-saved model is not the original's geometry. It also
+  copies the sources' licenses and writes `worlds/geodude/provenance.json`: each pinned
+  commit, the original model's sha256, each verbatim file's sha256, what was removed,
+  the staging manifest, and the script's own sha256.
+- `check` captures again and compares with the corpus, byte for byte.
+- `equivalence --out FILE` compiles the original world, from the installed pins and a
+  freshly staged scene, and the frozen one, both as the oracle does, and requires the
+  same description fingerprint (the reference pin's), frames, collision allowances,
+  bodies, joints, sites, actuators, joint ranges, body placements, excludes, collision
+  geoms (type, size, `contype`/`conaffinity`, margin, placement, mesh vertices) and
+  admitted pairs. Then, at 600 states with every joint and the can sampled (seed 0): 400
+  uniform, and 100 pairs bracketing first contact within 1 mm, found by bisecting from
+  the start toward a colliding sample, it compares every admitted pair's signed
+  distance, the collision verdicts, MuJoCo's contact sets and every body and site pose.
+
+The committed result, [`reports/0.2.0/geodude-equivalence.json`](reports/0.2.0/geodude-equivalence.json):
+every structural check holds, and over 1494 admitted pairs at 600 states, 479 of them
+in collision and 200 within 1 mm of contact, the signed distances are identical (worst
+difference 0, tolerance 1e-9 m), with no verdict, contact-set or pose mismatch. The
+world was captured on Linux x86-64, where `check` reproduces it; the added inertials are
+MuJoCo's arithmetic on mesh geometry, which differs in its last bits on macOS arm64.
+
+What the corpus ships from other projects is listed, with its license, in
+[`licenses/NOTICE.md`](ssrobot_planning_corpus/data/licenses/NOTICE.md): Geodude's
+package (MIT), the Robotiq 2F-140 model and meshes (BSD-2-Clause), the UR5e model
+(BSD-3-Clause), and the can and bins (MIT).
 
 ## The oracle
 
@@ -174,7 +246,7 @@ py="corpus-env/bin/python -P -m ssrobot_planning_corpus"
 $py run --adapter sscbirrt --out runs/sscbirrt
 $py run --adapter ssompl --out runs/ssompl
 $py run --adapter planner_adapter:make --processor rest_to_rest --out runs/planner_adapter
-diff corpus/reports/0.1.0/sscbirrt/semantic.json runs/sscbirrt/semantic.json
+diff corpus/reports/0.2.0/sscbirrt/semantic.json runs/sscbirrt/semantic.json
 ```
 
 `--adapter` is `sscbirrt` (`CBiRRT.from_package`, as the planner conformance kit builds
@@ -186,10 +258,10 @@ it), `ssompl` (`ssompl.make`), or any `module:factory`, called as
 Verify and regenerate:
 
 ```sh
-$py verify corpus/reports/0.1.0/ssompl
-$py check corpus/reports/0.1.0/ssompl --adapter ssompl
+$py verify corpus/reports/0.2.0/ssompl
+$py check corpus/reports/0.2.0/ssompl --adapter ssompl
 $py planted --out runs/planted
-diff corpus/reports/0.1.0/planted.json runs/planted/planted.json
+diff corpus/reports/0.2.0/planted.json runs/planted/planted.json
 $py crosscheck
 ```
 
@@ -226,15 +298,19 @@ exactly that record:
 
 ## Committed reports
 
-[`reports/0.1.0/`](reports/0.1.0/) holds, for corpus 0.1.0, each reference adapter's run
-(`sscbirrt/`, `ssompl/`, `planner_adapter/`, each with its records), `planted.json`, and
-the script and log that generated them,
-[`20261212T161937Z-corpus-reports.sh`](reports/0.1.0/20261212T161937Z-corpus-reports.sh)
+[`reports/0.2.0/`](reports/0.2.0/) holds, for corpus 0.2.0, each reference adapter's run
+(`sscbirrt/`, `ssompl/`, `planner_adapter/`, each with its records), `planted.json`,
+`geodude-equivalence.json`, and the script and log that generated them,
+[`20261212T165437Z-corpus-reports.sh`](reports/0.2.0/20261212T165437Z-corpus-reports.sh)
 and its `.log`. They were generated on Linux x86-64 with Python 3.13 from a clean
-checkout of `cafd4eb` and the wheels built from it. The script ran every adapter and
+checkout of `1399bc8` and the wheels built from it. The script captured Geodude's world
+again and found the committed bytes, ran the equivalence check, ran every adapter and
 the planted matrix twice, and the two runs were byte-identical but for
 `environment.json`. Every run verifies, the crosscheck agrees, and the corpus rebuilds
-from its sources to the same bytes.
+from its sources to the same bytes. The Geodude world and problems themselves were
+captured and frozen on Linux by
+[`capture/20261212T165341Z-geodude-capture.sh`](capture/20261212T165341Z-geodude-capture.sh),
+whose `.log` lists every file's sha256.
 
 Verdicts per problem, over seeds 0 to 4:
 
@@ -249,11 +325,16 @@ Verdicts per problem, over seeds 0 to 4:
 | `dev-allowed-contact` | 5 correct | 5 correct | 5 correct |
 | `dev-continuous-joint` | 5 correct | 5 correct | 5 correct |
 | `dev-infeasible` | 5 correct failures (`infeasible`) | 5 correct failures (`infeasible`) | 5 correct failures (`infeasible`) |
+| `eval-geodude-clutter` | 5 correct | 5 correct | 5 incomplete (`timeout`) |
+| `eval-geodude-held-object` | 5 correct | 5 correct | 5 correct |
+| `eval-geodude-infeasible` | 5 correct failures (`infeasible`) | 5 correct failures (`infeasible`) | 5 correct failures (`infeasible`) |
 
 The example adapter tries one straight line, so it times out wherever the line is
-blocked, and neither it nor ssompl declares path constraints.
+blocked, and neither it nor ssompl declares path constraints. The held-object problem's
+straight line is free, so it solves that one. Every ur5_like record is the same as in
+corpus 0.1.0's reports; only each report's corpus version and manifest sha256 changed.
 
-sscbirrt's three incorrect records are real. Each is a success whose own validation
+sscbirrt's three incorrect records are real, and the Geodude problems add none. Each is a success whose own validation
 reports say valid, but whose motion the oracle finds inside the 5 mm clearance of the
 pillar: the right finger comes within 2.7 to 4.2 mm. In `dev-clutter` seed 3 the path
 itself does; in `dev-free-space` and `dev-held-object` seed 2 the path keeps 5.09 mm
@@ -273,4 +354,5 @@ preparation refuses all three: sscbirrt's own validator finds the 8 ms command i
   problems preserves its path's geometry there and not on Linux, a 1e-9 tolerance
   decided by round-off. Every other record, and every identity, is the same. CI compares
   with the committed Linux reports.
-- The records add about 5 MB, 1.9 MB compressed, and `verify` needs them.
+- The records add about 7 MB, 2.2 MB compressed, and `verify` needs them.
+- The Geodude world makes the corpus wheel 568 kB, from 67 kB for 0.1.0.
