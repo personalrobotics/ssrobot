@@ -82,7 +82,10 @@ a change is a new corpus version, whose reports are generated again.
 The corpus version is `corpus.json`'s `version` and the distribution's. Its minor number
 moves whenever a problem is added, changed or dropped, or a world's files change, and
 every report is generated again; its patch number moves for a release that changes no
-corpus file. A report names the corpus manifest it was made from and verifies only
+corpus file. A report's shape is versioned apart: the `schema_version` in each
+`semantic.json` and `report.json` header moves whenever a report's fields change, and
+every report is generated again, under the same corpus version when no corpus file
+changed. A report names the corpus manifest it was made from and verifies only
 against it, so `reports/` holds the current version's reports; earlier versions' are in
 the repository's history. 0.2.0 added the three Geodude problems and changed none of
 0.1.0's: every ur5_like file is the same bytes. 0.3.0 added ADA's world and its two
@@ -94,7 +97,11 @@ bytes but Geodude's `provenance.json`, whose capture script's sha256 changed whe
 free, so a planner trying only that line solved it. The goal now holds the can inside
 the bin, its top 24 mm below the rim, the gripper turned as before; the line sweeps the
 can through the bin's front wall. Only that problem's `problem.json` and `request.json`
-changed, and the manifest.
+changed, and the manifest. Report schema 2, under corpus 0.4.0
+([#332](https://github.com/personalrobotics/ssrobot/issues/332)), replaced each
+finding's worst pair with the closest environment pair and the closest self pair, each
+with its distance, and left rigid pairs out ([below](#the-oracle)); no corpus file and no
+verdict changed.
 
 ### Layout
 
@@ -263,8 +270,19 @@ command it:
   admits (`contype`/`conaffinity`, `<exclude>`, bodies welded together or to their
   parent) that the motion can change, less the description's collision allowances and
   the attachment's `allow`. A pair of a moving geom (the group's bodies, everything
-  below them, and what they hold) and a still one must keep the request's clearance; two
-  moving geoms must not overlap;
+  below them, and what they hold) and a still one is an environment pair, and must keep
+  the request's clearance; a pair of two moving geoms is a self pair, and must not
+  overlap. Two moving geoms that are rigid relative to each other are left out, as two
+  still ones are: the motion cannot change their distance. They are rigid when the
+  kinematic tree has no joint of the request's group between their bodies, a held object
+  counting as part of the body of its end effector's frame. The rule is derived from the
+  compiled model and the request, never listed: a joint outside the group, such as a
+  gripper's, is fixed at the snapshot's value for the whole motion, as the oracle
+  places only the group's joints and runs no constraint or dynamics. So the Robotiq
+  gripper's drivers, couplers, followers and spring links are rigid relative to one
+  another, to `wrist_3_link` and to the can it holds, the ur5_like fingers to each other
+  and the held block to `wrist_3_link`, and ADA's fingers, wrist camera and articutool to
+  one another and to `j2n6s200_link_6`;
 - checks every group joint against its position limits;
 - measures each path-constraint region from the frame's MuJoCo pose, with its own
   transforms.
@@ -305,7 +323,8 @@ that ended `timeout` is `budget_sensitive`.
   adapter it is the same bytes in every run, and on every platform where the adapter
   returns the same motions.
 - `report.json`: the same records with the oracle's measurements (goal gap, limit
-  margin, worst pair and its distance, constraint excess, samples) and the costs. Same
+  margin, the closest environment pair and its distance, the closest self pair and its
+  distance, constraint excess, samples) and the costs. Same
   bytes in two runs on one machine; the floats' last bits may differ across platforms.
   `joint_path_length` is the prepared command's length in joint space, comparable
   across adapters. `duration_s` is the command's duration, comparable only between
