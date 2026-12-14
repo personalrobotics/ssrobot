@@ -226,11 +226,11 @@
     },
     {
       "path": "problems/eval-geodude-held-object/problem.json",
-      "sha256": "64382ea1fb45320800b25b5605d938fecf43d88b1469214db883a0c176b329be"
+      "sha256": "e3f84aa32d63c1ba94a525b65a482982b889984ee62d7c0e702217698baef8b7"
     },
     {
       "path": "problems/eval-geodude-held-object/request.json",
-      "sha256": "5b9dc595297deedb3232b2c801eb543ba6fada8b7eebd799519a422c87648583"
+      "sha256": "ed4828aff6709a2884826fbbbecb59d69c755d8187988a85f63db6a9e302352b"
     },
     {
       "path": "problems/eval-geodude-held-object/snapshot.json",
@@ -595,5 +595,5 @@
   ],
   "schema": "ssrobot_planning_corpus.Corpus",
   "schema_version": 1,
-  "version": "0.3.0"
+  "version": "0.4.0"
 }

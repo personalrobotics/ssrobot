@@ -13,7 +13,7 @@
     4
   ],
   "split": "evaluation",
-  "summary": "Geodude's right arm holding the can level in its gripper, which only the fingers may touch, from ready to above the right bin, in the recycling scene.",
+  "summary": "Geodude's right arm holding the can level in its gripper, which only the fingers may touch, from ready to lowering it into the right bin, in the recycling scene: the straight line sweeps the can through the bin's front wall.",
   "time_budget_s": 10.0,
   "validation": {
     "contract": {
