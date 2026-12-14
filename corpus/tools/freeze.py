@@ -67,7 +67,7 @@ from ssrobot.planning_contracts import build_request
 
 REPO = Path(__file__).resolve().parents[2]
 CORPUS = REPO / "corpus" / "ssrobot_planning_corpus" / "data"
-VERSION = "0.3.0"
+VERSION = "0.4.0"
 """The corpus version. Its minor number moves whenever a problem is added, changed or
 dropped, and the reports are generated again; see the README."""
 SCENES = {
@@ -140,9 +140,11 @@ GEODUDE_GOAL = (3.389, -2.145, -1.315, -0.98, 1.787, 0.038)
 """The right arm's goal in Geodude's planner comparison (personalrobotics/geodude@88fe6b3,
 ``scripts/planner_comparison.py``): its straight line from the start sweeps the right
 wrist and gripper through the left arm, at rest at ``ready``."""
-GEODUDE_OVER_BIN = (3.101, -0.056, -1.282, 1.337, -0.041, -0.643)
-"""The right gripper pointing down 1.05 m above the right bin's centre, holding the can
-level 0.17 m above its rim: a solution of the arm's inverse kinematics, rounded."""
+GEODUDE_INTO_BIN = (3.553, -0.17, -0.844, 1.015, 0.411, -0.643)
+"""The right gripper pointing down over the right bin's centre, holding the can level
+inside the bin, its centre 0.75 m up, its top 24 mm below the rim: a solution of the
+arm's inverse kinematics, rounded. The straight line from ``ready`` sweeps the can
+through the bin's front wall."""
 GEODUDE_IN_LEFT_ARM = (3.013, -1.659, -1.632, 0.15, 1.699, 0.485)
 """The right gripper at the left arm's wrist_1 link, at rest at ``ready``, 46 mm into it."""
 SQRT_HALF = math.sqrt(0.5)
@@ -355,11 +357,12 @@ PROBLEMS = (
         category="held_object",
         split="evaluation",
         summary="Geodude's right arm holding the can level in its gripper, which only the "
-        "fingers may touch, from ready to above the right bin, in the recycling scene.",
+        "fingers may touch, from ready to lowering it into the right bin, in the recycling "
+        "scene: the straight line sweeps the can through the bin's front wall.",
         package="geodude",
         scene="geodude-recycling",
         start=READY,
-        goal=GEODUDE_OVER_BIN,
+        goal=GEODUDE_INTO_BIN,
         held=Held(
             object="can_0",
             end_effector="right_hand",
@@ -368,6 +371,7 @@ PROBLEMS = (
         ),
         manipulator=GEODUDE_ARM,
         clearance_m=GEODUDE_CLEARANCE_M,
+        line_blocked_by="can_0/",
     ),
     Spec(
         id="eval-geodude-infeasible",
