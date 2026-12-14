@@ -560,7 +560,7 @@ def _header(
     module = adapter.module or getattr(adapter.factory, "__module__", None) or "unknown"
     return {
         "schema": "ssrobot_planning_corpus.Report",
-        "schema_version": 1,
+        "schema_version": 2,
         "corpus": corpus.version,
         "corpus_manifest_sha256": corpus.manifest_sha256,
         "adapter": adapter.name,
