@@ -5,11 +5,13 @@ frozen copy. Every ur5_like package file is copied verbatim from
 ``examples/packages/ur5_like`` (two problems use a variant, changed as the planner
 conformance kit changes it), every ur5_like scene from ``tools/scenes`` or the planner
 comparison, and each snapshot and request is built from those files and the
-declarations below. Geodude's world, its scene and the corpus's ``licenses/`` are
-captured from their pinned sources by ``corpus/capture/geodude_world.py``, which needs Geodude
-installed, and are committed once, in the corpus: this script copies them from the
-committed corpus verbatim, and ``corpus/capture/geodude_world.py check`` captures them again
-to compare. Run from the repository root, with ssrobot-planning-corpus installed::
+declarations below. Geodude's and ADA's worlds, their scenes and the license texts in
+``licenses/`` are captured from their pinned sources by ``corpus/capture/geodude_world.py``
+and ``corpus/capture/ada_world.py``, which need Geodude or ADA's assets installed, and are
+committed once, in the corpus: this script copies them from the committed corpus
+verbatim, and each capture script's ``check`` captures them again to compare. This script
+writes ``licenses/NOTICE.md`` from the worlds' ``provenance.json``. Run from the
+repository root, with ssrobot-planning-corpus installed::
 
     python corpus/tools/freeze.py --out DIR      # write a corpus into the new DIR
     python corpus/tools/freeze.py --check        # rebuild it and compare with the committed one
@@ -50,6 +52,7 @@ from ssrobot_planning_corpus.oracle import Oracle, states
 from ssrobot import (
     Attachment,
     ConfigurationGoal,
+    JointKind,
     ObjectState,
     Pose,
     RobotPackage,
@@ -64,7 +67,7 @@ from ssrobot.planning_contracts import build_request
 
 REPO = Path(__file__).resolve().parents[2]
 CORPUS = REPO / "corpus" / "ssrobot_planning_corpus" / "data"
-VERSION = "0.2.0"
+VERSION = "0.3.0"
 """The corpus version. Its minor number moves whenever a problem is added, changed or
 dropped, and the reports are generated again; see the README."""
 SCENES = {
@@ -72,12 +75,15 @@ SCENES = {
     "clutter": Path(__file__).resolve().parent / "scenes" / "clutter.xml",
     "held": Path(__file__).resolve().parent / "scenes" / "held.xml",
     "geodude-recycling": CORPUS / "scenes" / "geodude-recycling" / "scene.xml",
+    "ada-cylinder": CORPUS / "scenes" / "ada-cylinder" / "scene.xml",
 }
 SOURCE_PACKAGE = REPO / "examples" / "packages" / "ur5_like"
-WORLDS = ("geodude",)
+WORLDS = ("geodude", "ada")
 """Captured worlds, each a package under ``worlds/``, copied from the committed corpus."""
 CAPTURED = (*(f"worlds/{w}" for w in WORLDS), "licenses")
-"""What ``corpus/capture/geodude_world.py`` writes, besides its scene, copied verbatim."""
+"""What ``corpus/capture/`` writes, besides the scenes, copied verbatim; all but
+``licenses/NOTICE.md``, which this script writes."""
+NOTICE = "licenses/NOTICE.md"
 
 MANIPULATOR = "arm"
 SEEDS = (0, 1, 2, 3, 4)
@@ -151,6 +157,29 @@ GEODUDE_FINGERS = tuple(
     )
 )
 
+ADA_ARM = "arm"
+ADA_CLEARANCE_M = 0.0
+"""ADA's requests keep no clearance, as the reference robots' planning proof's do."""
+ADA_FORK = "articutool/fork_tip"
+LEVEL_FORK = (0.5, 0.5, 0.5, 0.5)
+"""The fork level: its tine (the fork tip's z) along the world's x, horizontal, across the
+user's front. The path constraint keeps the tine within 0.05 rad of it, free to turn
+about it."""
+ADA_LEVEL_START = (-0.862, 3.8, 1.425, -2.939, -2.779, 2.757)
+"""The fork level (``LEVEL_FORK``), its tip 4 cm above where ``above_plate`` holds it,
+over the plate on the table. Searched for: a solution of the arm's inverse kinematics
+for that pose, from ``above_plate``, rounded."""
+ADA_LEVEL_GOAL = (0.094, 4.333, 4.793, -6.021, -1.311, -1.866)
+"""The fork level, its tip where ``staging`` holds it, in front of the user's mouth.
+Searched for: a solution of the arm's inverse kinematics for that pose, from
+``staging``, rounded."""
+ADA_ABOVE_PLATE = "above_plate"
+ADA_WRAPPED_GOAL = (-2.579 + 1.0 + 2 * math.pi, 3.01, 1.77, -2.076, -1.791, 2.858)
+"""ADA's declared ``above_plate`` with joint_1, which has no range, turned 1 rad and a
+turn more. The straight line in raw joint values, 1 + 2 pi rad of joint_1, sweeps the
+wrist camera through the user's head; the line to the same goal modulo a turn, 1 rad, is
+free."""
+
 
 @dataclass(frozen=True)
 class Held:
@@ -172,11 +201,17 @@ class Spec:
     package: str
     scene: str
     start: tuple[float, ...] | str
-    """The group's start, every other joint at zero but the fingers (``FINGERS``), or a
-    keyframe of the package's model that sets every joint."""
+    """The group's start, every other joint at zero but the fingers (``FINGERS``) or as
+    ``keyframe`` sets it, or a keyframe of the package's model that sets every joint."""
     goal: tuple[float, ...]
     expected: str = "feasible"
     path_constraint: str | None = None
+    """``level``: ur5_like's tcp pointing down; ``fork_level``: ADA's fork level
+    (``LEVEL_FORK``)."""
+    keyframe: str | None = None
+    """For a start given by value: the package model's keyframe that sets every other
+    joint."""
+    time_budget_s: float = TIME_BUDGET_S
     objects: tuple[tuple[str, tuple[float, float, float]], ...] = ()
     """Scene objects posed here; any other, unless held, is where its scene puts it."""
     held: Held | None = None
@@ -184,6 +219,9 @@ class Spec:
     clearance_m: float = CLEARANCE_M
     line_blocked_by: str | None = None
     """A name the worst pair on the start-to-goal straight line must include."""
+    wrapped_line_free: bool = False
+    """The straight line to the goal, each continuous joint's moved to the turn nearest
+    the start, must be valid."""
     goal_inside: str | None = None
     """For an infeasible problem: a name the goal's worst pair must include."""
 
@@ -346,6 +384,41 @@ PROBLEMS = (
         clearance_m=GEODUDE_CLEARANCE_M,
         goal_inside="left_ur5e/",
     ),
+    Spec(
+        id="eval-ada-constrained-cartesian",
+        category="constrained_cartesian",
+        split="evaluation",
+        summary="ADA's arm, the fork level throughout (its tine within 0.05 rad of "
+        "horizontal, across the user's front: a TSR path constraint, free to turn about the "
+        "tine), from over the plate on the table to in front of the user's mouth, where "
+        "staging holds the fork tip.",
+        package="ada",
+        scene="ada-cylinder",
+        start=ADA_LEVEL_START,
+        keyframe=ADA_ABOVE_PLATE,
+        goal=ADA_LEVEL_GOAL,
+        path_constraint="fork_level",
+        manipulator=ADA_ARM,
+        clearance_m=ADA_CLEARANCE_M,
+        time_budget_s=30.0,
+    ),
+    Spec(
+        id="eval-ada-continuous-joint",
+        category="continuous_joint",
+        split="evaluation",
+        summary="ADA's arm from above_plate to above_plate with joint_1, which has no "
+        "range, turned 1 + 2 pi rad: 1 rad away modulo a turn. The straight line in raw "
+        "joint values sweeps the wrist camera through the user's head; the line modulo a "
+        "turn is free.",
+        package="ada",
+        scene="ada-cylinder",
+        start=ADA_ABOVE_PLATE,
+        goal=ADA_WRAPPED_GOAL,
+        manipulator=ADA_ARM,
+        clearance_m=ADA_CLEARANCE_M,
+        line_blocked_by="head",
+        wrapped_line_free=True,
+    ),
 )
 
 
@@ -449,10 +522,14 @@ def problem(spec: Spec, root: Path) -> None:
     info = runtime.open(description)
     world = runtime.world()
     runtime.close()
+    group = description.group(spec.manipulator).joints
     if isinstance(spec.start, str):
         values = _keyframe(package, spec.start)
-        group = description.group(spec.manipulator).joints
         start = tuple(values[j] for j in group)
+    elif spec.keyframe is not None:
+        start = spec.start
+        values = _keyframe(package, spec.keyframe)
+        values.update(zip(group, start, strict=True))
     else:
         start = spec.start
         values = dict(zip(_JOINTS, start, strict=True))
@@ -470,7 +547,7 @@ def problem(spec: Spec, root: Path) -> None:
             package,
             scene,
             world,
-            values if isinstance(spec.start, str) else dict(zip(_JOINTS, start, strict=True)),
+            values if spec.package in WORLDS else dict(zip(_JOINTS, start, strict=True)),
             frame_of,
             None if unmoved else held.transform,
         )
@@ -514,6 +591,18 @@ def problem(spec: Spec, root: Path) -> None:
                 rotation_bounds=((-0.05, 0.05), (-0.05, 0.05), (-math.pi, math.pi)),
             ),
         )
+    elif spec.path_constraint == "fork_level":
+        frame = ADA_FORK
+        path_constraint = (
+            Tsr(
+                origin=Pose(position=(0.0, 0.0, 0.0), quat_wxyz=LEVEL_FORK),
+                offset=Pose(position=(0.0, 0.0, 0.0), quat_wxyz=identity),
+                position_bounds=((-10.0, 10.0), (-10.0, 10.0), (-10.0, 10.0)),
+                rotation_bounds=((-0.05, 0.05), (-0.05, 0.05), (-math.pi, math.pi)),
+            ),
+        )
+    else:
+        assert spec.path_constraint is None, spec.path_constraint
     request = build_request(
         description,
         snapshot,
@@ -522,7 +611,7 @@ def problem(spec: Spec, root: Path) -> None:
         frame=frame,
         goal=ConfigurationGoal(configurations=(spec.goal,)),
         path_constraint=path_constraint,
-        timeout_s=TIME_BUDGET_S,
+        timeout_s=spec.time_budget_s,
         seed=0,
         clearance_m=spec.clearance_m,
     )
@@ -546,7 +635,7 @@ def problem(spec: Spec, root: Path) -> None:
         },
         "expected": spec.expected,
         "seeds": list(SEEDS),
-        "time_budget_s": TIME_BUDGET_S,
+        "time_budget_s": spec.time_budget_s,
         "validation": POLICY,
     }
     _write_json(directory / "problem.json", data)
@@ -559,6 +648,7 @@ def _require_valid(
     if feasible and in collision if not, and a declared blocked line blocked."""
     policy = Policy.read(POLICY)
     oracle = Oracle(package, scene, snapshot, request, policy)
+    description = package.description
 
     def findings(*waypoints: Sequence[float]) -> Any:
         return oracle.judge(states(waypoints, policy.oracle_step_rad), waypoints[-1])
@@ -575,16 +665,100 @@ def _require_valid(
         line = findings(request.start, spec.goal)
         assert "collision" in line.violations, (spec.id, line.report())
         assert spec.line_blocked_by in line.collision_pair, (spec.id, line.report())
+    if spec.wrapped_line_free:
+        kinds = [description.joint(j).kind for j in request.joints]
+        near = tuple(
+            a + math.remainder(b - a, 2 * math.pi) if kind is JointKind.CONTINUOUS else b
+            for a, b, kind in zip(request.start, spec.goal, kinds, strict=True)
+        )
+        wrapped = findings(request.start, near)
+        assert near != spec.goal and not wrapped.violations, (spec.id, wrapped.report())
 
 
 def _write_json(path: Path, data: Any) -> None:
     path.write_text(json.dumps(data, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 
 
+NOTICE_TEXT = """\
+# Third-party content in the planning corpus
+
+The corpus is released under the MIT license, as ssrobot is. Its captured worlds are
+derived from the sources below and were frozen by the scripts in `corpus/capture/` in
+the ssrobot repository, which record each source's commit and each copied file's sha256
+in the world's `provenance.json`. Only collision geometry was kept. The `ur5_like`
+packages are ssrobot's own example package, under ssrobot's MIT license.
+`corpus/tools/freeze.py` writes this notice from the worlds' `provenance.json`.
+
+## Geodude
+
+- `worlds/geodude/`: Geodude's package, its MJCF and the meshes its collision geoms
+  use, from [{ga}@{ga_c}](https://github.com/{ga}/tree/{ga_c}). MIT,
+  `geodude_assets-LICENSE.txt`.
+- The 2F-140 grippers in `worlds/geodude/models/geodude/geodude.xml`, and every `.stl`
+  mesh there: the Robotiq 2F-140 MJCF of that repository (`models/robotiq_2f140`),
+  derived from ROS-Industrial's description. BSD-2-Clause, `robotiq_2f140-LICENSE.txt`.
+- The UR5e arms in `worlds/geodude/models/geodude/geodude.xml`: the UR5e MJCF of that
+  repository (`models/universal_robots_ur5e`), derived from ROS-Industrial's
+  description. No UR5e mesh is included. BSD-3-Clause,
+  `universal_robots_ur5e-LICENSE.txt`.
+- `scenes/geodude-recycling/scene.xml`: the can and the recycling bins of
+  [{pa}@{pa_c}](https://github.com/{pa}/tree/{pa_c}), as
+  [{gd}@{gd_c}](https://github.com/{gd}/tree/{gd_c}) stages them. MIT,
+  `prl_assets-LICENSE.txt`.
+
+## ADA
+
+- `worlds/ada/`: ADA's package and its MJCF, from
+  [{aa}@{aa_c}](https://github.com/{aa}/tree/{aa_c}). MIT, `ada_assets-LICENSE.txt`.
+- `scenes/ada-cylinder/scene.xml`: ssrobot's reference ADA scene (`{scene}`), under
+  ssrobot's MIT license. Its table's collision shape is prl_assets' `ada_table` (MIT,
+  `prl_assets-LICENSE.txt`) and its user's head is ada_assets' seated user (MIT,
+  `ada_assets-LICENSE.txt`), as that file records. None of its meshes is included.
+- Every mesh in `worlds/ada/models/assets/`, as ada_assets' `models/assets/PROVENANCE.md`
+  records it, below. The license texts named are in this directory. Rows cleared by the
+  maintainer have no published redistribution terms on record: ADA's maintainer reviewed
+  them and approved redistributing them on 2026-10-10, which covers this distribution on
+  PyPI.
+
+| Mesh | Immediate source | Changes | Original origin | License |
+| --- | --- | --- | --- | --- |
+{rows}
+"""
+
+
+def notice(root: Path) -> str:
+    """``licenses/NOTICE.md``, from the captured worlds' provenance under ``root``."""
+    geodude, ada = (
+        json.loads((root / f"worlds/{w}/provenance.json").read_text(encoding="utf-8"))
+        for w in ("geodude", "ada")
+    )
+    staged = geodude["scene"]["staged_by"]
+    rows = "\n".join(
+        f"| `{Path(mesh).name}` | {row['immediate_source']} | {row['changes']} | "
+        f"{row['original_origin']} | {row['license'].replace('`licenses/', '`')} |"
+        for mesh, row in sorted(ada["robot"]["mesh_provenance"].items())
+    )
+    return NOTICE_TEXT.format(
+        ga=geodude["robot"]["repository"],
+        ga_c=geodude["robot"]["commit"],
+        pa=geodude["scene"]["assets"]["repository"],
+        pa_c=geodude["scene"]["assets"]["commit"],
+        gd=staged["repository"],
+        gd_c=staged["commit"],
+        aa=ada["robot"]["repository"],
+        aa_c=ada["robot"]["commit"],
+        scene=ada["scene"]["source"]["path"],
+        rows=rows,
+    )
+
+
 def freeze(root: Path) -> None:
     root.mkdir(parents=True)
     for captured in CAPTURED:
-        shutil.copytree(CORPUS / captured, root / captured)
+        shutil.copytree(
+            CORPUS / captured, root / captured, ignore=shutil.ignore_patterns("NOTICE.md")
+        )
+    (root / NOTICE).write_text(notice(root), encoding="utf-8")
     for name in sorted({p.package for p in PROBLEMS} - set(WORLDS)):
         write_package(name, root / "packages" / name)
     for name in sorted({p.scene for p in PROBLEMS}):

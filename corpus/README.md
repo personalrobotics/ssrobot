@@ -18,11 +18,12 @@ adapter, is its `ssompl` extra.
 
 ## The problems
 
-Corpus 0.2.0 has two robots. Nine problems are on the `ur5_like` example arm
+Corpus 0.3.0 has three robots. Nine problems are on the `ur5_like` example arm
 (`examples/packages/ur5_like`) by the planner comparison's table and pillar, a 10 cm
 square post 0.8 m tall at (0.45, 0.3). Three are on Geodude's right arm in the recycling
-scene, in a frozen copy of Geodude's world ([below](#geodudes-world)). A later corpus
-version adds ADA.
+scene, in a frozen copy of Geodude's world ([below](#geodudes-world)). Two are on ADA's
+arm in ssrobot's reference ADA scene, the hospital table with a cylinder on it and the
+seated user's head, in a frozen copy of ADA's world ([below](#adas-world)).
 
 | Problem | Split | Category | Expected |
 | --- | --- | --- | --- |
@@ -38,14 +39,39 @@ version adds ADA.
 | `eval-geodude-clutter` | evaluation | clutter: the recycling scene at seed 0 (one can, a bin either side), from ready to the goal of Geodude's planner comparison, whose straight line the left arm blocks | feasible |
 | `eval-geodude-held-object` | evaluation | held object: the can held level in the right gripper, only the fingers allowed to touch it, from ready to above the right bin | feasible |
 | `eval-geodude-infeasible` | evaluation | infeasible: a goal with the right gripper 46 mm inside the left arm's wrist | infeasible |
+| `eval-ada-constrained-cartesian` | evaluation | constrained Cartesian: the fork kept level, its tine within 0.05 rad of horizontal across the user's front (a TSR path constraint), from over the plate to in front of the user's mouth | feasible |
+| `eval-ada-continuous-joint` | evaluation | continuous joint: `above_plate` to `above_plate` with joint_1 turned 1 + 2 pi rad, whose straight line in raw joint values the user's head blocks | feasible |
 
 Every category the issue names has a ur5_like analogue; none had to be left out. Each
-problem is run at seeds 0 to 4, with a 10 s budget. The ur5_like problems keep 5 mm
-clearance from the environment, the planner comparison's, not the kit's 20 mm: the
-ur5_like base is 7.2 mm from the shoulder housing at every configuration, and MuJoCo
-does not filter that pair. The Geodude problems keep none, as `GeodudeArm.move_to`'s
-requests do. Geodude's left arm, both lifts and both grippers stay where the snapshot
-puts them, at `ready` with the grippers open; for the right arm they are environment.
+problem is run at seeds 0 to 4, with a 10 s budget, but for ADA's constrained problem's
+30 s. The ur5_like problems keep 5 mm clearance from the environment, the planner
+comparison's, not the kit's 20 mm: the ur5_like base is 7.2 mm from the shoulder housing
+at every configuration, and MuJoCo does not filter that pair. The Geodude problems keep
+none, as `GeodudeArm.move_to`'s requests do, and the ADA problems none, as the reference
+robots' planning proof's do. Geodude's left arm, both lifts and both grippers stay where
+the snapshot puts them, at `ready` with the grippers open; for the right arm they are
+environment. ADA's fingers and articutool stay where its `above_plate` keyframe puts
+them, the fingers closed on the fork's handle and the articutool straight.
+
+ADA's two problems:
+
+- **Constrained Cartesian.** The path constraint keeps the fork tip's z, the tine, within
+  0.05 rad of the world's x, horizontal and across the user's front, and leaves it free
+  to turn about the tine, as the planner conformance kit's constrained case does for
+  ur5_like's tcp. The goal puts the fork tip where ADA's declared `staging` pose does, in
+  front of the user's mouth; the start puts it 4 cm above where `above_plate` does, over
+  the plate. Neither declared pose holds the fork level, so both were searched for:
+  each is a solution of the arm's inverse kinematics for the level fork at that point,
+  from `staging` or `above_plate`, rounded to 1 mrad (`ADA_LEVEL_START`, `ADA_LEVEL_GOAL`
+  in `tools/freeze.py`). A level fork pointing at the user is out of the arm's reach
+  over the table, and so is one keeping `above_plate`'s tilt more than about 10 cm toward
+  the mouth.
+- **Continuous joint.** JACO2's joint_1 has no range. The goal is the declared
+  `above_plate` with joint_1 turned 1 + 2 pi rad. As the request declares it, and as
+  ssrobot's `goal_distance` and the oracle measure it, a continuous joint's goal is
+  reached modulo a turn, so the goal is 1 rad from the start. The straight line in raw
+  joint values, 7.28 rad of joint_1, sweeps the wrist camera through the user's head;
+  the line modulo a turn is free.
 
 The development split is for building and debugging an adapter; the evaluation split
 is the frozen comparison. A problem is never changed or dropped after results are seen:
@@ -59,7 +85,10 @@ every report is generated again; its patch number moves for a release that chang
 corpus file. A report names the corpus manifest it was made from and verifies only
 against it, so `reports/` holds the current version's reports; earlier versions' are in
 the repository's history. 0.2.0 added the three Geodude problems and changed none of
-0.1.0's: every ur5_like file is the same bytes.
+0.1.0's: every ur5_like file is the same bytes. 0.3.0 added ADA's world and its two
+problems, and changed no ur5_like or Geodude problem: every file of theirs is the same
+bytes but Geodude's `provenance.json`, whose capture script's sha256 changed when
+`licenses/NOTICE.md` moved to `tools/freeze.py`, and the notice itself.
 
 ### Layout
 
@@ -89,11 +118,14 @@ one where only the left finger is in the forearm (11 mm) and every other pair of
 is at least 11 mm apart.
 
 `tools/freeze.py` writes the corpus from its sources, `examples/packages/ur5_like`, the
-planner comparison's `pillar.xml`, `tools/scenes/`, and the captured Geodude world, and
-`--check` rebuilds it and compares it with the committed copy. Freezing fails unless
-the oracle finds every start valid, every feasible goal valid, every infeasible goal in
-collision with what the problem names (`pillar`, the left arm), and Geodude's clutter
-line blocked by the left arm. The corpus was frozen on Linux x86-64, where `--check`
+planner comparison's `pillar.xml`, `tools/scenes/`, and the captured Geodude and ADA
+worlds, and `--check` rebuilds it and compares it with the committed copy. It also
+writes `licenses/NOTICE.md` from the captured worlds' `provenance.json`. Freezing fails
+unless the oracle finds every start valid, every feasible goal valid (ADA's
+constrained goal inside its path constraint too), every infeasible goal in collision
+with what the problem names (`pillar`, the left arm), Geodude's clutter line blocked by
+the left arm, and ADA's continuous-joint line blocked by the user's head and free modulo
+a turn. The corpus was frozen on Linux x86-64, where `--check`
 gives the same bytes; on macOS arm64 the values that come from MuJoCo's forward
 kinematics, the held objects' poses and the path constraint's orientation, differ in
 their last bits.
@@ -148,17 +180,66 @@ Geodude installed at its pin, and is not part of the distribution:
   the start toward a colliding sample, it compares every admitted pair's signed
   distance, the collision verdicts, MuJoCo's contact sets and every body and site pose.
 
-The committed result, [`reports/0.2.0/geodude-equivalence.json`](reports/0.2.0/geodude-equivalence.json):
+The committed result, [`reports/0.3.0/geodude-equivalence.json`](reports/0.3.0/geodude-equivalence.json):
 every structural check holds, and over 1494 admitted pairs at 600 states, 479 of them
 in collision and 200 within 1 mm of contact, the signed distances are identical (worst
 difference 0, tolerance 1e-9 m), with no verdict, contact-set or pose mismatch. The
 world was captured on Linux x86-64, where `check` reproduces it; the added inertials are
 MuJoCo's arithmetic on mesh geometry, which differs in its last bits on macOS arm64.
 
+## ADA's world
+
+`worlds/ada/` is ADA's package from personalrobotics/ada_assets@fe6e46b (ssrobot's
+reference pin, `references/robots.toml`): the JACO2 on its wheelchair mount, with the
+wrist camera and the articutool holding a fork. Its `ssrobot.toml` and `mujoco.toml` are
+verbatim, and its MJCF is without the 40 geoms no contact can involve.
+`scenes/ada-cylinder/` is ssrobot's own reference ADA scene,
+`references/scenes/ada-cylinder.xml`, which the reference robots' planning proof plans
+in: the hospital table with a 4 cm cylinder on it, a floor, and the seated user's head,
+without the table's, the head's and the body's visual meshes and the two geoms the
+fixture leaves non-colliding (the face wall and the body envelope); none of the scene's
+meshes is kept, `tom.stl` among them. Of the 70 mesh files ADA's MJCF uses, the world
+keeps the 63 its collision geoms use, 7.8 MB, among them the 38 convex parts of the
+wheelchair (`wheelchair_collision_NN.stl`). It drops the wheelchair's own mesh, the
+D415's (its collision shape is a box), the spoon, the rings, a screw head and a wire
+guard.
+
+[`capture/ada_world.py`](capture/ada_world.py) makes and checks it, in an environment
+with ada_assets installed at its pin, with `write`, `check` and `equivalence` as
+`geodude_world.py`'s, and the same rule for what is removed. ADA's MJCF names few of its
+geoms, so each unnamed geom is matched to MuJoCo's compiled model by a temporary name,
+given for one compile and removed before the model is written. Its equivalence check
+compiles the original world, from the installed pin and the repository's reference
+scene, and the frozen one, and requires the same structure as Geodude's. Its 600
+states vary every joint and the cylinder (seed 0): 400 uniform and 100 pairs bracketing
+first contact within 1 mm, bisected from `resting`. Only pairs with a geom that can
+move count for contact there: the floor, the table, the wheelchair and the head touch
+one another at every state.
+
+The committed result, [`reports/0.3.0/ada-equivalence.json`](reports/0.3.0/ada-equivalence.json):
+every structural check holds, the masses and inertias are the same, and over 1537
+admitted pairs at 600 states, 341 of them in collision and 205 within 1 mm of contact,
+the signed distances are identical (worst difference 0, tolerance 1e-9 m), with no
+verdict, contact-set or pose mismatch. As Geodude's, the world was captured on Linux
+x86-64, where `check` reproduces it; the added inertials differ in their last bits on
+macOS arm64.
+
+`provenance.json` holds, besides what Geodude's does, each kept mesh's row of
+ada_assets' `models/assets/PROVENANCE.md`: its immediate source, changes, original
+origin, and license or clearance. Its vendor CAD (the Jetson Nano, the ROBOTIS FR12
+frames, XC430 and U2D2, and the Resense Hex21) and the wheelchair's convex parts have no
+published redistribution terms; ADA's maintainer cleared them for redistribution on
+2026-10-10, which covers this distribution on PyPI. The ATI Nano25, the wheelchair's own
+mesh and `tom.stl`, cleared too, are not shipped: no collision geom uses them.
+
+## Licenses
+
 What the corpus ships from other projects is listed, with its license, in
-[`licenses/NOTICE.md`](ssrobot_planning_corpus/data/licenses/NOTICE.md): Geodude's
-package (MIT), the Robotiq 2F-140 model and meshes (BSD-2-Clause), the UR5e model
-(BSD-3-Clause), and the can and bins (MIT).
+[`licenses/NOTICE.md`](ssrobot_planning_corpus/data/licenses/NOTICE.md), which
+`tools/freeze.py` writes from the worlds' `provenance.json`: Geodude's package (MIT),
+the Robotiq 2F-140 model and meshes (BSD-2-Clause), the UR5e model (BSD-3-Clause), the
+can and bins (MIT); ADA's package (MIT), and every ADA mesh with its source and its
+license (BSD-3-Clause, Kinova's or the Personal Robotics Lab's) or clearance.
 
 ## The oracle
 
@@ -246,7 +327,7 @@ py="corpus-env/bin/python -P -m ssrobot_planning_corpus"
 $py run --adapter sscbirrt --out runs/sscbirrt
 $py run --adapter ssompl --out runs/ssompl
 $py run --adapter planner_adapter:make --processor rest_to_rest --out runs/planner_adapter
-diff corpus/reports/0.2.0/sscbirrt/semantic.json runs/sscbirrt/semantic.json
+diff corpus/reports/0.3.0/sscbirrt/semantic.json runs/sscbirrt/semantic.json
 ```
 
 `--adapter` is `sscbirrt` (`CBiRRT.from_package`, as the planner conformance kit builds
@@ -258,10 +339,10 @@ it), `ssompl` (`ssompl.make`), or any `module:factory`, called as
 Verify and regenerate:
 
 ```sh
-$py verify corpus/reports/0.2.0/ssompl
-$py check corpus/reports/0.2.0/ssompl --adapter ssompl
+$py verify corpus/reports/0.3.0/ssompl
+$py check corpus/reports/0.3.0/ssompl --adapter ssompl
 $py planted --out runs/planted
-diff corpus/reports/0.2.0/planted.json runs/planted/planted.json
+diff corpus/reports/0.3.0/planted.json runs/planted/planted.json
 $py crosscheck
 ```
 
@@ -298,19 +379,21 @@ exactly that record:
 
 ## Committed reports
 
-[`reports/0.2.0/`](reports/0.2.0/) holds, for corpus 0.2.0, each reference adapter's run
+[`reports/0.3.0/`](reports/0.3.0/) holds, for corpus 0.3.0, each reference adapter's run
 (`sscbirrt/`, `ssompl/`, `planner_adapter/`, each with its records), `planted.json`,
-`geodude-equivalence.json`, and the script and log that generated them,
-[`20261212T165437Z-corpus-reports.sh`](reports/0.2.0/20261212T165437Z-corpus-reports.sh)
+`geodude-equivalence.json`, `ada-equivalence.json`, and the script and log that
+generated them,
+[`20261212T191347Z-corpus-reports.sh`](reports/0.3.0/20261212T191347Z-corpus-reports.sh)
 and its `.log`. They were generated on Linux x86-64 with Python 3.13 from a clean
-checkout of `1399bc8` and the wheels built from it. The script captured Geodude's world
-again and found the committed bytes, ran the equivalence check, ran every adapter and
-the planted matrix twice, and the two runs were byte-identical but for
+checkout of `01c70fe` and the wheels built from it. The script captured Geodude's and
+ADA's worlds again and found the committed bytes, ran both equivalence checks, ran every
+adapter and the planted matrix twice, and the two runs were byte-identical but for
 `environment.json`. Every run verifies, the crosscheck agrees, and the corpus rebuilds
-from its sources to the same bytes. The Geodude world and problems themselves were
-captured and frozen on Linux by
-[`capture/20261212T165341Z-geodude-capture.sh`](capture/20261212T165341Z-geodude-capture.sh),
-whose `.log` lists every file's sha256.
+from its sources to the same bytes. The worlds and problems themselves were captured
+and frozen on Linux by
+[`capture/20261212T191220Z-worlds-capture.sh`](capture/20261212T191220Z-worlds-capture.sh),
+whose `.log` lists every file's sha256; Geodude's were first captured for 0.2.0 by
+[`capture/20261212T165341Z-geodude-capture.sh`](capture/20261212T165341Z-geodude-capture.sh).
 
 Verdicts per problem, over seeds 0 to 4:
 
@@ -328,22 +411,38 @@ Verdicts per problem, over seeds 0 to 4:
 | `eval-geodude-clutter` | 5 correct | 5 correct | 5 incomplete (`timeout`) |
 | `eval-geodude-held-object` | 5 correct | 5 correct | 5 correct |
 | `eval-geodude-infeasible` | 5 correct failures (`infeasible`) | 5 correct failures (`infeasible`) | 5 correct failures (`infeasible`) |
+| `eval-ada-constrained-cartesian` | 3 correct, 2 incorrect | 5 unsupported (`unsupported_constraint`) | 5 unsupported (`unsupported_constraint`) |
+| `eval-ada-continuous-joint` | 5 correct | 5 correct | 5 incomplete (`timeout`) |
 
 The example adapter tries one straight line, so it times out wherever the line is
 blocked, and neither it nor ssompl declares path constraints. The held-object problem's
-straight line is free, so it solves that one. Every ur5_like record is the same as in
-corpus 0.1.0's reports; only each report's corpus version and manifest sha256 changed.
+straight line is free, so it solves that one. On ADA's continuous-joint problem it
+moves joint_1 in raw values, 7.28 rad through the user's head, where sscbirrt and ssompl
+end their motions a turn short of the goal's raw value, 1 rad from the start, as the
+goal's definition allows. Every ur5_like and Geodude record is the same as in corpus
+0.2.0's reports; only each report's corpus version and manifest sha256 changed.
 
-sscbirrt's three incorrect records are real, and the Geodude problems add none. Each is a success whose own validation
-reports say valid, but whose motion the oracle finds inside the 5 mm clearance of the
-pillar: the right finger comes within 2.7 to 4.2 mm. In `dev-clutter` seed 3 the path
-itself does; in `dev-free-space` and `dev-held-object` seed 2 the path keeps 5.09 mm
-and the timed trajectory, which leaves the path to smooth it, comes within 3.1 mm.
-sscbirrt's validator checks states up to 0.05 apart in joint-space distance
-(`edge_resolution`, recorded in each result's `sscbirrt.options`); the oracle checks
-every 0.01 rad in every joint. ssrobot's
+sscbirrt's three ur5_like incorrect records are real, and the Geodude problems add none.
+Each is a success whose own validation reports say valid, but whose motion the oracle
+finds inside the 5 mm clearance of the pillar: the right finger comes within 2.7 to
+4.2 mm. In `dev-clutter` seed 3 the path itself does; in `dev-free-space` and
+`dev-held-object` seed 2 the path keeps 5.09 mm and the timed trajectory, which leaves
+the path to smooth it, comes within 3.1 mm. sscbirrt's validator checks states up to
+0.05 apart in joint-space distance (`edge_resolution`, recorded in each result's
+`sscbirrt.options`); the oracle checks every 0.01 rad in every joint. ssrobot's
 preparation refuses all three: sscbirrt's own validator finds the 8 ms command invalid
 (`compiled_motion`), so none could have executed.
+
+ADA's constrained problem adds two, also real and of the same kind: motions sscbirrt's
+reports call valid that the oracle finds just outside the path constraint, by more
+than its 1 mrad `region_slack`. sscbirrt projects onto the region within its own
+`membership_tolerance` of 1e-3 and checks states 0.05 apart; each of its five paths runs
+along the region's edge, 0.69 to 1.10 mrad outside it at the oracle's finer samples, and
+three motions stay within the slack throughout. In seed 2 the path leaves the region by
+1.10 mrad;
+its timed trajectory and the prepared command stay within 0.85 mrad, and preparation
+accepts it. In seed 4 the path keeps 0.69 mrad and the trajectory leaves by 1.02 mrad;
+preparation refuses it (`compiled_motion`), so it could not have executed.
 
 ### What repeats where
 
@@ -354,5 +453,10 @@ preparation refuses all three: sscbirrt's own validator finds the 8 ms command i
   problems preserves its path's geometry there and not on Linux, a 1e-9 tolerance
   decided by round-off. Every other record, and every identity, is the same. CI compares
   with the committed Linux reports.
-- The records add about 7 MB, 2.2 MB compressed, and `verify` needs them.
-- The Geodude world makes the corpus wheel 568 kB, from 67 kB for 0.1.0.
+- On macOS arm64, sscbirrt's evaluation split, the ADA records among them, is the same
+  as on Linux.
+- The reports, records included, take about 8.5 MB, 2.6 MB compressed, and `verify`
+  needs the records.
+- The Geodude world made the corpus wheel 568 kB, from 67 kB for 0.1.0; ADA's world
+  makes it 3.2 MB (3,247,171 bytes), almost all of it ADA's 63 meshes, 7.8 MB
+  uncompressed.

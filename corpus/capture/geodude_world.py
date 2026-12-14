@@ -19,7 +19,9 @@ their pins. Run it from the repository root, in an environment where
   verbatim, and ``provenance.json``;
 - ``scenes/geodude-recycling/scene.xml``: the recycling demo's scene at seed 0, one can
   and both bins, as Geodude stages it, collision-only;
-- ``licenses/``: the license of every source the world is derived from, and ``NOTICE.md``.
+- ``licenses/``: the license of every source the world is derived from
+  (``LICENSE_FILES``). ``corpus/tools/freeze.py`` writes ``licenses/NOTICE.md`` from
+  each world's ``provenance.json``.
 
 Why not MuJoCo's own writer: ``MjSpec.to_xml`` and ``mj_saveLastXML`` in MuJoCo 4.0.1
 print six significant digits and normalize quaternions, so a re-saved model is not the
@@ -70,8 +72,9 @@ CORPUS = REPO / "corpus" / "ssrobot_planning_corpus" / "data"
 WORLD = "worlds/geodude"
 SCENE = "scenes/geodude-recycling"
 LICENSES = "licenses"
-OWNED = (WORLD, SCENE, LICENSES)
-"""The corpus paths this script writes; ``corpus/tools/freeze.py`` copies them."""
+OWNED = (WORLD, SCENE)
+"""The corpus directories this script writes, besides its files in ``LICENSES``;
+``corpus/tools/freeze.py`` copies them."""
 MODEL = "models/geodude/geodude.xml"
 
 GEODUDE_ASSETS = ("personalrobotics/geodude_assets", "9b53f79af2dd68a6eb14a41afde77c989a99c5dc")
@@ -99,33 +102,9 @@ LICENSE_FILES = (
     ),
     ("prl_assets-LICENSE.txt", PRL_ASSETS, "LICENSE"),
 )
-"""Each license the corpus ships, the repository it comes from, and its path there."""
+"""Each license the corpus ships for this world, the repository it comes from, and its
+path there."""
 
-NOTICE = """\
-# Third-party content in the planning corpus
-
-The corpus is released under the MIT license, as ssrobot is. Its Geodude world is
-derived from the sources below and was frozen by `corpus/capture/geodude_world.py` in
-the ssrobot repository, which records each source's commit and each copied file's sha256
-in `worlds/geodude/provenance.json`. Only collision geometry was kept.
-
-- `worlds/geodude/`: Geodude's package, its MJCF and the meshes its collision geoms
-  use, from [{ga}@{ga_c}](https://github.com/{ga}/tree/{ga_c}). MIT,
-  `geodude_assets-LICENSE.txt`.
-- The 2F-140 grippers in `worlds/geodude/models/geodude/geodude.xml`, and every `.stl`
-  mesh there: the Robotiq 2F-140 MJCF of that repository (`models/robotiq_2f140`),
-  derived from ROS-Industrial's description. BSD-2-Clause, `robotiq_2f140-LICENSE.txt`.
-- The UR5e arms in `worlds/geodude/models/geodude/geodude.xml`: the UR5e MJCF of that
-  repository (`models/universal_robots_ur5e`), derived from ROS-Industrial's
-  description. No UR5e mesh is included. BSD-3-Clause,
-  `universal_robots_ur5e-LICENSE.txt`.
-- `scenes/geodude-recycling/scene.xml`: the can and the recycling bins of
-  [{pa}@{pa_c}](https://github.com/{pa}/tree/{pa_c}), as
-  [{gd}@{gd_c}](https://github.com/{gd}/tree/{gd_c}) stages them. MIT,
-  `prl_assets-LICENSE.txt`.
-
-The `ur5_like` packages are ssrobot's own example package, under ssrobot's MIT license.
-"""
 
 TOLERANCE_M = 1e-9
 """How far a frozen pair's signed distance may be from the original's."""
@@ -365,17 +344,6 @@ def write(out: Path) -> None:
                 "path": relative,
                 "sha256": _sha256(data),
             }
-        (out / LICENSES / "NOTICE.md").write_text(
-            NOTICE.format(
-                ga=GEODUDE_ASSETS[0],
-                ga_c=GEODUDE_ASSETS[1],
-                pa=PRL_ASSETS[0],
-                pa_c=PRL_ASSETS[1],
-                gd=GEODUDE[0],
-                gd_c=GEODUDE[1],
-            ),
-            encoding="utf-8",
-        )
 
     provenance = {
         "schema": "ssrobot_planning_corpus.WorldProvenance",
@@ -415,12 +383,13 @@ def write(out: Path) -> None:
 
 
 def _files(root: Path) -> list[str]:
-    return sorted(
+    owned = [
         p.relative_to(root).as_posix()
-        for owned in OWNED
-        for p in (root / owned).rglob("*")
+        for directory in OWNED
+        for p in (root / directory).rglob("*")
         if p.is_file()
-    )
+    ]
+    return sorted([*owned, *(f"{LICENSES}/{name}" for name, _, _ in LICENSE_FILES)])
 
 
 def check(corpus: Path) -> int:
