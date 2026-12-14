@@ -408,16 +408,20 @@ exactly that record:
 (`sscbirrt/`, `ssompl/`, `planner_adapter/`, each with its records), `planted.json`,
 `geodude-equivalence.json`, `ada-equivalence.json`, and the script and log that
 generated them,
-[`20261214T020847Z-corpus-reports.sh`](reports/0.4.0/20261214T020847Z-corpus-reports.sh)
+[`20261214T141355Z-corpus-reports.sh`](reports/0.4.0/20261214T141355Z-corpus-reports.sh)
 and its `.log`. They were generated on Linux x86-64 with Python 3.13 from a clean
-checkout of `6b2f2fc` and the wheels built from it. The script captured Geodude's and
+checkout of `30299af` and the wheels built from it. The script captured Geodude's and
 ADA's worlds again and found the committed bytes, ran both equivalence checks, ran every
 adapter and the planted matrix twice, and the two runs were byte-identical but for
 `environment.json`. Every run verifies, the crosscheck agrees, and the corpus rebuilds
-from its sources to the same bytes. Last, it compared each run with 0.3.0's committed
-reports: every record but `eval-geodude-held-object`'s is the same, in `semantic.json`,
-`report.json` and the stored results and commands, and only the headers' corpus
-version, manifest sha256 and summary differ. The worlds were captured and frozen on
+from its sources to the same bytes. Last, it compared each run with the reports of
+report schema 1, committed at `7fd4117`: the stored results and commands, `planted.json`
+and both equivalence results are the same bytes; every record's verdict is the same, and
+`semantic.json` differs only in its header's `schema_version`; in `report.json` only the
+findings' pair fields differ. Where schema 1's worst pair is still checked it is now the
+closest environment pair, at the same distance, in all 259 such findings; in the other
+55 it was a pair now left out as rigid, among them the Robotiq drivers at 7.0 mm and
+ADA's finger tips at 4.36 mm. The worlds were captured and frozen on
 Linux by
 [`capture/20261212T191220Z-worlds-capture.sh`](capture/20261212T191220Z-worlds-capture.sh),
 whose `.log` lists every file's sha256; Geodude's were first captured for 0.2.0 by
