@@ -408,20 +408,22 @@ exactly that record:
 (`sscbirrt/`, `ssompl/`, `planner_adapter/`, each with its records), `planted.json`,
 `geodude-equivalence.json`, `ada-equivalence.json`, and the script and log that
 generated them,
-[`20261214T141355Z-corpus-reports.sh`](reports/0.4.0/20261214T141355Z-corpus-reports.sh)
+[`20261222T021556Z-corpus-reports.sh`](reports/0.4.0/20261222T021556Z-corpus-reports.sh)
 and its `.log`. They were generated on Linux x86-64 with Python 3.13 from a clean
-checkout of `30299af` and the wheels built from it. The script captured Geodude's and
-ADA's worlds again and found the committed bytes, ran both equivalence checks, ran every
-adapter and the planted matrix twice, and the two runs were byte-identical but for
-`environment.json`. Every run verifies, the crosscheck agrees, and the corpus rebuilds
-from its sources to the same bytes. Last, it compared each run with the reports of
-report schema 1, committed at `7fd4117`: the stored results and commands, `planted.json`
-and both equivalence results are the same bytes; every record's verdict is the same, and
-`semantic.json` differs only in its header's `schema_version`; in `report.json` only the
-findings' pair fields differ. Where schema 1's worst pair is still checked it is now the
-closest environment pair, at the same distance, in all 259 such findings; in the other
-55 it was a pair now left out as rigid, among them the Robotiq drivers at 7.0 mm and
-ADA's finger tips at 4.36 mm. The worlds were captured and frozen on
+checkout of `683b3b0`, ssrobot 0.1.3rc1, and the wheels built from it. The script
+captured Geodude's and ADA's worlds again and found the committed bytes, ran both
+equivalence checks, ran every adapter and the planted matrix twice, and the two runs
+were byte-identical but for `environment.json`. Every run verifies, the crosscheck agrees, and the corpus rebuilds
+from its sources to the same bytes. Last, it compared each run with the reports
+committed at `2a75ec0`, made with ssrobot 0.1.2: the stored results and commands,
+`planted.json` and both equivalence results are the same bytes, and so are every
+`semantic.json` and `report.json` but for sscbirrt's `adapter_distribution`, which names
+the ssrobot that carries the adapter. Those reports, of report schema 2, were themselves
+compared with schema 1's, committed at `7fd4117`: every verdict was the same, and only
+the findings' pair fields differed. Where schema 1's worst pair is still checked it is
+now the closest environment pair, at the same distance, in all 259 such findings; in the
+other 55 it was a pair now left out as rigid, among them the Robotiq drivers at 7.0 mm
+and ADA's finger tips at 4.36 mm. The worlds were captured and frozen on
 Linux by
 [`capture/20261212T191220Z-worlds-capture.sh`](capture/20261212T191220Z-worlds-capture.sh),
 whose `.log` lists every file's sha256; Geodude's were first captured for 0.2.0 by

@@ -5,7 +5,10 @@ Each release's changes to the public surface, classified as
 section names its known limitations; the release report repeats them with the exact
 artifacts they apply to.
 
-## Unreleased
+## 0.1.3 — Unreleased
+
+sscbirrt's results record the options each plan applied, so a result says how sscbirrt
+was configured, with no other change.
 
 - **Added (provisional):** every `CBiRRT` result made once the request's `CBiRRTConfig`
   is built, `plan`'s and `rebase`'s, successes and failures, records it in an
@@ -14,6 +17,35 @@ artifacts they apply to.
   `line_margin_m`; `abort_fn` is left out, and floats are written exactly (#327). The
   diagnostic is the same on sscbirrt's native and Python backends. The planner
   comparison's committed `comparison.json` records it.
+
+### Known limitations
+
+- Only Linux on x86-64 has a verified stack, on Python 3.11 and 3.13
+  ([stack.md](docs/stack.md#not-yet-covered)).
+- The planning corpus, `ssrobot-planning-corpus`, is not part of this release and is not
+  published. Its committed reports were generated with this release's wheel built from
+  a checkout, not with the published files.
+- `sscbirrt.options` is sscbirrt's own text, in sscbirrt's field order, so it changes
+  when sscbirrt's `CBiRRTConfig` does. A result returned before the request's config is
+  built carries none: `rebase` of a result with no path, or of other joints.
+- MuJoCo is the only simulated runtime. sscbirrt is the only planner adapter released
+  with ssrobot; the OMPL adapter, ssompl, is released on its own (0.1.0), and only the
+  planner comparison and the corpus run it against this release.
+- The kit's pose, offset, TSR and path-constraint checks run sscbirrt only with the
+  `mujoco` extra, because sscbirrt's kinematics read the MJCF through MuJoCo. Without it
+  they are not applicable.
+- A planner conformance report repeats byte for byte on one platform but may differ
+  across platforms in plan-dependent details: sscbirrt's `allowed_contact` sample count
+  differs between macOS and Linux. `--check` compares outcomes and identity with the
+  committed report, which is generated on Linux.
+- The MuJoCo planning scene's native collision checker is sscbirrt's, so another planner
+  checks MuJoCo states through `is_valid`, one Python call per state (#322).
+- Geodude is checked against this release by commit and is not released.
+- Learned-policy execution, physical hardware, and teleoperation are not available
+  (M6 and M7).
+- The adapter protocols, the planner conformance kit, speculative planning,
+  `ssrobot.planning`, and `ssrobot.mujoco` are provisional, and the base-motion types are
+  deferred: a 0.x minor release may change them without deprecation.
 
 ## 0.1.2 — 2026-12-10
 

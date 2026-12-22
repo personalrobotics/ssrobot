@@ -1,6 +1,6 @@
 {
   "adapter": "sscbirrt",
-  "adapter_distribution": "ssrobot 0.1.2",
+  "adapter_distribution": "ssrobot 0.1.3rc1",
   "corpus": "0.4.0",
   "corpus_manifest_sha256": "1789f7bd700e5a6cc07d829190f1d16b161c5b3867fffb1c6816c2df9f6e947a",
   "floats": "the same bytes on one machine; last bits may differ across platforms",
