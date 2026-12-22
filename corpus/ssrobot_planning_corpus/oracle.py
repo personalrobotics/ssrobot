@@ -254,7 +254,7 @@ class Oracle:
         excluded = {frozenset((int(s) >> 16, int(s) & 0xFFFF)) for s in model.exclude_signature}
         parent_filter = not (model.opt.disableflags & mujoco.mjtDisableBit.mjDSBL_FILTERPARENT)
         weld = [int(w) for w in model.body_weldid]
-        pairs = []
+        pairs, rigid = [], []
         for g1, g2 in itertools.combinations(range(model.ngeom), 2):
             b1, b2 = int(model.geom_bodyid[g1]), int(model.geom_bodyid[g2])
             if not (
@@ -271,11 +271,14 @@ class Oracle:
             if frozenset((b1, b2)) in excluded or frozenset((b1, b2)) in allowed:
                 continue
             a1, a2 = anchor[b1], anchor[b2]
-            if a1 == a2:  # both still, or rigid relative to each other
-                continue
             names = sorted(str(mujoco.mj_id2name(model, _BODY, b) or b) for b in (b1, b2))
+            if a1 == a2:  # both still, or rigid relative to each other
+                if a1 >= 0:
+                    rigid.append(_Pair(g1, g2, "/".join(names), False))
+                continue
             pairs.append(_Pair(g1, g2, "/".join(names), a1 < 0 or a2 < 0))
         self._pairs = pairs
+        self._rigid = rigid
         self._regions = request.path_constraint
         self._region_frame = None if request.frame is None else self._frame(request.frame)
         self._continuous = [
@@ -351,6 +354,22 @@ class Oracle:
                 p.environment,
             )
             for p in self._pairs
+        ]
+
+    def rigid_separations(self, q: Sequence[float]) -> list[tuple[float, str]]:
+        """Each pair left out as rigid, two moving geoms with no group joint between
+        them, with its signed distance at ``q``: the same at every state of a motion."""
+        self.place(q)
+        return [
+            (
+                float(
+                    mujoco.mj_geomDistance(
+                        self._model, self._data, p.first, p.second, DISTANCE_HORIZON_M, None
+                    )
+                ),
+                p.name,
+            )
+            for p in self._rigid
         ]
 
     def goal_gap(self, q: Sequence[float]) -> float:

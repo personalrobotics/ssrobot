@@ -23,7 +23,8 @@ on macOS arm64 (components of order 1e-17, and one ulp).
 
 Every problem's start must be valid by the oracle, and its goal valid if the problem is
 feasible and in collision if it is not; a problem whose straight line is declared
-blocked must be, by what it names. Freezing fails otherwise.
+blocked must be, by what it names. No pair the oracle leaves out as rigid may overlap
+at a start, so leaving it out hides no collision. Freezing fails otherwise.
 
 A frozen corpus is immutable: a changed problem is a new corpus version, and its
 reports are generated again.
@@ -661,6 +662,15 @@ def _require_valid(
 
     start = findings(request.start)
     assert not {"collision", "limits"} & set(start.violations), (spec.id, start.report())
+    # The oracle leaves out pairs rigid relative to each other: their distance is the
+    # start's at every state, so one overlapping at the start would be a collision
+    # through every motion that no finding names.
+    overlapping = [
+        (pair, distance)
+        for distance, pair in oracle.rigid_separations(request.start)
+        if distance < -policy.distance_tolerance
+    ]
+    assert not overlapping, (spec.id, "rigid pairs overlap at the start", overlapping)
     goal = findings(spec.goal)
     if spec.expected == "feasible":
         assert not goal.violations, (spec.id, goal.report())

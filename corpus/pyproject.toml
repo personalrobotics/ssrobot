@@ -6,7 +6,7 @@
 # ssrobot itself.
 [project]
 name = "ssrobot-planning-corpus"
-version = "0.4.0"
+version = "0.4.0rc1"
 description = "Frozen planning problems, an independent oracle, and semantic reports for ssrobot planner adapters."
 requires-python = ">=3.11,<3.14"  # ompl 2.0.1, which ssompl needs, has wheels for cp311 to cp313
 # The corpus is MIT; its Geodude world carries the Robotiq 2F-140 (BSD-2-Clause) and UR5e
