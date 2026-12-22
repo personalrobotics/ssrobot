@@ -413,17 +413,19 @@ exactly that record:
 (`sscbirrt/`, `ssompl/`, `planner_adapter/`, each with its records), `planted.json`,
 `geodude-equivalence.json`, `ada-equivalence.json`, and the script and log that
 generated them,
-[`20261222T021556Z-corpus-reports.sh`](reports/0.4.0/20261222T021556Z-corpus-reports.sh)
+[`20261222T161029Z-corpus-reports.sh`](reports/0.4.0/20261222T161029Z-corpus-reports.sh)
 and its `.log`. They were generated on Linux x86-64 with Python 3.13 from a clean
-checkout of `683b3b0`, ssrobot 0.1.3rc1, and the wheels built from it. The script
+checkout of `606e604`, ssrobot 0.1.3, and the wheels built from it. The script
 captured Geodude's and ADA's worlds again and found the committed bytes, ran both
 equivalence checks, ran every adapter and the planted matrix twice, and the two runs
 were byte-identical but for `environment.json`. Every run verifies, the crosscheck agrees, and the corpus rebuilds
 from its sources to the same bytes. Last, it compared each run with the reports
-committed at `2a75ec0`, made with ssrobot 0.1.2: the stored results and commands,
+committed at `a71deac`, made with ssrobot 0.1.3rc1 and, for sscbirrt, the fix for
+ssrobot#338: the stored results and commands,
 `planted.json` and both equivalence results are the same bytes, and so are every
 `semantic.json` and `report.json` but for sscbirrt's `adapter_distribution`, which names
-the ssrobot that carries the adapter. Those reports, of report schema 2, were themselves
+the ssrobot that carries the adapter. Before that fix, the reports at `2a75ec0`, made
+with ssrobot 0.1.2, were checked the same way. Those reports, of report schema 2, were themselves
 compared with schema 1's, committed at `7fd4117`: every verdict was the same, and only
 the findings' pair fields differed. Where schema 1's worst pair is still checked it is
 now the closest environment pair, at the same distance, in all 259 such findings; in the
@@ -493,8 +495,7 @@ preparation accepted it; in seed 4 the trajectory left by 1.02 mrad and preparat
 refused it. ssrobot's `CBiRRT` now plans against the region narrowed by twice that
 tolerance and validates against the original exactly, and all five motions are
 correct. Their
-records, and the summary, are the only ones that changed; they were regenerated on
-Linux from a clean checkout of the fix.
+records, and the summary, are the only ones that changed.
 
 ### What repeats where
 

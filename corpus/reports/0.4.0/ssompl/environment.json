@@ -3,92 +3,92 @@
   "corpus": "0.4.0",
   "corpus_manifest_sha256": "1789f7bd700e5a6cc07d829190f1d16b161c5b3867fffb1c6816c2df9f6e947a",
   "cpu_count": 64,
-  "cpu_s": 19.267215999999998,
+  "cpu_s": 19.170791,
   "distributions": {
     "ssrobot": {
-      "installed_from": "file:///home/siddh/code/ssrobot/runs/20261222T021556Z-corpus-reports/dist/ssrobot-0.1.3rc1-py3-none-any.whl",
-      "record_sha256": "ac066e46812723638a00f8b3b1c33206b8d3114911330033289daa761c4e723c",
+      "installed_from": "file:///home/siddh/code/ssrobot/runs/20261222T161029Z-corpus/dist/ssrobot-0.1.3-py3-none-any.whl",
+      "record_sha256": "0506323ee5fcd609e68b204e4f7a46f40a333f93204f33b5758658da01c0793c",
       "wheel_sha256": null
     },
     "ssrobot-planning-corpus": {
-      "installed_from": "file:///home/siddh/code/ssrobot/runs/20261222T021556Z-corpus-reports/dist/ssrobot_planning_corpus-0.4.0-py3-none-any.whl",
-      "record_sha256": "9cfc978581e6db33869d680931a2e2b4dd405798aebda7d6d3050c93811d1312",
+      "installed_from": "file:///home/siddh/code/ssrobot/runs/20261222T161029Z-corpus/dist/ssrobot_planning_corpus-0.4.0rc1-py3-none-any.whl",
+      "record_sha256": "8c7c79b9a34062040b19b693cd982998456c120e5d4ca4b2c148e8193804071e",
       "wheel_sha256": null
     }
   },
   "nondeterministic": true,
   "note": "Times and memory are of this machine and this run: never portable correctness claims, and comparable only on one host.",
-  "peak_rss": 686528,
+  "peak_rss": 729184,
   "peak_rss_unit": "KiB",
   "platform": "Linux-7.0.0-38-generic-x86_64-with-glibc2.39",
   "python": "3.13.3 (main, May 30 2025, 05:38:56) [Clang 20.1.4 ]",
   "records": [
     {
-      "planning_cpu_s": 0.024235000000000895,
-      "planning_wall_s": 0.024274476803839207,
+      "planning_cpu_s": 0.02433500000000066,
+      "planning_wall_s": 0.02436159085482359,
       "problem": "dev-allowed-contact",
       "seed": 0,
       "time_budget_s": 10.0
     },
     {
-      "planning_cpu_s": 0.006033000000000399,
-      "planning_wall_s": 0.0060348231345415115,
+      "planning_cpu_s": 0.0059920000000008855,
+      "planning_wall_s": 0.0059927087277174,
       "problem": "dev-allowed-contact",
       "seed": 1,
       "time_budget_s": 10.0
     },
     {
-      "planning_cpu_s": 0.005723999999998952,
-      "planning_wall_s": 0.005725177004933357,
+      "planning_cpu_s": 0.0057600000000004314,
+      "planning_wall_s": 0.005761408247053623,
       "problem": "dev-allowed-contact",
       "seed": 2,
       "time_budget_s": 10.0
     },
     {
-      "planning_cpu_s": 0.011252999999999957,
-      "planning_wall_s": 0.011254288256168365,
+      "planning_cpu_s": 0.01126399999999883,
+      "planning_wall_s": 0.011264650151133537,
       "problem": "dev-allowed-contact",
       "seed": 3,
       "time_budget_s": 10.0
     },
     {
-      "planning_cpu_s": 0.012044999999998751,
-      "planning_wall_s": 0.01204604096710682,
+      "planning_cpu_s": 0.012012000000000356,
+      "planning_wall_s": 0.012013599276542664,
       "problem": "dev-allowed-contact",
       "seed": 4,
       "time_budget_s": 10.0
     },
     {
-      "planning_cpu_s": 0.0707229999999992,
-      "planning_wall_s": 0.07083818130195141,
+      "planning_cpu_s": 0.06813600000000086,
+      "planning_wall_s": 0.06817483529448509,
       "problem": "dev-clutter",
       "seed": 0,
       "time_budget_s": 10.0
     },
     {
-      "planning_cpu_s": 0.03665699999999994,
-      "planning_wall_s": 0.036663975566625595,
+      "planning_cpu_s": 0.036590999999999596,
+      "planning_wall_s": 0.03659660182893276,
       "problem": "dev-clutter",
       "seed": 1,
       "time_budget_s": 10.0
     },
     {
-      "planning_cpu_s": 0.06138200000000005,
-      "planning_wall_s": 0.06138805113732815,
+      "planning_cpu_s": 0.06064399999999992,
+      "planning_wall_s": 0.060649276711046696,
       "problem": "dev-clutter",
       "seed": 2,
       "time_budget_s": 10.0
     },
     {
-      "planning_cpu_s": 0.06220599999999976,
-      "planning_wall_s": 0.06223130226135254,
+      "planning_cpu_s": 0.06097100000000033,
+      "planning_wall_s": 0.06098350137472153,
       "problem": "dev-clutter",
       "seed": 3,
       "time_budget_s": 10.0
     },
     {
-      "planning_cpu_s": 0.03207300000000046,
-      "planning_wall_s": 0.032094672322273254,
+      "planning_cpu_s": 0.033191999999999666,
+      "planning_wall_s": 0.03318119794130325,
       "problem": "dev-clutter",
       "seed": 4,
       "time_budget_s": 10.0
@@ -129,141 +129,141 @@
       "time_budget_s": 10.0
     },
     {
-      "planning_cpu_s": 0.01333100000000087,
-      "planning_wall_s": 0.013366300612688065,
+      "planning_cpu_s": 0.011870999999999299,
+      "planning_wall_s": 0.011889932677149773,
       "problem": "dev-continuous-joint",
       "seed": 0,
       "time_budget_s": 10.0
     },
     {
-      "planning_cpu_s": 0.005592000000000041,
-      "planning_wall_s": 0.0055976854637265205,
+      "planning_cpu_s": 0.004946999999999591,
+      "planning_wall_s": 0.004948324523866177,
       "problem": "dev-continuous-joint",
       "seed": 1,
       "time_budget_s": 10.0
     },
     {
-      "planning_cpu_s": 0.029105999999998744,
-      "planning_wall_s": 0.02910683862864971,
+      "planning_cpu_s": 0.025843999999999312,
+      "planning_wall_s": 0.025844614952802658,
       "problem": "dev-continuous-joint",
       "seed": 2,
       "time_budget_s": 10.0
     },
     {
-      "planning_cpu_s": 0.008978000000000819,
-      "planning_wall_s": 0.008979400619864464,
+      "planning_cpu_s": 0.008964999999998113,
+      "planning_wall_s": 0.00896531529724598,
       "problem": "dev-continuous-joint",
       "seed": 3,
       "time_budget_s": 10.0
     },
     {
-      "planning_cpu_s": 0.036884999999999835,
-      "planning_wall_s": 0.03688663151115179,
+      "planning_cpu_s": 0.036749000000000365,
+      "planning_wall_s": 0.036749291233718395,
       "problem": "dev-continuous-joint",
       "seed": 4,
       "time_budget_s": 10.0
     },
     {
-      "planning_cpu_s": 0.056958999999999094,
-      "planning_wall_s": 0.05696341395378113,
+      "planning_cpu_s": 0.05638900000000113,
+      "planning_wall_s": 0.05639267526566982,
       "problem": "dev-free-space",
       "seed": 0,
       "time_budget_s": 10.0
     },
     {
-      "planning_cpu_s": 0.014145999999998438,
-      "planning_wall_s": 0.014152775518596172,
+      "planning_cpu_s": 0.013991000000000753,
+      "planning_wall_s": 0.013994022272527218,
       "problem": "dev-free-space",
       "seed": 1,
       "time_budget_s": 10.0
     },
     {
-      "planning_cpu_s": 0.0224650000000004,
-      "planning_wall_s": 0.022485061548650265,
+      "planning_cpu_s": 0.02151300000000056,
+      "planning_wall_s": 0.02151364926248789,
       "problem": "dev-free-space",
       "seed": 2,
       "time_budget_s": 10.0
     },
     {
-      "planning_cpu_s": 0.026961000000000013,
-      "planning_wall_s": 0.02696898765861988,
+      "planning_cpu_s": 0.026073000000000235,
+      "planning_wall_s": 0.026075823232531548,
       "problem": "dev-free-space",
       "seed": 3,
       "time_budget_s": 10.0
     },
     {
-      "planning_cpu_s": 0.010232999999999493,
-      "planning_wall_s": 0.010246369987726212,
+      "planning_cpu_s": 0.009864000000000317,
+      "planning_wall_s": 0.009866764768958092,
       "problem": "dev-free-space",
       "seed": 4,
       "time_budget_s": 10.0
     },
     {
-      "planning_cpu_s": 0.07063400000000009,
-      "planning_wall_s": 0.07064729370176792,
+      "planning_cpu_s": 0.06494400000000056,
+      "planning_wall_s": 0.06496050301939249,
       "problem": "dev-held-object",
       "seed": 0,
       "time_budget_s": 10.0
     },
     {
-      "planning_cpu_s": 0.01635899999999957,
-      "planning_wall_s": 0.016375936567783356,
+      "planning_cpu_s": 0.016487999999998948,
+      "planning_wall_s": 0.016491995193064213,
       "problem": "dev-held-object",
       "seed": 1,
       "time_budget_s": 10.0
     },
     {
-      "planning_cpu_s": 0.02472399999999908,
-      "planning_wall_s": 0.024743353947997093,
+      "planning_cpu_s": 0.024701000000000306,
+      "planning_wall_s": 0.024707010947167873,
       "problem": "dev-held-object",
       "seed": 2,
       "time_budget_s": 10.0
     },
     {
-      "planning_cpu_s": 0.029960000000000875,
-      "planning_wall_s": 0.029972223564982414,
+      "planning_cpu_s": 0.030038999999998595,
+      "planning_wall_s": 0.030043169856071472,
       "problem": "dev-held-object",
       "seed": 3,
       "time_budget_s": 10.0
     },
     {
-      "planning_cpu_s": 0.011711000000000027,
-      "planning_wall_s": 0.011725347489118576,
+      "planning_cpu_s": 0.01148900000000097,
+      "planning_wall_s": 0.011492873542010784,
       "problem": "dev-held-object",
       "seed": 4,
       "time_budget_s": 10.0
     },
     {
-      "planning_cpu_s": 0.000982999999999734,
-      "planning_wall_s": 0.0010132063180208206,
+      "planning_cpu_s": 0.0009480000000010591,
+      "planning_wall_s": 0.0009538866579532623,
       "problem": "dev-infeasible",
       "seed": 0,
       "time_budget_s": 10.0
     },
     {
-      "planning_cpu_s": 0.0007789999999996411,
-      "planning_wall_s": 0.0007786229252815247,
+      "planning_cpu_s": 0.0007120000000000459,
+      "planning_wall_s": 0.0007110713049769402,
       "problem": "dev-infeasible",
       "seed": 1,
       "time_budget_s": 10.0
     },
     {
-      "planning_cpu_s": 0.0007549999999998391,
-      "planning_wall_s": 0.0007542464882135391,
+      "planning_cpu_s": 0.0007079999999994868,
+      "planning_wall_s": 0.0007075667381286621,
       "problem": "dev-infeasible",
       "seed": 2,
       "time_budget_s": 10.0
     },
     {
-      "planning_cpu_s": 0.0007609999999989014,
-      "planning_wall_s": 0.0007599350064992905,
+      "planning_cpu_s": 0.0006810000000001537,
+      "planning_wall_s": 0.0006915517151355743,
       "problem": "dev-infeasible",
       "seed": 3,
       "time_budget_s": 10.0
     },
     {
-      "planning_cpu_s": 0.0007669999999997401,
-      "planning_wall_s": 0.000766044482588768,
+      "planning_cpu_s": 0.0006810000000001537,
+      "planning_wall_s": 0.000680314376950264,
       "problem": "dev-infeasible",
       "seed": 4,
       "time_budget_s": 10.0
@@ -304,211 +304,211 @@
       "time_budget_s": 30.0
     },
     {
-      "planning_cpu_s": 0.006489000000000189,
-      "planning_wall_s": 0.006520706228911877,
+      "planning_cpu_s": 0.005891000000000091,
+      "planning_wall_s": 0.005921090953052044,
       "problem": "eval-ada-continuous-joint",
       "seed": 0,
       "time_budget_s": 10.0
     },
     {
-      "planning_cpu_s": 0.00726099999999974,
-      "planning_wall_s": 0.0072820717468857765,
+      "planning_cpu_s": 0.0073910000000001475,
+      "planning_wall_s": 0.007423212751746178,
       "problem": "eval-ada-continuous-joint",
       "seed": 1,
       "time_budget_s": 10.0
     },
     {
-      "planning_cpu_s": 0.007149000000000072,
-      "planning_wall_s": 0.007176553830504417,
+      "planning_cpu_s": 0.007119999999998683,
+      "planning_wall_s": 0.007126566953957081,
       "problem": "eval-ada-continuous-joint",
       "seed": 2,
       "time_budget_s": 10.0
     },
     {
-      "planning_cpu_s": 0.008053999999999562,
-      "planning_wall_s": 0.008073956705629826,
+      "planning_cpu_s": 0.00835499999999989,
+      "planning_wall_s": 0.008360515348613262,
       "problem": "eval-ada-continuous-joint",
       "seed": 3,
       "time_budget_s": 10.0
     },
     {
-      "planning_cpu_s": 0.008150000000000546,
-      "planning_wall_s": 0.008173025213181973,
+      "planning_cpu_s": 0.008382000000001,
+      "planning_wall_s": 0.008390089496970177,
       "problem": "eval-ada-continuous-joint",
       "seed": 4,
       "time_budget_s": 10.0
     },
     {
-      "planning_cpu_s": 0.023422999999999305,
-      "planning_wall_s": 0.023449765518307686,
+      "planning_cpu_s": 0.02474699999999963,
+      "planning_wall_s": 0.024754652753472328,
       "problem": "eval-allowed-contact",
       "seed": 0,
       "time_budget_s": 10.0
     },
     {
-      "planning_cpu_s": 0.0064259999999976,
-      "planning_wall_s": 0.006427775137126446,
+      "planning_cpu_s": 0.006624999999999659,
+      "planning_wall_s": 0.006627224385738373,
       "problem": "eval-allowed-contact",
       "seed": 1,
       "time_budget_s": 10.0
     },
     {
-      "planning_cpu_s": 0.005827000000000027,
-      "planning_wall_s": 0.005829012952744961,
+      "planning_cpu_s": 0.006152000000000157,
+      "planning_wall_s": 0.006153259426355362,
       "problem": "eval-allowed-contact",
       "seed": 2,
       "time_budget_s": 10.0
     },
     {
-      "planning_cpu_s": 0.012194000000000926,
-      "planning_wall_s": 0.012195335701107979,
+      "planning_cpu_s": 0.01282899999999998,
+      "planning_wall_s": 0.012829798273742199,
       "problem": "eval-allowed-contact",
       "seed": 3,
       "time_budget_s": 10.0
     },
     {
-      "planning_cpu_s": 0.012404000000000082,
-      "planning_wall_s": 0.012405142188072205,
+      "planning_cpu_s": 0.012375000000000469,
+      "planning_wall_s": 0.0123769361525774,
       "problem": "eval-allowed-contact",
       "seed": 4,
       "time_budget_s": 10.0
     },
     {
-      "planning_cpu_s": 0.028443000000001106,
-      "planning_wall_s": 0.02845071069896221,
+      "planning_cpu_s": 0.026365000000000194,
+      "planning_wall_s": 0.026367442682385445,
       "problem": "eval-free-space",
       "seed": 0,
       "time_budget_s": 10.0
     },
     {
-      "planning_cpu_s": 0.009329999999998506,
-      "planning_wall_s": 0.009335286915302277,
+      "planning_cpu_s": 0.00923999999999836,
+      "planning_wall_s": 0.009242272935807705,
       "problem": "eval-free-space",
       "seed": 1,
       "time_budget_s": 10.0
     },
     {
-      "planning_cpu_s": 0.010977000000000459,
-      "planning_wall_s": 0.010977991856634617,
+      "planning_cpu_s": 0.010883999999999006,
+      "planning_wall_s": 0.010885067284107208,
       "problem": "eval-free-space",
       "seed": 2,
       "time_budget_s": 10.0
     },
     {
-      "planning_cpu_s": 0.01623700000000028,
-      "planning_wall_s": 0.016254622489213943,
+      "planning_cpu_s": 0.014158000000001891,
+      "planning_wall_s": 0.014160542748868465,
       "problem": "eval-free-space",
       "seed": 3,
       "time_budget_s": 10.0
     },
     {
-      "planning_cpu_s": 0.04538399999999854,
-      "planning_wall_s": 0.04539256822317839,
+      "planning_cpu_s": 0.047892000000000934,
+      "planning_wall_s": 0.047909884713590145,
       "problem": "eval-free-space",
       "seed": 4,
       "time_budget_s": 10.0
     },
     {
-      "planning_cpu_s": 0.21196600000000032,
-      "planning_wall_s": 0.21197522152215242,
+      "planning_cpu_s": 0.20596500000000262,
+      "planning_wall_s": 0.20607304759323597,
       "problem": "eval-geodude-clutter",
       "seed": 0,
       "time_budget_s": 10.0
     },
     {
-      "planning_cpu_s": 0.2396400000000014,
-      "planning_wall_s": 0.23967914655804634,
+      "planning_cpu_s": 0.23954000000000164,
+      "planning_wall_s": 0.23959388863295317,
       "problem": "eval-geodude-clutter",
       "seed": 1,
       "time_budget_s": 10.0
     },
     {
-      "planning_cpu_s": 0.15378500000000273,
-      "planning_wall_s": 0.1538192518055439,
+      "planning_cpu_s": 0.1528710000000011,
+      "planning_wall_s": 0.15289272274821997,
       "problem": "eval-geodude-clutter",
       "seed": 2,
       "time_budget_s": 10.0
     },
     {
-      "planning_cpu_s": 0.2392759999999967,
-      "planning_wall_s": 0.23928576335310936,
+      "planning_cpu_s": 0.23930600000000268,
+      "planning_wall_s": 0.23933409806340933,
       "problem": "eval-geodude-clutter",
       "seed": 3,
       "time_budget_s": 10.0
     },
     {
-      "planning_cpu_s": 0.303681000000001,
-      "planning_wall_s": 0.3037140378728509,
+      "planning_cpu_s": 0.30202600000000146,
+      "planning_wall_s": 0.3020417271181941,
       "problem": "eval-geodude-clutter",
       "seed": 4,
       "time_budget_s": 10.0
     },
     {
-      "planning_cpu_s": 0.2667619999999964,
-      "planning_wall_s": 0.26679721008986235,
+      "planning_cpu_s": 0.2612400000000008,
+      "planning_wall_s": 0.2613813327625394,
       "problem": "eval-geodude-held-object",
       "seed": 0,
       "time_budget_s": 10.0
     },
     {
-      "planning_cpu_s": 0.1812189999999987,
-      "planning_wall_s": 0.1812449572607875,
+      "planning_cpu_s": 0.18049500000000052,
+      "planning_wall_s": 0.18052220810204744,
       "problem": "eval-geodude-held-object",
       "seed": 1,
       "time_budget_s": 10.0
     },
     {
-      "planning_cpu_s": 0.14190500000000128,
-      "planning_wall_s": 0.1419516084715724,
+      "planning_cpu_s": 0.14069999999999894,
+      "planning_wall_s": 0.1407421687617898,
       "problem": "eval-geodude-held-object",
       "seed": 2,
       "time_budget_s": 10.0
     },
     {
-      "planning_cpu_s": 0.1503949999999996,
-      "planning_wall_s": 0.1504000574350357,
+      "planning_cpu_s": 0.1499640000000042,
+      "planning_wall_s": 0.14999736193567514,
       "problem": "eval-geodude-held-object",
       "seed": 3,
       "time_budget_s": 10.0
     },
     {
-      "planning_cpu_s": 0.7605770000000014,
-      "planning_wall_s": 0.7606648206710815,
+      "planning_cpu_s": 0.761217000000002,
+      "planning_wall_s": 0.7613605875521898,
       "problem": "eval-geodude-held-object",
       "seed": 4,
       "time_budget_s": 10.0
     },
     {
-      "planning_cpu_s": 0.0012809999999987554,
-      "planning_wall_s": 0.0013136789202690125,
+      "planning_cpu_s": 0.0012360000000022353,
+      "planning_wall_s": 0.0012690015137195587,
       "problem": "eval-geodude-infeasible",
       "seed": 0,
       "time_budget_s": 10.0
     },
     {
-      "planning_cpu_s": 0.0008969999999983713,
-      "planning_wall_s": 0.000895659439265728,
+      "planning_cpu_s": 0.0009039999999984616,
+      "planning_wall_s": 0.0009086383506655693,
       "problem": "eval-geodude-infeasible",
       "seed": 1,
       "time_budget_s": 10.0
     },
     {
-      "planning_cpu_s": 0.0008829999999981908,
-      "planning_wall_s": 0.0008817389607429504,
+      "planning_cpu_s": 0.0008639999999999759,
+      "planning_wall_s": 0.0008638808503746986,
       "problem": "eval-geodude-infeasible",
       "seed": 2,
       "time_budget_s": 10.0
     },
     {
-      "planning_cpu_s": 0.0008890000000008058,
-      "planning_wall_s": 0.0008881781250238419,
+      "planning_cpu_s": 0.0008769999999991285,
+      "planning_wall_s": 0.0008770814165472984,
       "problem": "eval-geodude-infeasible",
       "seed": 3,
       "time_budget_s": 10.0
     },
     {
-      "planning_cpu_s": 0.0008809999999996876,
-      "planning_wall_s": 0.0008797943592071533,
+      "planning_cpu_s": 0.0008479999999977395,
+      "planning_wall_s": 0.000846516340970993,
       "problem": "eval-geodude-infeasible",
       "seed": 4,
       "time_budget_s": 10.0
@@ -531,9 +531,9 @@
     "sscbirrt": "4.0.0",
     "ssik": "8.2.0",
     "ssompl": "0.1.0",
-    "ssrobot": "0.1.3rc1",
-    "ssrobot-planning-corpus": "0.4.0",
+    "ssrobot": "0.1.3",
+    "ssrobot-planning-corpus": "0.4.0rc1",
     "sstsr": "4.5.0"
   },
-  "wall_s": 18.999674725346267
+  "wall_s": 18.89941801317036
 }

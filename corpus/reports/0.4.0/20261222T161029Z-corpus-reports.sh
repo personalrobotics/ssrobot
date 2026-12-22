@@ -1,19 +1,19 @@
 #!/usr/bin/env bash
-# The planning corpus's reports (ssrobot#262) on Linux, regenerated for ssrobot 0.1.3rc1
+# The planning corpus's reports (ssrobot#262) on Linux, regenerated for ssrobot 0.1.3
 # from a clean checkout of one commit and the wheels built from it: Geodude's and ADA's
 # worlds captured again and compared, and each checked against its original world; each
 # reference adapter and the planted matrix, twice; then verify, crosscheck, and the corpus
 # rebuilt from its sources. Last, each run is compared with the reports committed at
-# `previous`, made by the same corpus and report schema with ssrobot 0.1.2: the stored
+# `previous`, made by the same corpus and report schema with ssrobot 0.1.3rc1: the stored
 # results and commands, planted.json and both equivalence results must be the same bytes;
 # in semantic.json and report.json every verdict, record and summary must be the same,
 # and the only header field that may differ is sscbirrt's adapter_distribution, from
-# ssrobot 0.1.2 to the installed ssrobot; with that field restored, each file must be the
+# ssrobot 0.1.3rc1 to the installed ssrobot; with that field restored, each file must be the
 # same bytes.
 # Usage: corpus-reports.sh COMMIT OUTDIR
 set -euo pipefail
 commit=$1; out=$2
-previous=2a75ec044d0c9ac0006672b10dc16337776bf764
+previous=a71deac7fa629992a02899b4ba9f91daa9a5df11
 version=0.4.0
 geodude=88fe6b330fc683d1548dfd133dec7214e361a3c7
 ada_assets=fe6e46b26d2cac7943b08be549454e598b06f91e
@@ -99,8 +99,8 @@ for name in ("semantic.json", "report.json"):
     header = sorted(k for k in a.keys() | b.keys() if a.get(k) != b.get(k))
     if adapter == "sscbirrt":
         expected = ["adapter_distribution"]
-        assert (a["adapter_distribution"], b["adapter_distribution"]) == ("ssrobot 0.1.2", installed), (a["adapter_distribution"], b["adapter_distribution"])
-        old_field = b'"adapter_distribution": "ssrobot 0.1.2"'
+        assert (a["adapter_distribution"], b["adapter_distribution"]) == ("ssrobot 0.1.3rc1", installed), (a["adapter_distribution"], b["adapter_distribution"])
+        old_field = b'"adapter_distribution": "ssrobot 0.1.3rc1"'
         new_field = f'"adapter_distribution": "{installed}"'.encode()
         assert raw_a.count(old_field) == 1 and raw_b.count(new_field) == 1, (adapter, name)
         restored = raw_b.replace(new_field, old_field)
