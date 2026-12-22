@@ -346,11 +346,13 @@ jobs:
           mkdir -p "$out"
           uv pip freeze --python "$GITHUB_WORKSPACE/clean-corpus" > "$out/environment.txt"
           for adapter in sscbirrt ssompl planner_adapter; do $corpus verify "$reports/$adapter"; done
-          $corpus check "$reports/sscbirrt" --adapter sscbirrt
-          $corpus check "$reports/ssompl" --adapter ssompl
+          # Each adapter's run is kept as an artifact before the check, so a check that
+          # fails can be read from what this machine regenerated.
           $corpus run --adapter sscbirrt --out "$out/sscbirrt"
           $corpus run --adapter ssompl --out "$out/ssompl"
           $corpus run --adapter planner_adapter:make --processor rest_to_rest --out "$out/planner_adapter"
+          $corpus check "$reports/sscbirrt" --adapter sscbirrt
+          $corpus check "$reports/ssompl" --adapter ssompl
           $corpus planted --out "$out/planted"
           $corpus crosscheck
           (cd "$GITHUB_WORKSPACE" && clean-corpus/bin/python -P corpus/tools/freeze.py --check)

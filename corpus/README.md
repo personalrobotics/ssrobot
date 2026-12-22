@@ -453,7 +453,7 @@ Verdicts per problem, over seeds 0 to 4:
 | `eval-geodude-clutter` | 5 correct | 5 correct | 5 incomplete (`timeout`) |
 | `eval-geodude-held-object` | 3 correct, 2 incorrect | 5 correct | 5 incomplete (`timeout`) |
 | `eval-geodude-infeasible` | 5 correct failures (`infeasible`) | 5 correct failures (`infeasible`) | 5 correct failures (`infeasible`) |
-| `eval-ada-constrained-cartesian` | 3 correct, 2 incorrect | 5 unsupported (`unsupported_constraint`) | 5 unsupported (`unsupported_constraint`) |
+| `eval-ada-constrained-cartesian` | 5 correct | 5 unsupported (`unsupported_constraint`) | 5 unsupported (`unsupported_constraint`) |
 | `eval-ada-continuous-joint` | 5 correct | 5 correct | 5 incomplete (`timeout`) |
 
 The example adapter tries one straight line, so it times out wherever the line is
@@ -463,7 +463,8 @@ and ssompl end their motions a turn short of the goal's raw value, 1 rad from th
 as the goal's definition allows. Every record but `eval-geodude-held-object`'s is the
 same as in corpus 0.3.0's reports; only each report's corpus version, manifest sha256
 and summary changed. On that problem the example adapter, which solved 0.3.0's free
-line, now times out.
+line, now times out. sscbirrt's `eval-ada-constrained-cartesian` records were made
+again after ssrobot#338, below.
 
 sscbirrt's three ur5_like incorrect records are real. Each is a success whose own
 validation reports say valid, but whose motion the oracle finds inside the 5 mm
@@ -482,16 +483,18 @@ path, which its reports call valid, takes the right gripper's left follower 5.6 
 and 7.4 mm; the problem keeps no clearance. Preparation refuses both
 (`compiled_motion`). Its three correct motions come no closer to the bin than 0.6 mm.
 
-ADA's constrained problem adds two, also real and of the same kind: motions sscbirrt's
-reports call valid that the oracle finds just outside the path constraint, by more
-than its 1 mrad `region_slack`. sscbirrt projects onto the region within its own
-`membership_tolerance` of 1e-3 and checks states 0.05 apart; each of its five paths runs
-along the region's edge, 0.69 to 1.10 mrad outside it at the oracle's finer samples, and
-three motions stay within the slack throughout. In seed 2 the path leaves the region by
-1.10 mrad;
-its timed trajectory and the prepared command stay within 0.85 mrad, and preparation
-accepts it. In seed 4 the path keeps 0.69 mrad and the trajectory leaves by 1.02 mrad;
-preparation refuses it (`compiled_motion`), so it could not have executed.
+ADA's constrained problem had two more, also real and of the same kind, until
+ssrobot#338 fixed them: motions sscbirrt's reports called valid that the oracle found
+just outside the path constraint, by more than its 1 mrad `region_slack`. sscbirrt
+counts a state within its `membership_tolerance` (1e-3) of a region as inside it, so
+each of its five paths ran along the region's edge, 0.69 to 1.10 mrad outside it at the
+oracle's finer samples. In seed 2 the prepared command stayed within 0.85 mrad and
+preparation accepted it; in seed 4 the trajectory left by 1.02 mrad and preparation
+refused it. ssrobot's `CBiRRT` now plans against the region narrowed by twice that
+tolerance and validates against the original exactly, and all five motions are
+correct. Their
+records, and the summary, are the only ones that changed; they were regenerated on
+Linux from a clean checkout of the fix.
 
 ### What repeats where
 

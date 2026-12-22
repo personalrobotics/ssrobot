@@ -778,7 +778,7 @@ def concise(package: Any, spec: dict[str, Any], keyframe: str | None, out: Path)
         planner = CBiRRT.from_package(package, name)
         arm = ctx.manipulator(name)
         goal = OffsetGoal(
-            direction=UP, distance=0.05, position_tolerance=1e-3, rotation_tolerance=1e-2
+            direction=UP, distance=0.05, position_tolerance=3e-3, rotation_tolerance=1e-2
         )
         explicit = arm.request(goal, snapshot=ctx.snapshot())
         record["omitted_equals_explicit"] = arm.request(goal) == explicit
