@@ -1,19 +1,19 @@
 #!/usr/bin/env bash
-# The planning corpus's reports (ssrobot#262, #332) on Linux, from a clean checkout of one
-# commit and the wheels built from it: Geodude's and ADA's worlds captured again and
-# compared, and each checked against its original world; each reference adapter and the
-# planted matrix, twice; then verify, crosscheck, and the corpus rebuilt from its sources.
-# Last, each run is compared with the reports committed at `previous`, made by the same
-# corpus with report schema 1: the stored results and commands, planted.json and both
-# equivalence results must be the same bytes; every record's verdict must be the same,
-# and semantic.json the same but for its header's schema_version; report.json's records
-# the same but for the findings' pair fields, where schema 1's worst pair, unless the
-# oracle now leaves it out as rigid, must be schema 2's closest environment or self pair
-# at the same distance.
+# The planning corpus's reports (ssrobot#262) on Linux, regenerated for ssrobot 0.1.3rc1
+# from a clean checkout of one commit and the wheels built from it: Geodude's and ADA's
+# worlds captured again and compared, and each checked against its original world; each
+# reference adapter and the planted matrix, twice; then verify, crosscheck, and the corpus
+# rebuilt from its sources. Last, each run is compared with the reports committed at
+# `previous`, made by the same corpus and report schema with ssrobot 0.1.2: the stored
+# results and commands, planted.json and both equivalence results must be the same bytes;
+# in semantic.json and report.json every verdict, record and summary must be the same,
+# and the only header field that may differ is sscbirrt's adapter_distribution, from
+# ssrobot 0.1.2 to the installed ssrobot; with that field restored, each file must be the
+# same bytes.
 # Usage: corpus-reports.sh COMMIT OUTDIR
 set -euo pipefail
 commit=$1; out=$2
-previous=7fd41171cbffadb1a1ed89a3c21f203ff738b47f
+previous=2a75ec044d0c9ac0006672b10dc16337776bf764
 version=0.4.0
 geodude=88fe6b330fc683d1548dfd133dec7214e361a3c7
 ada_assets=fe6e46b26d2cac7943b08be549454e598b06f91e
@@ -87,48 +87,32 @@ for a in sscbirrt ssompl planner_adapter; do
   diff -r "$old/$a/records" "runs-1/$a/records"; echo "$a records: the same bytes"
   env/bin/python -P - "$old/$a" "runs-1/$a" "$a" <<'PY'
 import json, sys
-from collections import Counter
-from ssrobot_planning_corpus._corpus import read_corpus
-from ssrobot_planning_corpus.oracle import oracle_for
+from importlib.metadata import version
 
 old_dir, new_dir, adapter = sys.argv[1:]
-load = lambda d, n: json.load(open(f"{d}/{n}"))
-corpus = read_corpus()
-kinds = {p: {q.name: q.environment for q in oracle_for(corpus.problem(p))._pairs} for p in corpus.problems}
-OLD = ("worst_collision_pair", "worst_collision_distance_m", "worst_collision_margin_m")
-NEW = ("environment_pair", "environment_distance_m", "self_pair", "self_distance_m")
-
-a, b = load(old_dir, "semantic.json"), load(new_dir, "semantic.json")
-assert [r["verdict"] for r in a["records"]] == [r["verdict"] for r in b["records"]], adapter
-assert a["records"] == b["records"] and a["summary"] == b["summary"], adapter
-header = sorted(k for k in a.keys() | b.keys() if k != "records" and a.get(k) != b.get(k))
-assert header == ["schema_version"] and (a["schema_version"], b["schema_version"]) == (1, 2), header
-print(f"{adapter} semantic.json: all {len(b['records'])} verdicts and records the same; header fields that differ: {header}")
-
-a, b = load(old_dir, "report.json"), load(new_dir, "report.json")
-header = sorted(k for k in a.keys() | b.keys() if k != "records" and a.get(k) != b.get(k))
-assert header == ["schema_version"], header
-assert len(a["records"]) == len(b["records"])
-tally = Counter()
-for x, y in zip(a["records"], b["records"], strict=True):
-    assert x["verdict"] == y["verdict"], (adapter, x["problem"], x["seed"])
-    for part in ("path", "trajectory", "command"):
-        f, g = x["oracle"][part], y["oracle"][part]
-        if f is None:
-            assert g is None
-            continue
-        assert {k: v for k, v in f.items() if k not in OLD} == {k: v for k, v in g.items() if k not in NEW}
-        pair, distance = f["worst_collision_pair"], f["worst_collision_distance_m"]
-        kind = kinds[x["problem"]].get(pair)
-        if kind is None:
-            tally["schema 1's worst pair now left out as rigid"] += 1
-            continue
-        side = "environment" if kind else "self"
-        assert g[f"{side}_distance_m"] == distance, (adapter, x["problem"], x["seed"], part, f, g)
-        tally[f"schema 1's worst pair is the closest {side} pair" + ("" if g[f"{side}_pair"] == pair else ", tied with another")] += 1
-    strip = lambda r: {k: v for k, v in r.items() if k != "oracle"}
-    assert strip(x) == strip(y), (adapter, x["problem"], x["seed"])
-print(f"{adapter} report.json: all {len(b['records'])} verdicts the same, records the same but for the pair fields; header fields that differ: {header}; findings: {dict(sorted(tally.items()))}")
+installed = f"ssrobot {version('ssrobot')}"
+for name in ("semantic.json", "report.json"):
+    raw_a, raw_b = (open(f"{d}/{name}", "rb").read() for d in (old_dir, new_dir))
+    a, b = json.loads(raw_a), json.loads(raw_b)
+    assert [r["verdict"] for r in a["records"]] == [r["verdict"] for r in b["records"]], (adapter, name)
+    assert a["records"] == b["records"] and a["summary"] == b["summary"], (adapter, name)
+    header = sorted(k for k in a.keys() | b.keys() if a.get(k) != b.get(k))
+    if adapter == "sscbirrt":
+        expected = ["adapter_distribution"]
+        assert (a["adapter_distribution"], b["adapter_distribution"]) == ("ssrobot 0.1.2", installed), (a["adapter_distribution"], b["adapter_distribution"])
+        old_field = b'"adapter_distribution": "ssrobot 0.1.2"'
+        new_field = f'"adapter_distribution": "{installed}"'.encode()
+        assert raw_a.count(old_field) == 1 and raw_b.count(new_field) == 1, (adapter, name)
+        restored = raw_b.replace(new_field, old_field)
+    else:
+        expected, restored = [], raw_b
+    assert header == expected, (adapter, name, header)
+    assert restored == raw_a, (adapter, name)
+    change = f"{a['adapter_distribution']} -> {b['adapter_distribution']}" if header else "none"
+    print(f"{adapter} {name}: all {len(b['records'])} verdicts, records and summary the same; header fields that differ: {header} ({change}); otherwise the same bytes")
+a, b = (json.load(open(f"{d}/environment.json")) for d in (old_dir, new_dir))
+versions = sorted(k for k in a["versions"].keys() | b["versions"].keys() if a["versions"].get(k) != b["versions"].get(k))
+print(f"{adapter} environment.json (nondeterministic, not compared): versions that differ: " + ", ".join(f"{k} {a['versions'].get(k)} -> {b['versions'].get(k)}" for k in versions))
 PY
 done
 stamp "end"
