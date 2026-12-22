@@ -196,14 +196,16 @@ path constraint. It cannot plan with less: CBiRRT projects new states onto a reg
 boundary, and the joint-space edge between two of them bows out of a millimeter-wide
 line by about half a millimeter. So `CBiRRT` plans with a tolerance of at most
 `CBiRRT.CONSTRAINT_BAND` (1e-3) against each path constraint, an offset goal's line and
-the region at its end included, narrowed by that tolerance on each side, and validates the plan, the command
-preparation checks, and a rebase against the original with
-`CBiRRT.MEMBERSHIP_TOLERANCE` (1e-9): a motion it accepts keeps the region up to
-round-off at every state it checks (#338). A constraint with a bound, narrower than a
-whole turn, at most twice the planning tolerance wide (after an offset line's margin)
-leaves nothing to plan in and is refused (`constraint_width`); declare a region at least
-that much wider than the band. A plan invalid against the original is a
-`backend_failure` (`invalid_result`).
+the region at its end included, narrowed on each side by `CBiRRT.INSET_BANDS` (2) such
+tolerances: one for the states sscbirrt counts as inside, one for the motion between
+the states it checks, which leaves the region by up to 0.26 mrad on ADA's constrained
+corpus problem. It validates the plan, the command preparation checks, and a rebase
+against the original with `CBiRRT.MEMBERSHIP_TOLERANCE` (1e-9): a motion it accepts
+keeps the region up to round-off at every state it checks (#338). A constraint with a
+bound, narrower than a whole turn, at most twice that inset wide (after an offset line's
+margin) leaves nothing to plan in and is refused (`constraint_width`): an offset line
+needs a `position_tolerance` over 2 mm, and 3 mm plans the corridor a 1 mm line planned
+before. A plan invalid against the original is a `backend_failure` (`invalid_result`).
 
 **Offset lines and their margin.** CBiRRT satisfies a path constraint by projecting
 samples onto it, so a planned waypoint often lies exactly on the boundary of the
@@ -236,7 +238,7 @@ Results map to `PlanStatus`:
 | --- | --- |
 | a path | `succeeded`, with `path`, `trajectory`, and the backend |
 | a path that does not move: one waypoint, or a trajectory with no span | `invalid_input` (`goal_at_start`) |
-| a path constraint with a bound at most twice the planning tolerance wide | `invalid_input` (`constraint_width`) |
+| a path constraint with a bound at most four planning tolerances wide | `invalid_input` (`constraint_width`) |
 | no valid start or goal configuration (`AllStart…`, `AllGoal…`) | `infeasible` |
 | `Timeout after …`, `Max iterations …` | `timeout` |
 | `Aborted by user …` | `cancelled` |
@@ -937,7 +939,7 @@ configuration check, the continuous joint and the allowed contact included, and 
 | `artifacts/test_a_plan_made_on_a_projection_continues_that_execution/projection.json` | A plan made on where an unexecuted plan ends (#190). Rest to A is planned on a captured snapshot and projected, and A to B is planned on the projection. Then A is executed, and B, bound to that execution, continues on arrival and reaches B. The projection keeps the snapshot's stamp and names the plan and snapshot. Binding refuses: an execution of another plan, of a replanned A, or a continuation's rebased run (`unprojected_source`); a plan not made on the projection (`snapshot_mismatch`); a changed projection (`unknown_projection`). Two plans to exactly the same end (the same request with another time budget) project to the same state, and each binds to an execution of its own plan, but not to the other's (`unprojected_source`). `execute` refuses a plan made on a projection (`projected_plan`), and `project` refuses an unsuccessful plan. A second run is byte-identical. |
 | `artifacts/test_a_plan_on_a_projection_continues_a_continued_occurrence/continued_projection.json` | A plan made on a projection, continued from a continuation of the projected plan (#200). As at the seam, the right arm's continuous joint runs past pi and its arrival is reported wrapped. B is planned on the source's prediction and projected, and C is planned on the projection. B runs as a continuation, rebased a whole turn onto the arrival; C binds to that occurrence and continues. A twin of B to the same end has the same projected state, but B's occurrence does not bind to it (`unprojected_source`). A rebase that ends 1e-5 rad away is refused (`projection_mismatch`). A second run is byte-identical. |
 | `artifacts/test_a_continued_offset_motion_keeps_its_planned_line/offset_continuation.json` | A continued offset motion keeps its planned line (#203), on a runnable Franka Panda with ssik kinematics. A 5 cm line down (5 mm, 0.02 rad) is planned on a source motion's prediction, and the arm is moved before it continues. 1 cm further down the line, inside the tube, it continues, held to the line through its planned start; re-anchored at the arrival, the same rebase is refused (`path_constraint`). 2 cm across, it is refused (`arrival_off_constraint`) and nothing is submitted. At the same hand pose in another arm configuration, the bridge's interior leaves the line: `rebase_failed` (`path_constraint`). An explicit reference pose is kept unchanged. With the arm on a carriage, a joint outside its group, sliding 2 cm across the line before the arm continues, the line stays where it was planned: `arrival_off_constraint`. A validator answering the arrival check about another state is refused (`validation_mismatch`), and nothing is submitted. `OffsetGoal`, `PlanningRequest`, `PlanResult`, `PreparedTrajectory`, `TraceRecord` and `ContinuationReport` refuse their previous versions. A second run is byte-identical. |
-| `artifacts/test_an_offset_line_is_planned_with_a_declared_margin/line_margin.json` | An offset line planned with a declared margin (#208), on the runnable Panda: a 12 cm line across, 2 mm wide. Planned with no margin it is valid as planned, and how many shifts of the line 10 um across it (as a joint outside the group shifts the frame) its path fails is recorded. Planned against the line narrowed by 25 um, on top of the membership band (#338), and validated against the original, it keeps the margin: valid under every 10 um and 24 um shift, with a `line_margin` diagnostic. A margin as wide as the line's half-width is refused (`line_margin`), as are negative, non-finite and boolean ones, and a 1 mm line is refused (`constraint_width`). A second run is byte-identical. |
+| `artifacts/test_an_offset_line_is_planned_with_a_declared_margin/line_margin.json` | An offset line planned with a declared margin (#208), on the runnable Panda: a 12 cm line across, 3 mm wide. Planned with no margin it is valid as planned, and how many shifts of the line 10 um across it (as a joint outside the group shifts the frame) its path fails is recorded. Planned against the line narrowed by 25 um, on top of the two membership bands (#338), and validated against the original, it keeps the margin: valid under every 10 um and 24 um shift, with a `line_margin` diagnostic. A margin as wide as the line's half-width is refused (`line_margin`), as are negative, non-finite and boolean ones, and a 2 mm line is refused (`constraint_width`). A second run is byte-identical. |
 | `artifacts/test_the_manipulator_view_plans_on_a_projection/view.json` | The example arm's manipulator view plans on a projection as on any snapshot: the plan is made on the projected state and starts where the projected plan ends. |
 | `artifacts/test_validating_on_workers_shares_processors_and_honors_a_stop/validating.json` | What validating on workers (#202) must not change. Two path-only planners sharing one processor that is not reentrant never call it at once, and a portfolio aborted while its planner's delayed validation runs selects nothing, that validation unused. |
 | `artifacts/test_a_processor_that_cannot_time_a_path_fails_only_its_planner/untimable.json` | A processor that cannot time any path: the path-only planner fails (`cannot_time`), and the sscbirrt planner beside it is selected. |

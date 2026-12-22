@@ -23,7 +23,7 @@ with ssrobot.RobotContext(package.description, MujocoRuntime(package, scene=scen
     # Down 8 cm in a straight line, holding the hand's orientation, from home and
     # keeping 5 mm from everything: the motion a grasp's approach makes.
     goal = OffsetGoal(
-        direction=(0.0, 0.0, -1.0), distance=0.08, position_tolerance=2e-3, rotation_tolerance=1e-2
+        direction=(0.0, 0.0, -1.0), distance=0.08, position_tolerance=3e-3, rotation_tolerance=1e-2
     )
     plan = arm.plan(goal, planner=planner, clearance_m=0.005)
     status = ctx.run_until(ctx.execute(plan, planner=planner), max_ticks=5_000)

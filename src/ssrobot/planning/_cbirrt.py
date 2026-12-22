@@ -130,12 +130,13 @@ class CBiRRT:
     ``membership_tolerance`` of a region as inside it; its default, 1e-3, let a planned
     and executed motion leave the region. ``CBiRRT`` plans with a tolerance of at most
     ``CONSTRAINT_BAND``, against each path constraint (an offset goal's line and its end
-    region included) narrowed by that tolerance, so the states sscbirrt accepts are
-    inside the original; the plan, its validator, and a rebase then validate against the
-    original with ``MEMBERSHIP_TOLERANCE``, round-off. A constraint with a bound
-    (narrower than a whole turn) at most twice the planning tolerance wide, after an
-    offset line's margin, is refused (``constraint_width``); a plan invalid against the
-    original is a failure (``invalid_result``).
+    region included) narrowed by ``INSET_BANDS`` such tolerances, so the states sscbirrt
+    accepts, and the motion between them, are inside the original; the plan, its
+    validator, and a rebase then validate against the original with
+    ``MEMBERSHIP_TOLERANCE``, round-off. A constraint with a bound (narrower than a
+    whole turn) at most twice the inset wide, after an offset line's margin, is refused
+    (``constraint_width``); a plan invalid against the original is a failure
+    (``invalid_result``).
 
     Every result made once the request's ``CBiRRTConfig`` is built records it, last, in
     an ``sscbirrt.options`` diagnostic: each setting as the plan applied it, with the
@@ -153,6 +154,11 @@ class CBiRRT:
     MEMBERSHIP_TOLERANCE = 1e-9
     """The most a validated state's sstsr distance to a path constraint may be:
     round-off, so inside means inside (docs/planning.md)."""
+
+    INSET_BANDS = 2
+    """How many planning tolerances each path constraint is narrowed by: one for the
+    states sscbirrt counts as inside, one for the motion between the states it checks,
+    which leaves the region by up to 0.26 mrad on ADA's constrained corpus problem."""
 
     CONSTRAINT_BAND = 1e-3
     """The most sscbirrt's planning membership tolerance may be, and how far each path
@@ -367,22 +373,23 @@ class CBiRRT:
             sources = [region(t) for t in request.path_constraint] + _offset(
                 request, scene, goal, margin
             )[1]
-        if any(_narrowest(t) <= 2 * band for t in sources):
+        inset = self.INSET_BANDS * band
+        if any(_narrowest(t) <= 2 * inset for t in sources):
             return self._failure(
                 request,
                 PlanStatus.INVALID_INPUT,
                 "constraint_width",
-                f"a path constraint has a bound at most {2 * band:g} wide"
+                f"a path constraint has a bound at most {2 * inset:g} wide"
                 + (f" once narrowed by the {margin:g} m line margin" if margin else "")
-                + f"; it is planned against narrowed by {band:g} on each side",
+                + f"; it is planned against narrowed by {inset:g} on each side",
                 options=options,
             )
-        planning = [_narrowed(t, band) for t in sources]
+        planning = [_narrowed(t, inset) for t in sources]
         # An offset goal's end region shares its line's tolerance, so it is narrowed with
         # it: the line's states and its end are planned alike.
         goal_regions = goals.get("goal_tsrs")
         if isinstance(goal, OffsetGoal) and goal_regions:
-            goal_regions = [_narrowed(t, band) for t in goal_regions]
+            goal_regions = [_narrowed(t, inset) for t in goal_regions]
         limits = request.limits
         try:
             native_result = planner.plan(
@@ -550,7 +557,7 @@ class CBiRRT:
                     acceleration_limits=np.array(limits.effective_acceleration),
                     seed=request.seed,
                 ),
-                [_narrowed(t, band) for t in constraints] or None,
+                [_narrowed(t, self.INSET_BANDS * band) for t in constraints] or None,
                 geometry="shortcut",
             )
         except InvalidPath as e:

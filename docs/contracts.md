@@ -546,7 +546,7 @@ refused (`planner_contract`).
 | --- | --- |
 | `plan_to_configuration(q)`, `plan_to_configurations(qs)` | `ConfigurationGoal` |
 | `plan_to_end_effector_pose(pose, position_tolerance=1e-3, rotation_tolerance=1e-2)` | `PoseGoal` |
-| `plan_to_end_effector_offset(direction, distance, position_tolerance=2e-3, rotation_tolerance=1e-2)` | `OffsetGoal` |
+| `plan_to_end_effector_offset(direction, distance, position_tolerance=3e-3, rotation_tolerance=1e-2)` | `OffsetGoal` |
 | `plan_to_tsr(tsrs)` | `TsrGoal` |
 | `plan_to_base_pose(pose)` (on `ctx.base()`) | `BasePoseGoal` |
 
