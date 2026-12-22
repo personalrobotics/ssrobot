@@ -375,9 +375,9 @@ def test_a_continued_offset_motion_keeps_its_planned_line(artifacts: Path, tmp_p
 
 
 ACROSS = OffsetGoal(
-    direction=(0.0, 1.0, 0.0), distance=0.12, position_tolerance=1e-3, rotation_tolerance=2e-2
+    direction=(0.0, 1.0, 0.0), distance=0.12, position_tolerance=2e-3, rotation_tolerance=2e-2
 )
-"""A 12 cm line across, 1 mm wide: planned with seed 23 and no margin, a waypoint lies on
+"""A 12 cm line across, 2 mm wide: planned with seed 23 and no margin, a waypoint lies on
 the line's boundary (#208)."""
 
 
@@ -425,9 +425,15 @@ def _margins(tmp: Path) -> dict[str, Any]:
         oversized = ctx.plan(
             request,
             snapshot=snapshot,
-            planner=CBiRRT.from_package(package, "arm", line_margin_m=1e-3),
+            planner=CBiRRT.from_package(package, "arm", line_margin_m=2e-3),
         )
         out["oversized"] = (oversized.status.value, [d.code for d in oversized.diagnostics])
+        thin = ctx.plan(
+            replace(request, goal=replace(ACROSS, position_tolerance=1e-3)),
+            snapshot=snapshot,
+            planner=CBiRRT.from_package(package, "arm"),
+        )
+        out["thin"] = (thin.status.value, [d.code for d in thin.diagnostics])
         refused = {}
         for bad in (-1e-6, float("nan"), True):
             try:
@@ -440,18 +446,21 @@ def _margins(tmp: Path) -> dict[str, Any]:
 
 
 def test_an_offset_line_is_planned_with_a_declared_margin(artifacts: Path, tmp_path: Path) -> None:
-    """#208: CBiRRT projects onto a constraint's boundary. Planned without a margin, a
-    waypoint of this line lies on it, so the path is invalid against the same line shifted
-    10 um across it, as a joint outside the group shifts the frame. Planned against the line
-    narrowed by the declared margin (25 um) and validated against the original, it keeps
-    the margin: valid under every 10 um and 24 um shift. A margin as wide as the line's
-    half-width is refused, as are negative, non-finite and boolean ones."""
+    """#208: CBiRRT projects onto a constraint's boundary, so a waypoint can lie on it and
+    be invalid against the same line shifted 10 um across it, as a joint outside the group
+    shifts the frame. Planned against the line narrowed by the declared margin (25 um), on
+    top of the membership band every path constraint is narrowed by (#338), and validated
+    against the original, it keeps the margin: valid under every 10 um and 24 um shift.
+    Without the margin it is still valid as planned; how many shifts it fails is recorded,
+    not asserted, since the band alone keeps this seed's waypoints off the boundary. A
+    margin as wide as the line's half-width is refused, as are negative, non-finite and
+    boolean ones, and a 1 mm line, too thin to narrow by the band, is refused."""
     first = json.dumps(_margins(tmp_path / "first"), indent=2) + "\n"
     (artifacts / "line_margin.json").write_text(first)
     assert json.dumps(_margins(tmp_path / "again"), indent=2) + "\n" == first
     out = json.loads(first)
     assert out["none"]["line_margin_diagnostic"] == []
-    assert out["none"]["valid_as_planned"] and out["none"]["fails_shifted_10um"] > 0
+    assert out["none"]["valid_as_planned"]
     declared = out["declared"]
     assert declared["line_margin_diagnostic"] == [
         "planned against the line narrowed by 2.5e-05 m on each side; "
@@ -460,6 +469,9 @@ def test_an_offset_line_is_planned_with_a_declared_margin(artifacts: Path, tmp_p
     assert declared["valid_as_planned"]
     assert declared["fails_shifted_10um"] == declared["fails_shifted_24um"] == 0
     assert out["oversized"] == ["invalid_input", ["line_margin", "sscbirrt.options"]]
+    # A 1 mm line, once narrowed by the margin, is no wider than twice the 1e-3 band
+    # it is planned against narrowed by: refused before planning (#338).
+    assert out["thin"] == ["invalid_input", ["constraint_width", "sscbirrt.options"]]
     assert out["refused"] == {
         "-1e-06": "out_of_limits",
         "nan": "out_of_limits",

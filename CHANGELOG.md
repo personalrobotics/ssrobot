@@ -8,8 +8,21 @@ artifacts they apply to.
 ## 0.1.3 — Unreleased
 
 sscbirrt's results record the options each plan applied, so a result says how sscbirrt
-was configured, with no other change.
+was configured, and `CBiRRT` keeps a path constraint exactly.
 
+- **Fixed:** `CBiRRT` keeps a path constraint exactly (#338). sscbirrt counts a state
+  within its `membership_tolerance` (1e-3 by default) of a region as inside it, so a
+  planned motion could leave a path constraint by up to 1 mrad, pass preparation, and
+  execute. `CBiRRT` now plans with a tolerance of at most `CBiRRT.CONSTRAINT_BAND`
+  (1e-3) against each path constraint, and an offset goal's end region, narrowed by it, and validates plans, prepared
+  commands, and rebases against the original with `CBiRRT.MEMBERSHIP_TOLERANCE` (1e-9).
+- **Changed:** a path constraint, an offset goal's line included, with a bound at most
+  twice the planning tolerance wide (after the line margin) is refused as
+  `invalid_input` (`constraint_width`), since it leaves nothing to plan in. A 1 mm
+  offset line (`position_tolerance=1e-3`) is refused; declare 2 mm to plan what a 1 mm
+  line planned before, now guaranteed.
+- **Changed:** `plan_to_end_effector_offset`'s default `position_tolerance` is 2e-3,
+  from 1e-3, so its default line plans under `CBiRRT` (#338).
 - **Added (provisional):** every `CBiRRT` result made once the request's `CBiRRTConfig`
   is built, `plan`'s and `rebase`'s, successes and failures, records it in an
   `sscbirrt.options` diagnostic, after any other: each setting as the plan applied it,

@@ -3094,12 +3094,13 @@ class ManipulatorView:
         *,
         snapshot: SceneSnapshot | PredictedSnapshot | PlanProjection | None = None,
         planner: Planner,
-        position_tolerance: float = 1e-3,
+        position_tolerance: float = 2e-3,
         rotation_tolerance: float = 1e-2,
         **options: Any,
     ) -> PlanResult:
         """Move the end effector ``distance`` meters along the world ``direction`` in a
-        straight line, keeping its orientation."""
+        straight line, keeping its orientation. The default line is 2 mm on each side,
+        wide enough for ``CBiRRT`` to plan in once narrowed by its membership band (#338)."""
         x, y, z = (float(v) for v in direction)
         goal = OffsetGoal(
             direction=(x, y, z),

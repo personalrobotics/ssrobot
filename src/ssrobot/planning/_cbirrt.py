@@ -126,9 +126,21 @@ class CBiRRT:
     validated against it again, and says so in a ``line_margin`` diagnostic. A margin at
     least half a bound's width is refused (``line_margin``).
 
+    A path constraint is kept exactly (#338). sscbirrt counts a state within its
+    ``membership_tolerance`` of a region as inside it; its default, 1e-3, let a planned
+    and executed motion leave the region. ``CBiRRT`` plans with a tolerance of at most
+    ``CONSTRAINT_BAND``, against each path constraint (an offset goal's line and its end
+    region included) narrowed by that tolerance, so the states sscbirrt accepts are inside the original;
+    the plan, its validator, and a rebase then validate against the original with
+    ``MEMBERSHIP_TOLERANCE``, round-off. A constraint with a bound (narrower than a whole
+    turn) at most twice the planning tolerance wide, after an offset line's margin, is
+    refused (``constraint_width``); a plan invalid against the original is a failure
+    (``invalid_result``).
+
     Every result made once the request's ``CBiRRTConfig`` is built records it, last, in
     an ``sscbirrt.options`` diagnostic: each setting as the plan applied it, with the
-    request's timeout and continuous joints, then ``line_margin_m``. ``abort_fn`` is
+    request's timeout, continuous joints, and membership tolerance, then
+    ``line_margin_m``. ``abort_fn`` is
     left out. A request refused before then, such as a rebase of a result with no path,
     carries none.
     """
@@ -137,6 +149,15 @@ class CBiRRT:
     """The default margin: a budget measured for Geodude, whose frame differed by at most
     9.6 um between planning and arrival (ssrobot#208). Not a guarantee for every robot:
     one whose passive or out-of-group joints move the frame farther sets a measured one."""
+
+    MEMBERSHIP_TOLERANCE = 1e-9
+    """The most a validated state's sstsr distance to a path constraint may be:
+    round-off, so inside means inside (docs/planning.md)."""
+
+    CONSTRAINT_BAND = 1e-3
+    """The most sscbirrt's planning membership tolerance may be, and how far each path
+    constraint it plans against is narrowed. Planning with round-off fails: a joint-space
+    edge between states CBiRRT projected onto a region's boundary bows out of it by more."""
 
     def __init__(
         self,
@@ -242,6 +263,7 @@ class CBiRRT:
                 self.description.joint(j).kind is JointKind.CONTINUOUS for j in request.joints
             ),
             abort_fn=abort,
+            membership_tolerance=min(self.config.membership_tolerance, self.CONSTRAINT_BAND),
         )
         planner = sscbirrt.CBiRRT(
             _SceneModel(self.description, scene, frame, None if ik is None else ik.fk),
@@ -259,8 +281,29 @@ class CBiRRT:
     def validator(self, request: PlanningRequest, scene: PlanningScene) -> SscbirrtValidator:
         """The validator ``plan`` applies to ``request`` in ``scene``."""
         planner, constraints, goals = self._setup(request, scene)
+        return self._validator(planner, constraints, goals, request, scene)
+
+    def _validator(
+        self,
+        planner: sscbirrt.CBiRRT,
+        constraints: list[tsr.TSR],
+        goals: dict[str, list[Any]],
+        request: PlanningRequest,
+        scene: PlanningScene,
+    ) -> SscbirrtValidator:
+        """``planner``'s validator, but with a membership tolerance of
+        ``MEMBERSHIP_TOLERANCE``: a path constraint kept up to round-off."""
+        exact = sscbirrt.CBiRRT(
+            planner.robot,
+            ik=planner.ik,
+            collision_checker=planner.collision,
+            config=dataclasses.replace(
+                planner.config, membership_tolerance=self.MEMBERSHIP_TOLERANCE
+            ),
+            backend=self.backend,
+        )
         return SscbirrtValidator(
-            planner.validator(constraint_tsrs=constraints or None),
+            exact.validator(constraint_tsrs=constraints or None),
             request=request,
             scene=scene,
             goal=self._goal_distance(request, scene, goals),
@@ -302,16 +345,13 @@ class CBiRRT:
     ) -> PlanResult:
         planner, constraints, goals = self._setup(request, scene, abort)
         options = self._options(planner.config)
-        validator = SscbirrtValidator(
-            planner.validator(constraint_tsrs=constraints or None),
-            request=request,
-            scene=scene,
-            goal=self._goal_distance(request, scene, goals),
-        )
-        # An offset goal's line is planned against a copy narrowed by the margin, so its
-        # waypoints keep it; everything else, its validation included, uses the original.
+        validator = self._validator(planner, constraints, goals, request, scene)
+        # A path constraint is planned against a copy narrowed by sscbirrt's membership
+        # tolerance, and an offset goal's line by the margin too, so a state sscbirrt
+        # counts as inside the copy is inside the original; validation uses the original.
+        band = planner.config.membership_tolerance
         margin = 0.0
-        planning = constraints
+        sources = constraints
         goal = request.goal
         if isinstance(goal, OffsetGoal) and self.line_margin_m > 0 and goal.position_tolerance > 0:
             if self.line_margin_m >= goal.position_tolerance:
@@ -324,15 +364,31 @@ class CBiRRT:
                     options=options,
                 )
             margin = self.line_margin_m
-            planning = [region(t) for t in request.path_constraint] + _offset(
+            sources = [region(t) for t in request.path_constraint] + _offset(
                 request, scene, goal, margin
             )[1]
+        if any(_narrowest(t) <= 2 * band for t in sources):
+            return self._failure(
+                request,
+                PlanStatus.INVALID_INPUT,
+                "constraint_width",
+                f"a path constraint has a bound at most {2 * band:g} wide"
+                + (f" once narrowed by the {margin:g} m line margin" if margin else "")
+                + f"; it is planned against narrowed by {band:g} on each side",
+                options=options,
+            )
+        planning = [_narrowed(t, band) for t in sources]
+        # An offset goal's end region shares its line's tolerance, so it is narrowed with
+        # it: the line's states and its end are planned alike.
+        goal_regions = goals.get("goal_tsrs")
+        if isinstance(goal, OffsetGoal) and goal_regions:
+            goal_regions = [_narrowed(t, band) for t in goal_regions]
         limits = request.limits
         try:
             native_result = planner.plan(
                 start=np.array(request.start),
                 goal=goals.get("goal"),
-                goal_tsrs=goals.get("goal_tsrs"),
+                goal_tsrs=goal_regions,
                 constraint_tsrs=planning or None,
                 seed=request.seed,
                 return_details=True,
@@ -394,9 +450,9 @@ class CBiRRT:
         diagnostics = tuple(
             Diagnostic(code="backend_reason", message=r) for r in native_result.backend_reasons
         )
-        if margin:
-            # sscbirrt validated against the narrowed line it planned with; the evidence is
-            # the original line's validator's own.
+        if constraints:
+            # sscbirrt validated against the narrowed copies it planned with, within its
+            # membership tolerance; the evidence is the exact validator's own.
             path_report = validator.validate_path(path)
             trajectory_report = validator.validate_trajectory(trajectory, path)
             if not (path_report.valid and trajectory_report.valid):
@@ -404,18 +460,19 @@ class CBiRRT:
                     request,
                     PlanStatus.BACKEND_FAILURE,
                     "invalid_result",
-                    "planned against the narrowed line, invalid against the original",
+                    "planned against the narrowed path constraint, invalid against the original",
                     backend,
                     options=options,
                 )
             reports = (path_report, trajectory_report)
-            diagnostics += (
-                Diagnostic(
-                    code="line_margin",
-                    message=f"planned against the line narrowed by {margin:g} m on each side; "
-                    "validated against the original",
-                ),
-            )
+            if margin:
+                diagnostics += (
+                    Diagnostic(
+                        code="line_margin",
+                        message=f"planned against the line narrowed by {margin:g} m on each "
+                        "side; validated against the original",
+                    ),
+                )
         else:
             reports = (
                 validator.record(native_result.validation, path_subject(path)),
@@ -457,12 +514,8 @@ class CBiRRT:
             )
         planner, constraints, goals = self._setup(request, scene)
         options = self._options(planner.config)
-        validator = SscbirrtValidator(
-            planner.validator(constraint_tsrs=constraints or None),
-            request=request,
-            scene=scene,
-            goal=self._goal_distance(request, scene, goals),
-        )
+        validator = self._validator(planner, constraints, goals, request, scene)
+        band = planner.config.membership_tolerance
         start = tuple(float(v) for v in request.start)
         # Whole turns of a continuous joint between the actual start and the path's first
         # waypoint are the same state: move the path onto the actual start's turn.
@@ -497,7 +550,7 @@ class CBiRRT:
                     acceleration_limits=np.array(limits.effective_acceleration),
                     seed=request.seed,
                 ),
-                constraints or None,
+                [_narrowed(t, band) for t in constraints] or None,
                 geometry="shortcut",
             )
         except InvalidPath as e:
@@ -511,7 +564,7 @@ class CBiRRT:
         trajectory = _timed(request, source)
         trajectory_report = (
             validator.validate_trajectory(trajectory, rebased)
-            if source.validation is None
+            if source.validation is None or constraints
             else validator.record(
                 source.validation, trajectory_subject(trajectory), evidence=rebased
             )
@@ -639,6 +692,23 @@ def lower_goal(request: PlanningRequest, scene: PlanningScene) -> dict[str, list
         }
     assert isinstance(goal, OffsetGoal)
     return dict(zip(("goal_tsrs", "constraint_tsrs"), _offset(request, scene, goal), strict=True))
+
+
+def _narrowest(region: tsr.TSR) -> float:
+    """The width of ``region``'s narrowest bound narrower than a whole turn."""
+    widths = [b - a for a, b in np.asarray(region.Bw, dtype=float)]
+    return min((w for w in widths if w < 2 * math.pi), default=math.inf)
+
+
+def _narrowed(region: tsr.TSR, by: float) -> tsr.TSR:
+    """``region`` with each bound narrower than a whole turn and wider than ``2 * by``
+    moved ``by`` inward: a pose whose distance to it is within ``by`` is inside
+    ``region``."""
+    bounds = np.array(region.Bw, dtype=float)
+    for row in bounds:
+        if 2 * by < row[1] - row[0] < 2 * math.pi:
+            row += (by, -by)
+    return tsr.TSR(T0_w=region.T0_w, Tw_e=region.Tw_e, Bw=bounds)
 
 
 def _offset(
