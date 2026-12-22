@@ -220,12 +220,14 @@ class Spec:
     manipulator: str = MANIPULATOR
     clearance_m: float = CLEARANCE_M
     line_blocked_by: str | None = None
-    """A name the worst pair on the start-to-goal straight line must include."""
+    """A name the closest environment pair on the start-to-goal straight line must
+    include, that pair in collision."""
     wrapped_line_free: bool = False
     """The straight line to the goal, each continuous joint's moved to the turn nearest
     the start, must be valid."""
     goal_inside: str | None = None
-    """For an infeasible problem: a name the goal's worst pair must include."""
+    """For an infeasible problem: a name the goal's closest environment pair must
+    include, that pair in collision."""
 
 
 PROBLEMS = (
@@ -664,11 +666,13 @@ def _require_valid(
         assert not goal.violations, (spec.id, goal.report())
     else:
         assert goal.violations == ["collision"], (spec.id, goal.report())
-        assert spec.goal_inside in goal.collision_pair, (spec.id, goal.report())
+        assert spec.goal_inside in goal.environment_pair, (spec.id, goal.report())
+        assert goal.environment_margin(request.clearance_m) < 0, (spec.id, goal.report())
     if spec.line_blocked_by is not None:
         line = findings(request.start, spec.goal)
         assert "collision" in line.violations, (spec.id, line.report())
-        assert spec.line_blocked_by in line.collision_pair, (spec.id, line.report())
+        assert spec.line_blocked_by in line.environment_pair, (spec.id, line.report())
+        assert line.environment_margin(request.clearance_m) < 0, (spec.id, line.report())
     if spec.wrapped_line_free:
         kinds = [description.joint(j).kind for j in request.joints]
         near = tuple(

@@ -1,7 +1,8 @@
-[2026-12-14T02:09:00Z] start host siddh Linux 7.0.0-38-generic x86_64 commit 6b2f2fc5e4e8c8a7a1d38b3cb95f5647e5f1ae5d load: 1.04 0.95 0.51 4/1980 210181
-[2026-12-14T02:09:00Z] uv uv 0.13.0 (x86_64-unknown-linux-gnu)
-[2026-12-14T02:09:01Z] checkout 6b2f2fc5e4e8c8a7a1d38b3cb95f5647e5f1ae5d dirty=0
-[2026-12-14T02:09:01Z] stage capture envs: geodude@88fe6b330fc683d1548dfd133dec7214e361a3c7, ada_assets@fe6e46b26d2cac7943b08be549454e598b06f91e
+[2026-12-14T14:13:56Z] start host siddh Linux 7.0.0-38-generic x86_64 commit 30299af4d76b5eacbe4c399bf66477523fbb20c1 load: 2.64 0.81 0.33 6/1908 270891
+[2026-12-14T14:13:56Z] uv uv 0.13.0 (x86_64-unknown-linux-gnu)
+[2026-12-14T14:13:57Z] checkout 30299af4d76b5eacbe4c399bf66477523fbb20c1 dirty=0
+[2026-12-14T14:13:57Z] previous reports: 7fd41171cbffadb1a1ed89a3c21f203ff738b47f corpus/reports/0.4.0
+[2026-12-14T14:13:57Z] stage capture envs: geodude@88fe6b330fc683d1548dfd133dec7214e361a3c7, ada_assets@fe6e46b26d2cac7943b08be549454e598b06f91e
 Using Python 3.13.3 environment at: geodude-env
 certifi==2026.11.20
 charset-normalizer==3.5.3
@@ -60,10 +61,10 @@ sscbirrt==4.0.0
 ssrobot==0.1.2
 sstsr==4.5.0
 websockets==17.4
-[2026-12-14T02:09:01Z] stage capture check
+[2026-12-14T14:13:58Z] stage capture check
 the committed Geodude world is what the pinned sources capture to
 the committed ADA world is what the pinned sources capture to
-[2026-12-14T02:09:12Z] stage equivalence geodude
+[2026-12-14T14:14:09Z] stage equivalence geodude
 {
   "admitted_pairs": 1494,
   "contact_band_m": 0.001,
@@ -114,7 +115,7 @@ the committed ADA world is what the pinned sources capture to
   "world": "geodude",
   "worst_distance_difference_m": 0.0
 }
-[2026-12-14T02:09:15Z] stage equivalence ada
+[2026-12-14T14:14:12Z] stage equivalence ada
 {
   "admitted_pairs": 1537,
   "contact_band_m": 0.001,
@@ -170,11 +171,11 @@ the committed ADA world is what the pinned sources capture to
 ac64159728986e8e3f99820c8a2957597e5c3f14b78892d85c9b1bd84fc5dce2  ada-equivalence.json
 df8e985dc31b9cf4dfa532c4467ea2d38e45c2a58a248321a1f572fd27664cb1  dist/ssrobot-0.1.2-py3-none-any.whl
 956257318ad07d0f06f38554887dd94fa79c844e84c2574a904693ae60dbc5a8  dist/ssrobot_planner_adapter_example-0.1.0-py3-none-any.whl
-da0bcae5e3a251d4e2347bcc3df523d5913b8daa135ef93685fd23a769c75292  dist/ssrobot_planning_corpus-0.4.0-py3-none-any.whl
--rw-r--r-- 1 siddh siddh  318029 Dec 13 18:09 dist/ssrobot-0.1.2-py3-none-any.whl
--rw-r--r-- 1 siddh siddh    4764 Dec 13 18:09 dist/ssrobot_planner_adapter_example-0.1.0-py3-none-any.whl
--rw-r--r-- 1 siddh siddh 3247207 Dec 13 18:09 dist/ssrobot_planning_corpus-0.4.0-py3-none-any.whl
-[2026-12-14T02:09:21Z] stage env
+4b76c17c4d69fea4d6095ebfdad2c5b84214dc05fcf1d2d1025d68f52e0a3f3d  dist/ssrobot_planning_corpus-0.4.0-py3-none-any.whl
+-rw-r--r-- 1 siddh siddh  318029 Dec 14 06:14 dist/ssrobot-0.1.2-py3-none-any.whl
+-rw-r--r-- 1 siddh siddh    4764 Dec 14 06:14 dist/ssrobot_planner_adapter_example-0.1.0-py3-none-any.whl
+-rw-r--r-- 1 siddh siddh 3247469 Dec 14 06:14 dist/ssrobot_planning_corpus-0.4.0-py3-none-any.whl
+[2026-12-14T14:14:18Z] stage env
 Using Python 3.13.3 environment at: env
 cython==3.3.2
 glfw==2.11.1
@@ -191,20 +192,20 @@ scipy==1.18.1
 sscbirrt==4.0.0
 ssik==8.2.0
 ssompl==0.1.0
-ssrobot @ file:///home/siddh/code/ssrobot/runs/20261214T020847Z-corpus-reports/dist/ssrobot-0.1.2-py3-none-any.whl
-ssrobot-planner-adapter-example @ file:///home/siddh/code/ssrobot/runs/20261214T020847Z-corpus-reports/dist/ssrobot_planner_adapter_example-0.1.0-py3-none-any.whl
-ssrobot-planning-corpus @ file:///home/siddh/code/ssrobot/runs/20261214T020847Z-corpus-reports/dist/ssrobot_planning_corpus-0.4.0-py3-none-any.whl
+ssrobot @ file:///home/siddh/code/ssrobot/runs/20261214T141355Z-corpus-reports/dist/ssrobot-0.1.2-py3-none-any.whl
+ssrobot-planner-adapter-example @ file:///home/siddh/code/ssrobot/runs/20261214T141355Z-corpus-reports/dist/ssrobot_planner_adapter_example-0.1.0-py3-none-any.whl
+ssrobot-planning-corpus @ file:///home/siddh/code/ssrobot/runs/20261214T141355Z-corpus-reports/dist/ssrobot_planning_corpus-0.4.0-py3-none-any.whl
 sstsr==4.5.0
 sympy==1.14.0
 websockets==17.4
 3.13.3 (main, May 30 2025, 05:38:56) [Clang 20.1.4 ]
-[2026-12-14T02:09:21Z] stage run #1 sscbirrt
+[2026-12-14T14:14:18Z] stage run #1 sscbirrt
 wrote runs-1/sscbirrt
-[2026-12-14T02:09:48Z] stage run #1 ssompl
+[2026-12-14T14:14:43Z] stage run #1 ssompl
 wrote runs-1/ssompl
-[2026-12-14T02:10:08Z] stage run #1 planner_adapter
+[2026-12-14T14:15:03Z] stage run #1 planner_adapter
 wrote runs-1/planner_adapter
-[2026-12-14T02:10:12Z] stage planted #1
+[2026-12-14T14:15:06Z] stage planted #1
  caught  collision
  caught  constraint
  caught  stale_request
@@ -212,13 +213,13 @@ wrote runs-1/planner_adapter
  caught  over_velocity
  caught  tampered_prepared
 wrote runs-1/planted/planted.json
-[2026-12-14T02:10:40Z] stage run #2 sscbirrt
+[2026-12-14T14:15:34Z] stage run #2 sscbirrt
 wrote runs-2/sscbirrt
-[2026-12-14T02:11:05Z] stage run #2 ssompl
+[2026-12-14T14:15:58Z] stage run #2 ssompl
 wrote runs-2/ssompl
-[2026-12-14T02:11:26Z] stage run #2 planner_adapter
+[2026-12-14T14:16:17Z] stage run #2 planner_adapter
 wrote runs-2/planner_adapter
-[2026-12-14T02:11:29Z] stage planted #2
+[2026-12-14T14:16:21Z] stage planted #2
  caught  collision
  caught  constraint
  caught  stale_request
@@ -226,41 +227,47 @@ wrote runs-2/planner_adapter
  caught  over_velocity
  caught  tampered_prepared
 wrote runs-2/planted/planted.json
-[2026-12-14T02:11:58Z] stage repeat
+[2026-12-14T14:16:48Z] stage repeat
 the two runs are byte-identical but for environment.json
-[2026-12-14T02:11:58Z] stage verify
+[2026-12-14T14:16:48Z] stage verify
 verify sscbirrt: verified
 verify ssompl: verified
 verify planner_adapter: verified
-[2026-12-14T02:12:37Z] stage crosscheck
+[2026-12-14T14:17:25Z] stage crosscheck
   agrees  START           frames within 1.7e-16 m; pillar  275.86 mm (kit spheres) vs  275.81 mm (MJCF), clear
   agrees  GOAL            frames within 3.3e-16 m; pillar   28.94 mm (kit spheres) vs   25.32 mm (MJCF), clear
   agrees  NEAR_PILLAR     frames within 1.1e-16 m; pillar    8.79 mm (kit spheres) vs    8.79 mm (MJCF), clear
   agrees  THROUGH_PILLAR  frames within 1.7e-16 m; pillar  -24.00 mm (kit spheres) vs  -26.23 mm (MJCF), in
   agrees  AROUND_START    frames within 1.1e-16 m; pillar  299.50 mm (kit spheres) vs  275.07 mm (MJCF), clear
   agrees  AROUND_GOAL     frames within 1.7e-16 m; pillar  170.07 mm (kit spheres) vs  146.39 mm (MJCF), clear
-[2026-12-14T02:12:38Z] stage summary
+[2026-12-14T14:17:25Z] stage summary
 sscbirrt sscbirrt-4.0.0 {"dev-allowed-contact": {"correct_success": 5}, "dev-clutter": {"correct_success": 4, "incorrect": 1}, "dev-constrained-cartesian": {"correct_success": 5}, "dev-continuous-joint": {"correct_success": 5}, "dev-free-space": {"correct_success": 4, "incorrect": 1}, "dev-held-object": {"correct_success": 4, "incorrect": 1}, "dev-infeasible": {"correct_failure": 5}, "eval-ada-constrained-cartesian": {"correct_success": 3, "incorrect": 2}, "eval-ada-continuous-joint": {"correct_success": 5}, "eval-allowed-contact": {"correct_success": 5}, "eval-free-space": {"correct_success": 5}, "eval-geodude-clutter": {"correct_success": 5}, "eval-geodude-held-object": {"correct_success": 3, "incorrect": 2}, "eval-geodude-infeasible": {"correct_failure": 5}}
 ssompl ssompl-0.1.0 {"dev-allowed-contact": {"correct_success": 5}, "dev-clutter": {"correct_success": 5}, "dev-constrained-cartesian": {"unsupported": 5}, "dev-continuous-joint": {"correct_success": 5}, "dev-free-space": {"correct_success": 5}, "dev-held-object": {"correct_success": 5}, "dev-infeasible": {"correct_failure": 5}, "eval-ada-constrained-cartesian": {"unsupported": 5}, "eval-ada-continuous-joint": {"correct_success": 5}, "eval-allowed-contact": {"correct_success": 5}, "eval-free-space": {"correct_success": 5}, "eval-geodude-clutter": {"correct_success": 5}, "eval-geodude-held-object": {"correct_success": 5}, "eval-geodude-infeasible": {"correct_failure": 5}}
 planner_adapter straight-line-0.1.0 {"dev-allowed-contact": {"correct_success": 5}, "dev-clutter": {"incomplete": 5}, "dev-constrained-cartesian": {"unsupported": 5}, "dev-continuous-joint": {"correct_success": 5}, "dev-free-space": {"incomplete": 5}, "dev-held-object": {"incomplete": 5}, "dev-infeasible": {"correct_failure": 5}, "eval-ada-constrained-cartesian": {"unsupported": 5}, "eval-ada-continuous-joint": {"incomplete": 5}, "eval-allowed-contact": {"correct_success": 5}, "eval-free-space": {"correct_success": 5}, "eval-geodude-clutter": {"incomplete": 5}, "eval-geodude-held-object": {"incomplete": 5}, "eval-geodude-infeasible": {"correct_failure": 5}}
-fa473decda5124354dc396cc3b1ce680f33dab8fda0e730017b22e236d1b8dec  runs-1/planner_adapter/semantic.json
-9bd73ca91c0bd7e962cf81af305630cd2ee6be1df432125423b5a83159ad8bd8  runs-1/sscbirrt/semantic.json
-12ad861c9043dd26acaf2d61fbcaedbd3d0ca8c5c1a262c36f85523a9b24c294  runs-1/ssompl/semantic.json
-eee93794cc67c2046d21f365ad0d2be53114f733b4de53e33575f38c26e04020  runs-1/planner_adapter/report.json
-9cf1ad8628d88fcd4217dce563ff83fe9ecc584c2f686470db98f25d83eccb6e  runs-1/sscbirrt/report.json
-e71520b8ce0599854824ce6e87a9fea9db3ae03a602c28ab5fc0e81fba1f7955  runs-1/ssompl/report.json
-42004fa4ed967ad5cf22d4c918b9e86d519d4f5826d17d2e7770be017ec814c6  runs-1/planner_adapter/environment.json
-376419fca29e14169c95e8616c16152a4fb715c201488f0ba2cc6e283313b002  runs-1/sscbirrt/environment.json
-578f499c08ad89347f0e5b8147e32d0644c60c8adccb93a74156e15fb603c509  runs-1/ssompl/environment.json
+c37c5dc049ba04f7c900baa1b0766650697cc73ec387b836ecc37df66a7a717c  runs-1/planner_adapter/semantic.json
+a00495b6a62ba59b94c6ed70b392fe84779519be75b816b9a2bf69f644a86354  runs-1/sscbirrt/semantic.json
+3e3b58fdb4c522ab3ac42d56919b8032cd734c0252c2366be77a3034bde034f4  runs-1/ssompl/semantic.json
+0fa482afb60c4b18f116350c14e174241e20a068dd751cd2f91e8ff9169b40d3  runs-1/planner_adapter/report.json
+bcc6cf29e774f7af83a84935467e717820f71de0825f4ad1ec3204638782e5b1  runs-1/sscbirrt/report.json
+45205174ae7d41c541b6481a8f8e457ed2134527f798ee20c379d7bfac1d9368  runs-1/ssompl/report.json
+55cc9413fa0978a13ab41528fe5bd178c533e324c6d1d8debe773d82c95c187e  runs-1/planner_adapter/environment.json
+f0e483fcd730398b786dc9100d789074e85c467c08c5276781684edcc639d3b5  runs-1/sscbirrt/environment.json
+bb3e7dffb9fbc5e9028d06e192f68a938033b35fad2dc4cc82eafa02cc566e82  runs-1/ssompl/environment.json
 fdfeebc852267a1325c72d1730805f1c6d5da6ac89043fd0e3cdc505cd1c3eb1  runs-1/planted/planted.json
-[2026-12-14T02:12:38Z] stage freeze --check
+[2026-12-14T14:17:25Z] stage freeze --check
 the committed corpus is what the sources freeze to
-[2026-12-14T02:12:40Z] stage compare with 0.3.0, every problem but: eval-geodude-held-object
-sscbirrt semantic.json: 65 records the same; header fields that differ: ['corpus', 'corpus_manifest_sha256', 'summary']
-sscbirrt report.json: 65 records the same; header fields that differ: ['corpus', 'corpus_manifest_sha256', 'summary']
-ssompl semantic.json: 65 records the same; header fields that differ: ['corpus', 'corpus_manifest_sha256']
-ssompl report.json: 65 records the same; header fields that differ: ['corpus', 'corpus_manifest_sha256']
-planner_adapter semantic.json: 65 records the same; header fields that differ: ['corpus', 'corpus_manifest_sha256', 'summary']
-planner_adapter report.json: 65 records the same; header fields that differ: ['corpus', 'corpus_manifest_sha256', 'summary']
-[2026-12-14T02:12:40Z] end
+[2026-12-14T14:17:27Z] stage compare with the reports at 7fd41171cbffadb1a1ed89a3c21f203ff738b47f
+planted.json: the same bytes
+geodude-equivalence.json: the same bytes
+ada-equivalence.json: the same bytes
+sscbirrt records: the same bytes
+sscbirrt semantic.json: all 70 verdicts and records the same; header fields that differ: ['schema_version']
+sscbirrt report.json: all 70 verdicts the same, records the same but for the pair fields; header fields that differ: ['schema_version']; findings: {"schema 1's worst pair is the closest environment pair": 141, "schema 1's worst pair now left out as rigid": 33}
+ssompl records: the same bytes
+ssompl semantic.json: all 70 verdicts and records the same; header fields that differ: ['schema_version']
+ssompl report.json: all 70 verdicts the same, records the same but for the pair fields; header fields that differ: ['schema_version']; findings: {"schema 1's worst pair is the closest environment pair": 78, "schema 1's worst pair now left out as rigid": 22}
+planner_adapter records: the same bytes
+planner_adapter semantic.json: all 70 verdicts and records the same; header fields that differ: ['schema_version']
+planner_adapter report.json: all 70 verdicts the same, records the same but for the pair fields; header fields that differ: ['schema_version']; findings: {"schema 1's worst pair is the closest environment pair": 40}
+[2026-12-14T14:17:29Z] end
 EXIT=0

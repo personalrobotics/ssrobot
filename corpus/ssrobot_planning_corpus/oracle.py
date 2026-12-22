@@ -15,7 +15,9 @@ along a motion at most ``Policy.oracle_step_rad`` apart in every joint:
   allowances and each attachment's ``allow``. A pair with one geom moving (the group's
   bodies, everything below them, and what they hold) and one not is an environment pair,
   which must keep the request's ``clearance_m``; a pair with both moving is the robot's
-  own, which must not overlap;
+  own, which must not overlap. Two moving bodies with no group joint between them in the
+  kinematic tree, a held object counting as part of its end effector frame's body, are
+  rigid relative to each other: the motion cannot change their pair, which is left out;
 - checks every group joint against its position limits;
 - measures each path-constraint region from the frame's MuJoCo site or body pose, with
   its own transforms, not ssik's or sstsr's.
@@ -133,13 +135,18 @@ class Findings:
     continuous joints modulo a turn."""
     limit_margin: float = math.inf
     limit_joint: str = ""
-    collision_margin: float = math.inf
-    """The smallest separation less the separation its pair must keep."""
-    collision_pair: str = ""
-    collision_distance: float = math.inf
+    environment_pair: str = ""
+    """The closest environment pair: one geom moving, one not."""
+    environment_distance: float = math.inf
+    self_pair: str = ""
+    """The closest pair of two moving geoms not rigid relative to each other."""
+    self_distance: float = math.inf
     constraint_excess: float | None = None
     constraint_axis: str = ""
     violations: list[str] = field(default_factory=list)
+
+    def environment_margin(self, clearance: float) -> float:
+        return self.environment_distance - clearance
 
     def semantic(self) -> dict[str, Any]:
         return {
@@ -162,9 +169,10 @@ class Findings:
             "goal_gap": self.goal_gap,
             "limit_margin": finite(self.limit_margin),
             "limit_joint": self.limit_joint,
-            "worst_collision_pair": self.collision_pair,
-            "worst_collision_distance_m": finite(self.collision_distance),
-            "worst_collision_margin_m": finite(self.collision_margin),
+            "environment_pair": self.environment_pair,
+            "environment_distance_m": finite(self.environment_distance),
+            "self_pair": self.self_pair,
+            "self_distance_m": finite(self.self_distance),
             "constraint_excess": self.constraint_excess,
             "constraint_axis": self.constraint_axis,
         }
@@ -175,7 +183,7 @@ class _Pair:
     first: int
     second: int
     name: str
-    bound: float
+    environment: bool
 
 
 class Oracle:
@@ -219,14 +227,16 @@ class Oracle:
             int(model.jnt_bodyid[int(mujoco.mj_name2id(model, _JOINT, j))]) for j in request.joints
         }
 
-        def moved(b: int) -> bool:
+        def carrier(b: int) -> int:
+            """The nearest body at or above ``b`` that a group joint moves, or -1: two
+            moving bodies with the same carrier have no group joint between them."""
             while b > 0:
                 if b in first:
-                    return True
+                    return b
                 b = int(model.body_parentid[b])
-            return False
+            return -1
 
-        moving = {b for b in range(model.nbody) if moved(b)}
+        anchor = {b: carrier(b) for b in range(model.nbody)}
         # Each held object, carried by its end effector's frame, and what it may touch.
         self._held: list[tuple[int, int, np.ndarray, int]] = []
         allowed: set[frozenset[int]] = set()
@@ -237,7 +247,7 @@ class Oracle:
             self._held.append(
                 (obj, objects[attachment.object], _matrix(attachment.transform), self._frame(frame))
             )
-            moving.add(obj)
+            anchor[obj] = anchor[body(frame)]
             allowed |= {frozenset((obj, body(name))) for name in attachment.allow}
         for allowance in self.description.collision_allowances:
             allowed.add(frozenset((body(allowance.frame_a), body(allowance.frame_b))))
@@ -260,12 +270,11 @@ class Oracle:
                 continue
             if frozenset((b1, b2)) in excluded or frozenset((b1, b2)) in allowed:
                 continue
-            m1, m2 = b1 in moving, b2 in moving
-            if not (m1 or m2):
+            a1, a2 = anchor[b1], anchor[b2]
+            if a1 == a2:  # both still, or rigid relative to each other
                 continue
             names = sorted(str(mujoco.mj_id2name(model, _BODY, b) or b) for b in (b1, b2))
-            bound = 0.0 if m1 and m2 else request.clearance_m
-            pairs.append(_Pair(g1, g2, "/".join(names), bound))
+            pairs.append(_Pair(g1, g2, "/".join(names), a1 < 0 or a2 < 0))
         self._pairs = pairs
         self._regions = request.path_constraint
         self._region_frame = None if request.frame is None else self._frame(request.frame)
@@ -326,8 +335,10 @@ class Oracle:
         self.place(q)
         return self._pose(self._frame(frame))
 
-    def separations(self, q: Sequence[float]) -> list[tuple[float, str, float]]:
-        """Each checked pair's signed distance at ``q``, its name, and its bound."""
+    def separations(self, q: Sequence[float]) -> list[tuple[float, str, bool]]:
+        """Each checked pair's signed distance at ``q``, its name, and whether it is an
+        environment pair, which must keep the request's clearance, not the robot's own,
+        which must not overlap."""
         self.place(q)
         return [
             (
@@ -337,7 +348,7 @@ class Oracle:
                     )
                 ),
                 p.name,
-                p.bound,
+                p.environment,
             )
             for p in self._pairs
         ]
@@ -370,10 +381,12 @@ class Oracle:
                 margin = min(value - lower, upper - value)
                 if margin < f.limit_margin:
                     f.limit_margin, f.limit_joint = margin, name
-            for distance, pair, bound in self.separations(q):
-                if distance - bound < f.collision_margin:
-                    f.collision_margin, f.collision_pair = distance - bound, pair
-                    f.collision_distance = distance
+            for distance, pair, environment in self.separations(q):
+                if environment:
+                    if distance < f.environment_distance:
+                        f.environment_distance, f.environment_pair = distance, pair
+                elif distance < f.self_distance:
+                    f.self_distance, f.self_pair = distance, pair
             if self._regions and self._region_frame is not None:
                 pose = self._pose(self._region_frame)
                 for region in self._regions:
@@ -385,7 +398,11 @@ class Oracle:
             f.violations.append("goal")
         if f.limit_margin < -policy.limit_tolerance:
             f.violations.append("limits")
-        if f.collision_margin < -policy.distance_tolerance:
+        tolerance = policy.distance_tolerance
+        if (
+            f.environment_margin(self.request.clearance_m) < -tolerance
+            or f.self_distance < -tolerance
+        ):
             f.violations.append("collision")
         if f.constraint_excess is not None and f.constraint_excess > policy.region_slack:
             f.violations.append("constraint")
