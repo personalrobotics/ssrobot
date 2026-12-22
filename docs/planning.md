@@ -184,17 +184,9 @@ JACO2. Other kinematics, or a scene without a native checker, use the Python bac
 and the result's diagnostics give the reasons. The validator reports which backend
 answered. Every result made once the request's `CBiRRTConfig` is built, success or
 failure, ends with an `sscbirrt.options` diagnostic: each setting as the plan applied
-it (its timeout and continuous joints are the request's, and its `membership_tolerance`
-at most `CBiRRT.MEMBERSHIP_TOLERANCE`), then `line_margin_m`, with floats written
-exactly. `abort_fn` is left out. A request refused before then, such as a
+it (its timeout and continuous joints are the request's), then `line_margin_m`, with
+floats written exactly. `abort_fn` is left out. A request refused before then, such as a
 scene of other joints (raised) or a rebase of a result with no path, carries none.
-
-**Path constraints are kept exactly.** sscbirrt counts a configuration as inside a
-TSR-induced set when its TSR distance is within the config's `membership_tolerance`,
-1e-3 by default, so its plan and its validator would accept a motion up to 1 mrad
-outside a path constraint. `CBiRRT` plans, validates, and rebases with a tolerance of at
-most `CBiRRT.MEMBERSHIP_TOLERANCE`, 1e-9, whatever `config` says, so a motion it
-accepts keeps the region up to round-off at every state it checks (#338).
 
 **Offset lines and their margin.** CBiRRT satisfies a path constraint by projecting
 samples onto it, so a planned waypoint often lies exactly on the boundary of the

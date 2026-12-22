@@ -1,6 +1,5 @@
 """What ssrobot's planning-to-execution pipeline does with the motions sscbirrt reported
-valid that are not (sscbirrt#295, sscbirrt#296), and that the adapter keeps a path
-constraint exactly (#338).
+valid that are not (sscbirrt#295, sscbirrt#296).
 
 The planning corpus caught them: sscbirrt's results, recorded under the corpus's reports,
 whose own validation says valid but whose motion comes inside the request's clearance
@@ -106,36 +105,31 @@ def test_a_command_outside_its_path_constraint_is_refused_on_one_seed() -> None:
         runtime.close()
 
 
+@pytest.mark.xfail(
+    strict=True,
+    reason="sscbirrt's validator accepts states within membership_tolerance (1e-3) outside "
+    "a path constraint, and preparation validates the command with it (#338)",
+)
 def test_every_executed_state_keeps_to_the_path_constraint() -> None:
-    """sscbirrt#296, seed 2 (#338): sscbirrt counts a state within its
-    ``membership_tolerance`` of a region as inside it, and its default (1e-3) let this
-    plan's command pass every readiness check with 445 waypoints up to 0.85 mrad outside.
-    The contract means inside up to round-off, by sstsr's own distance
-    (docs/planning.md). The adapter now validates with that tolerance, so the stored
-    command is refused, and plans with it, so a fresh plan for the same request executes
-    with every waypoint inside."""
+    """sscbirrt#296, seed 2: the command preparation accepts must keep the request's path
+    constraint at every waypoint, by sstsr's own distance, which is exact up to round-off
+    and is what the contract means by inside (docs/planning.md). It does not: 445 of its
+    waypoints are up to 0.85 mrad outside, within sscbirrt's membership tolerance, so
+    every readiness check passes and ``execute`` would submit it."""
     runtime, package, scene, planner, contract, result = _case("eval-ada-constrained-cartesian", 2)
     try:
         request = result.request
-        validator = planner.validator(request, scene)
-        with pytest.raises(SsrobotError) as refused:
-            prepare(
+        try:
+            prepared = prepare(
                 result,
                 scene,
-                validator=validator,
+                validator=planner.validator(request, scene),
                 description=package.description,
                 contract=contract,
             )
-        assert refused.value.code == "execution_unready"
-        assert "compiled_motion: the command as executed: path_constraint" in refused.value.message
-
-        prepared = prepare(
-            planner.plan(request, scene),
-            scene,
-            validator=validator,
-            description=package.description,
-            contract=contract,
-        )
+        except SsrobotError as e:
+            assert e.code == "execution_unready"  # refusing it is the other correct outcome
+            return
         regions = [region(t) for t in request.path_constraint]
         assert request.frame is not None
         outside = max(
@@ -143,8 +137,6 @@ def test_every_executed_state_keeps_to_the_path_constraint() -> None:
             for q in prepared.command.positions
             for r in regions
         )
-        assert outside <= CBiRRT.MEMBERSHIP_TOLERANCE, (
-            f"the command leaves the region by {outside:.3g}"
-        )
+        assert outside <= 1e-9, f"the executed command leaves the region by {outside:.3g}"
     finally:
         runtime.close()

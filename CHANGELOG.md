@@ -8,13 +8,7 @@ artifacts they apply to.
 ## 0.1.3 — Unreleased
 
 sscbirrt's results record the options each plan applied, so a result says how sscbirrt
-was configured, and `CBiRRT` keeps a path constraint exactly.
-
-- **Fixed:** `CBiRRT` plans, validates, and rebases with a `membership_tolerance` of at
-  most `CBiRRT.MEMBERSHIP_TOLERANCE` (1e-9), whatever its `CBiRRTConfig` says (#338).
-  sscbirrt's default, 1e-3, counted a state that far outside a path constraint as inside
-  it, so a planned motion could leave the region by up to 1 mrad, pass preparation, and
-  execute. Its `sscbirrt.options` diagnostic records the tolerance applied.
+was configured, with no other change.
 
 - **Added (provisional):** every `CBiRRT` result made once the request's `CBiRRTConfig`
   is built, `plan`'s and `rebase`'s, successes and failures, records it in an
