@@ -781,6 +781,31 @@ def _tree(root: Path) -> dict[str, bytes]:
     }
 
 
+def _semantic_differences(stored: dict[str, Any], regenerated: dict[str, Any]) -> list[str]:
+    """Where a regenerated ``semantic.json`` differs from the committed one: each header
+    field, then each record by problem and seed, naming the fields that differ."""
+    out = [
+        f"  header {k}: {stored.get(k)!r} -> {regenerated.get(k)!r}"
+        for k in sorted(set(stored) | set(regenerated))
+        if k != "records" and stored.get(k) != regenerated.get(k)
+    ]
+    old = {(r.get("problem"), r.get("seed")): r for r in stored.get("records", [])}
+    new = {(r.get("problem"), r.get("seed")): r for r in regenerated.get("records", [])}
+    for key in sorted(set(old) | set(new), key=str):
+        a, b = old.get(key, {}), new.get(key, {})
+        fields = sorted(k for k in set(a) | set(b) if a.get(k) != b.get(k))
+        if fields:
+            out.append(
+                f"  {key[0]} seed {key[1]}: "
+                + "; ".join(
+                    f"{k}: {json.dumps(a.get(k), sort_keys=True)[:300]} -> "
+                    f"{json.dumps(b.get(k), sort_keys=True)[:300]}"
+                    for k in fields
+                )
+            )
+    return out
+
+
 def check(committed: Path, adapter: Adapter) -> list[str]:
     """Regenerate ``committed`` twice, for its split: its ``semantic.json`` must be the
     committed bytes, the two regenerations must agree byte for byte in everything but
@@ -799,6 +824,8 @@ def check(committed: Path, adapter: Adapter) -> list[str]:
         run(adapter, second, split=split)
         if (first / SEMANTIC).read_bytes() != expected.read_bytes():
             problems.append(f"the regenerated {SEMANTIC} differs from the committed one")
+            regenerated = json.loads((first / SEMANTIC).read_text(encoding="utf-8"))
+            problems += _semantic_differences(stored, regenerated)
         a, b = _tree(first), _tree(second)
         differ = sorted(k for k in set(a) | set(b) if a.get(k) != b.get(k))
         if differ:

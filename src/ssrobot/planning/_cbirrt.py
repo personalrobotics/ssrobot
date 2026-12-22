@@ -130,12 +130,12 @@ class CBiRRT:
     ``membership_tolerance`` of a region as inside it; its default, 1e-3, let a planned
     and executed motion leave the region. ``CBiRRT`` plans with a tolerance of at most
     ``CONSTRAINT_BAND``, against each path constraint (an offset goal's line and its end
-    region included) narrowed by that tolerance, so the states sscbirrt accepts are inside the original;
-    the plan, its validator, and a rebase then validate against the original with
-    ``MEMBERSHIP_TOLERANCE``, round-off. A constraint with a bound (narrower than a whole
-    turn) at most twice the planning tolerance wide, after an offset line's margin, is
-    refused (``constraint_width``); a plan invalid against the original is a failure
-    (``invalid_result``).
+    region included) narrowed by that tolerance, so the states sscbirrt accepts are
+    inside the original; the plan, its validator, and a rebase then validate against the
+    original with ``MEMBERSHIP_TOLERANCE``, round-off. A constraint with a bound
+    (narrower than a whole turn) at most twice the planning tolerance wide, after an
+    offset line's margin, is refused (``constraint_width``); a plan invalid against the
+    original is a failure (``invalid_result``).
 
     Every result made once the request's ``CBiRRTConfig`` is built records it, last, in
     an ``sscbirrt.options`` diagnostic: each setting as the plan applied it, with the
