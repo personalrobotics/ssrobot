@@ -490,8 +490,9 @@ counts a state within its `membership_tolerance` (1e-3) of a region as inside it
 each of its five paths ran along the region's edge, 0.69 to 1.10 mrad outside it at the
 oracle's finer samples. In seed 2 the prepared command stayed within 0.85 mrad and
 preparation accepted it; in seed 4 the trajectory left by 1.02 mrad and preparation
-refused it. ssrobot's `CBiRRT` now plans against the region narrowed by that tolerance
-and validates against the original exactly, and all five motions are correct. Their
+refused it. ssrobot's `CBiRRT` now plans against the region narrowed by twice that
+tolerance and validates against the original exactly, and all five motions are
+correct. Their
 records, and the summary, are the only ones that changed; they were regenerated on
 Linux from a clean checkout of the fix.
 
