@@ -355,8 +355,10 @@ jobs:
           $corpus crosscheck
           (cd "$GITHUB_WORKSPACE" && clean-corpus/bin/python -P corpus/tools/freeze.py --check)
           # Evaluation problems are append-only against the last corpus-v* tag, fetched
-          # shallow; with none, the bootstrap passes.
-          git -C "$GITHUB_WORKSPACE" fetch --force --depth=1 origin '+refs/tags/corpus-v*:refs/tags/corpus-v*'
+          # shallow; with none, the bootstrap passes. A shallow fetch of a glob that
+          # matches nothing fails, so the tags are listed first.
+          tags=$(git -C "$GITHUB_WORKSPACE" ls-remote --tags origin 'refs/tags/corpus-v*')
+          if [ -n "$tags" ]; then git -C "$GITHUB_WORKSPACE" fetch --force --depth=1 origin '+refs/tags/corpus-v*:refs/tags/corpus-v*'; fi
           python3 "$GITHUB_WORKSPACE/corpus/tools/append_only.py" --out "$out/append-only.json"
           for adapter in sscbirrt ssompl planner_adapter; do diff "$reports/$adapter/semantic.json" "$out/$adapter/semantic.json"; done
           diff "$reports/planted.json" "$out/planted/planted.json"

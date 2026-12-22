@@ -71,8 +71,12 @@ jobs:
           version: "0.12.15"
           python-version: "3.13"
       # Every corpus-v* tag, shallow: the append-only check compares with the last one.
+      # A shallow fetch of a glob that matches nothing fails, so the tags are listed first.
       - name: Fetch the corpus tags
-        run: git fetch --force --depth=1 origin '+refs/tags/corpus-v*:refs/tags/corpus-v*'
+        run: |
+          tags=$(git ls-remote --tags origin 'refs/tags/corpus-v*')
+          if [ -n "$tags" ]; then git fetch --force --depth=1 origin '+refs/tags/corpus-v*:refs/tags/corpus-v*'; fi
+          git tag --list 'corpus-v*'
       - name: Build the sdist and the wheel from it, once
         env:
           VERSION: ${{ needs.guard.outputs.version }}
