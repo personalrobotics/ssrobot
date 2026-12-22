@@ -5,7 +5,7 @@ Each release's changes to the public surface, classified as
 section names its known limitations; the release report repeats them with the exact
 artifacts they apply to.
 
-## 0.1.3 — Unreleased
+## 0.1.3 — 2026-12-22
 
 sscbirrt's results record the options each plan applied, so a result says how sscbirrt
 was configured, and `CBiRRT` keeps a path constraint exactly.
@@ -54,6 +54,9 @@ was configured, and `CBiRRT` keeps a path constraint exactly.
   committed report, which is generated on Linux.
 - The MuJoCo planning scene's native collision checker is sscbirrt's, so another planner
   checks MuJoCo states through `is_valid`, one Python call per state (#322).
+- ssgrasping 0.1.0 plans its grasp, place and drop lines 1 mm wide, which this release
+  refuses as `constraint_width`; its next release widens them to 3 mm. The verified
+  stack checks ssgrasping at that change's commit.
 - Geodude is checked against this release by commit and is not released.
 - Learned-policy execution, physical hardware, and teleoperation are not available
   (M6 and M7).
