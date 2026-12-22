@@ -126,9 +126,16 @@ class CBiRRT:
     validated against it again, and says so in a ``line_margin`` diagnostic. A margin at
     least half a bound's width is refused (``line_margin``).
 
+    A path constraint is kept exactly: the plan, its validator, and a rebase use a
+    ``membership_tolerance`` of at most ``MEMBERSHIP_TOLERANCE``, round-off, whatever
+    ``config`` says. sscbirrt counts a state within that tolerance of a region as inside
+    it, and its default (1e-3) would let a planned and executed motion leave the region
+    (#338).
+
     Every result made once the request's ``CBiRRTConfig`` is built records it, last, in
     an ``sscbirrt.options`` diagnostic: each setting as the plan applied it, with the
-    request's timeout and continuous joints, then ``line_margin_m``. ``abort_fn`` is
+    request's timeout, continuous joints, and membership tolerance, then
+    ``line_margin_m``. ``abort_fn`` is
     left out. A request refused before then, such as a rebase of a result with no path,
     carries none.
     """
@@ -137,6 +144,10 @@ class CBiRRT:
     """The default margin: a budget measured for Geodude, whose frame differed by at most
     9.6 um between planning and arrival (ssrobot#208). Not a guarantee for every robot:
     one whose passive or out-of-group joints move the frame farther sets a measured one."""
+
+    MEMBERSHIP_TOLERANCE = 1e-9
+    """The most a state's sstsr distance to a path constraint may be: round-off, so
+    inside means inside (docs/planning.md)."""
 
     def __init__(
         self,
@@ -242,6 +253,7 @@ class CBiRRT:
                 self.description.joint(j).kind is JointKind.CONTINUOUS for j in request.joints
             ),
             abort_fn=abort,
+            membership_tolerance=min(self.config.membership_tolerance, self.MEMBERSHIP_TOLERANCE),
         )
         planner = sscbirrt.CBiRRT(
             _SceneModel(self.description, scene, frame, None if ik is None else ik.fk),
