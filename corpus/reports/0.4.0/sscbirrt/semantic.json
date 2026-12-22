@@ -2768,11 +2768,9 @@
         },
         "path": {
           "collision_free": true,
-          "constraint_satisfied": false,
+          "constraint_satisfied": true,
           "goal_reached": true,
-          "violations": [
-            "constraint"
-          ],
+          "violations": [],
           "within_limits": true
         },
         "trajectory": {
@@ -2801,7 +2799,7 @@
       "split": "evaluation",
       "status": "succeeded",
       "supported": true,
-      "verdict": "incorrect"
+      "verdict": "correct_success"
     },
     {
       "adapter_validation": [
@@ -2917,7 +2915,13 @@
       ],
       "oracle": {
         "code": null,
-        "command": null,
+        "command": {
+          "collision_free": true,
+          "constraint_satisfied": true,
+          "goal_reached": true,
+          "violations": [],
+          "within_limits": true
+        },
         "path": {
           "collision_free": true,
           "constraint_satisfied": true,
@@ -2927,23 +2931,19 @@
         },
         "trajectory": {
           "collision_free": true,
-          "constraint_satisfied": false,
+          "constraint_satisfied": true,
           "goal_reached": true,
-          "violations": [
-            "constraint"
-          ],
+          "violations": [],
           "within_limits": true
         }
       },
       "preparation": {
-        "code": "execution_unready",
-        "failed_checks": [
-          "compiled_motion"
-        ],
-        "geometry_preserved": null,
-        "prepared": false,
-        "request_matches": null,
-        "source_matches_result": null
+        "code": null,
+        "failed_checks": [],
+        "geometry_preserved": false,
+        "prepared": true,
+        "request_matches": true,
+        "source_matches_result": true
       },
       "problem": "eval-ada-constrained-cartesian",
       "problem_error": null,
@@ -2955,7 +2955,7 @@
       "split": "evaluation",
       "status": "succeeded",
       "supported": true,
-      "verdict": "incorrect"
+      "verdict": "correct_success"
     },
     {
       "adapter_validation": [
@@ -5162,8 +5162,7 @@
       "correct_failure": 5
     },
     "eval-ada-constrained-cartesian": {
-      "correct_success": 3,
-      "incorrect": 2
+      "correct_success": 5
     },
     "eval-ada-continuous-joint": {
       "correct_success": 5

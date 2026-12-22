@@ -5,7 +5,8 @@ constraint exactly (#338).
 The planning corpus caught them: sscbirrt's results, recorded under the corpus's reports,
 whose own validation says valid but whose motion comes inside the request's clearance
 between the states sscbirrt checks (#295) or leaves the request's path constraint by up
-to sscbirrt's ``membership_tolerance`` (#296).
+to sscbirrt's ``membership_tolerance`` (#296), until #338 made the adapter keep a path
+constraint exactly; the corpus's records for #296's seeds are its plans since.
 
 ``RobotContext.execute`` submits only what ``RobotContext.prepare`` returns, and that is
 ``preparation.prepare`` with the plan's own planning scene, the planner's validator for
@@ -87,52 +88,24 @@ def test_a_motion_inside_clearance_between_sscbirrts_checks_never_reaches_execut
         runtime.close()
 
 
-def test_a_command_outside_its_path_constraint_is_refused_on_one_seed() -> None:
-    """sscbirrt#296, seed 4: the smoothed trajectory leaves the region by 1.02 mrad,
-    more than sscbirrt's membership tolerance, and preparation refuses the command."""
-    runtime, package, scene, planner, contract, result = _case("eval-ada-constrained-cartesian", 4)
-    try:
-        with pytest.raises(SsrobotError) as refused:
-            prepare(
-                result,
-                scene,
-                validator=planner.validator(result.request, scene),
-                description=package.description,
-                contract=contract,
-            )
-        assert refused.value.code == "execution_unready"
-        assert "compiled_motion: the command as executed: path_constraint" in refused.value.message
-    finally:
-        runtime.close()
-
-
-def test_every_executed_state_keeps_to_the_path_constraint() -> None:
-    """sscbirrt#296, seed 2 (#338): sscbirrt counts a state within its
-    ``membership_tolerance`` of a region as inside it, and its default (1e-3) let this
-    plan's command pass every readiness check with 445 waypoints up to 0.85 mrad outside.
-    The contract means inside up to round-off, by sstsr's own distance
-    (docs/planning.md). The adapter now validates with that tolerance, so the stored
-    command is refused, and plans with it, so a fresh plan for the same request executes
-    with every waypoint inside."""
-    runtime, package, scene, planner, contract, result = _case("eval-ada-constrained-cartesian", 2)
+@pytest.mark.parametrize("seed", [2, 4])
+def test_every_executed_state_keeps_to_the_path_constraint(seed: int) -> None:
+    """sscbirrt#296 (#338): sscbirrt counts a state within its ``membership_tolerance``
+    (1e-3) of a region as inside it. Before #338 seed 2's command passed every readiness
+    check with 445 waypoints up to 0.85 mrad outside the region, and seed 4's trajectory
+    left it by 1.02 mrad. The contract means inside up to round-off, by sstsr's own
+    distance (docs/planning.md). The adapter now plans against the region narrowed by
+    that tolerance and validates against the original exactly, and the corpus's records
+    for both seeds, made with it, prepare with every command waypoint inside."""
+    runtime, package, scene, planner, contract, result = _case(
+        "eval-ada-constrained-cartesian", seed
+    )
     try:
         request = result.request
-        validator = planner.validator(request, scene)
-        with pytest.raises(SsrobotError) as refused:
-            prepare(
-                result,
-                scene,
-                validator=validator,
-                description=package.description,
-                contract=contract,
-            )
-        assert refused.value.code == "execution_unready"
-        assert "compiled_motion: the command as executed: path_constraint" in refused.value.message
-
         prepared = prepare(
-            planner.plan(request, scene),
+            result,
             scene,
-            validator=validator,
+            validator=planner.validator(request, scene),
             description=package.description,
             contract=contract,
         )
