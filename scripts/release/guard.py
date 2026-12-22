@@ -13,10 +13,10 @@ repository root), and its tags' prefix; their defaults are ssrobot's own (``ssro
 ``--name ssrobot-planning-corpus --pyproject corpus/pyproject.toml --changelog
 corpus/CHANGELOG.md --tag-prefix corpus-v``.
 
-A tag must be annotated, be the prefix plus the package's version exactly (``vX.Y.Z`` or
-``vX.Y.ZrcN`` for ssrobot), and name a version the index does not have. A release candidate goes to
-TestPyPI only; a release goes to PyPI only, from a commit on main, with its dated
-CHANGELOG section. A manual run may publish only a pre-release (``rcN`` or
+A tag must be annotated, be the prefix plus the package's version exactly (``vX.Y.Z``
+or ``vX.Y.ZrcN`` for ssrobot), and name a version the index does not have. A release
+candidate goes to TestPyPI only; a release goes to PyPI only, from a commit on main,
+with its dated CHANGELOG section. A manual run may publish only a pre-release (``rcN`` or
 ``.devN``), and only to TestPyPI. Standard library only.
 """
 
