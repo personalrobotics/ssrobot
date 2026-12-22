@@ -16,10 +16,9 @@ full-featured one, is described in [planning.md](planning.md). Nothing here requ
 reading either adapter's source.
 
 The conformance kit, `ssrobot.planner_conformance`, and
-`PlannerCapabilities.cancellation` arrive in the next release, ssrobot 0.1.2; no earlier
-release has them. An adapter that uses either depends on `ssrobot>=0.1.2`, with the
-`planning` extra if it uses `RestToRestProcessor`. Until 0.1.2 is published, install
-ssrobot from a checkout of its main branch.
+`PlannerCapabilities.cancellation` arrived in ssrobot 0.1.2; no earlier release has
+them. An adapter that uses either depends on `ssrobot>=0.1.2`, with the `planning`
+extra if it uses `RestToRestProcessor`.
 
 ## The protocol
 
