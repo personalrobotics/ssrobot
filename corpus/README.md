@@ -79,10 +79,15 @@ a change is a new corpus version, whose reports are generated again.
 
 ### Versions
 
-The corpus version is `corpus.json`'s `version` and the distribution's. Its minor number
+The corpus version is `corpus.json`'s `version` and the distribution's; a release
+candidate of the distribution, `0.4.0rc1`, carries corpus `0.4.0`. Its minor number
 moves whenever a problem is added, changed or dropped, or a world's files change, and
 every report is generated again; its patch number moves for a release that changes no
-corpus file. A report's shape is versioned apart: the `schema_version` in each
+corpus file. Evaluation problems are append-only: dropping or changing one is a breaking
+change, which before 1.0 is a new minor number and from 1.0 a new major number.
+[`tools/append_only.py`](tools/append_only.py) checks both rules against the last
+`corpus-v*` tag, by each file's sha256 in the two manifests; with no tag yet it reports
+the bootstrap and passes. A report's shape is versioned apart: the `schema_version` in each
 `semantic.json` and `report.json` header moves whenever a report's fields change, and
 every report is generated again, under the same corpus version when no corpus file
 changed. A report names the corpus manifest it was made from and verifies only
@@ -504,3 +509,51 @@ preparation refuses it (`compiled_motion`), so it could not have executed.
 - The Geodude world made the corpus wheel 568 kB, from 67 kB for 0.1.0; ADA's world
   makes it 3.2 MB (3,247,207 bytes at 0.4.0), almost all of it ADA's 63 meshes,
   7.8 MB uncompressed.
+
+## Releasing
+
+The corpus is released apart from ssrobot, from an annotated `corpus-v*` tag, by
+[`corpus-release.yml`](../.github/workflows/corpus-release.yml), which publishes only
+through PyPI's Trusted Publishing. `corpus-vX.Y.ZrcN` publishes to TestPyPI and
+`corpus-vX.Y.Z` to PyPI; each publish job waits in its protected environment, `testpypi`
+or `pypi`, for a maintainer's approval. Before it publishes, the run builds the wheel
+and the sdist once, installs the wheel in a clean environment with ssrobot from PyPI,
+runs `verify` on every committed report, `tools/freeze.py --check` and
+`tools/append_only.py`, and writes the sha256 of every file. After publishing it
+installs the release back from the index, runs `verify` again and sscbirrt's
+evaluation split (twice, the same bytes, its records the committed ones), and, for a
+release, creates the GitHub Release with the wheel, the sdist, `SHA256SUMS`, the
+reports tarball, the environments' `pip freeze` and the commands run.
+
+The guard refuses a tag that is not the version in `pyproject.toml` exactly, a release
+whose `CHANGELOG.md` section is not dated, or a release not on `main`; the append-only
+check refuses a `corpus.json` version other than the distribution's without its `rcN`.
+
+A release candidate, from the repository root:
+
+```sh
+# In a pull request: corpus/pyproject.toml's version = "0.4.0rc1" (corpus.json stays 0.4.0),
+# and CHANGELOG.md's section "## 0.4.0 — Unreleased". After it merges:
+git switch main && git pull
+git tag -a corpus-v0.4.0rc1 -m "ssrobot-planning-corpus 0.4.0rc1"
+git push origin corpus-v0.4.0rc1
+```
+
+A release is the same with `version = "0.4.0"`, the section dated
+`## 0.4.0 — YYYY-MM-DD`, and the tag `corpus-v0.4.0`. A dry run, which builds and
+verifies and publishes nothing, from any branch:
+
+```sh
+gh workflow run corpus-release.yml --ref BRANCH
+```
+
+The owner's one-time setup:
+
+1. On [PyPI](https://pypi.org/manage/account/publishing/), add a pending trusted
+   publisher: project `ssrobot-planning-corpus`, owner `personalrobotics`, repository
+   `ssrobot`, workflow `corpus-release.yml`, environment `pypi`.
+2. On [TestPyPI](https://test.pypi.org/manage/account/publishing/), the same with
+   environment `testpypi`.
+3. In the repository's Settings, Environments, give both `testpypi` and `pypi` the tag
+   rule `corpus-v*` among their deployment branches and tags, beside ssrobot's `v*`.
+   Neither allows a branch, so a dry run can never reach a publish job's credentials.

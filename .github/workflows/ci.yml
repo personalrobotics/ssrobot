@@ -354,6 +354,10 @@ jobs:
           $corpus planted --out "$out/planted"
           $corpus crosscheck
           (cd "$GITHUB_WORKSPACE" && clean-corpus/bin/python -P corpus/tools/freeze.py --check)
+          # Evaluation problems are append-only against the last corpus-v* tag, fetched
+          # shallow; with none, the bootstrap passes.
+          git -C "$GITHUB_WORKSPACE" fetch --force --depth=1 origin '+refs/tags/corpus-v*:refs/tags/corpus-v*'
+          python3 "$GITHUB_WORKSPACE/corpus/tools/append_only.py" --out "$out/append-only.json"
           for adapter in sscbirrt ssompl planner_adapter; do diff "$reports/$adapter/semantic.json" "$out/$adapter/semantic.json"; done
           diff "$reports/planted.json" "$out/planted/planted.json"
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
