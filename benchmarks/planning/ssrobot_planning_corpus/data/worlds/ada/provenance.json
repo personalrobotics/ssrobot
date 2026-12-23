@@ -1,8 +1,8 @@
 {
   "captured_by": {
     "mujoco": "4.0.1",
-    "script": "corpus/capture/ada_world.py",
-    "sha256": "d93d3b9e68258c080692e4fe6c43364c7316ecd507511a30e16a9b12fa2ae111"
+    "script": "benchmarks/planning/capture/ada_world.py",
+    "sha256": "fe226389eedd2272eb0ed04d0bf717aecdf4dce2db6860e88c1d1f3dad319af2"
   },
   "licenses": {
     "ada_assets-LICENSE.txt": {

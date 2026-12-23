@@ -1,4 +1,4 @@
-<!-- Collision geometry only, frozen for the ssrobot planning corpus by corpus/capture/ada_world.py from personalrobotics/ada_assets@fe6e46b26d2cac7943b08be549454e598b06f91e src/ada_assets/models/ada.xml. Visual-only geoms and the meshes only they used are removed; see provenance.json. -->
+<!-- Collision geometry only, frozen for the ssrobot planning corpus by benchmarks/planning/capture/ada_world.py from personalrobotics/ada_assets@fe6e46b26d2cac7943b08be549454e598b06f91e src/ada_assets/models/ada.xml. Visual-only geoms and the meshes only they used are removed; see provenance.json. -->
 <mujoco model="ada">
   <compiler angle="radian" meshdir="assets" />
   <option impratio="10" integrator="implicitfast" cone="elliptic" />

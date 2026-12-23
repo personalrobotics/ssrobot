@@ -1,4 +1,4 @@
-<!-- Collision geometry only, frozen for the ssrobot planning corpus by corpus/capture/geodude_world.py from personalrobotics/geodude_assets@9b53f79af2dd68a6eb14a41afde77c989a99c5dc src/geodude_assets/models/geodude/geodude.xml. Visual-only geoms and the meshes only they used are removed; see provenance.json. -->
+<!-- Collision geometry only, frozen for the ssrobot planning corpus by benchmarks/planning/capture/geodude_world.py from personalrobotics/geodude_assets@9b53f79af2dd68a6eb14a41afde77c989a99c5dc src/geodude_assets/models/geodude/geodude.xml. Visual-only geoms and the meshes only they used are removed; see provenance.json. -->
 <mujoco model="vention">
   <compiler autolimits="true" angle="radian" />
   <option impratio="10" integrator="implicitfast" cone="elliptic" />

@@ -28,7 +28,7 @@
     "region_slack": 0.001
   },
   "world": {
-    "identity": "01d8b3cbb87da0ac1a14082e04de10a66863663f900014cbf6675786b0570a37:493b688a316bdbbd3647a0e4ec99ea1fd487f5f30e57b041df80d3ee95181fb3",
+    "identity": "28f73068e6e7ea3c4ddf59b2c2a56bf8e2921fd20e5e75d8f3061d12a3f2c4f9:65e3daf66225f1874bec1056fb67642b58fc4a1bf7c91852fbc296a0ca6936e9",
     "package": "worlds/ada",
     "scene": "scenes/ada-cylinder/scene.xml"
   }

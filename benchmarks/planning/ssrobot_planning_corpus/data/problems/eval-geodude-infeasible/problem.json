@@ -28,7 +28,7 @@
     "region_slack": 0.001
   },
   "world": {
-    "identity": "66b3f3df511cc27ecf1be1d7ba1396c3f9d311d1449a525697cfe7574f89546e:04ea44067f5e18ddf7d4e3dd99ec65162d75414a519176d6fe4a5fed09d8b34c",
+    "identity": "d73cfbe362591f7077afecc055601a22ba387a9a686de88bf68b9c11c1217239:ed197bd221380e0b40d5cb590a5d3e20dd7a02ae7bef96277545aa9a38c62624",
     "package": "worlds/geodude",
     "scene": "scenes/geodude-recycling/scene.xml"
   }

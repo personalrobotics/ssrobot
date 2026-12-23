@@ -1,4 +1,4 @@
-<!-- Collision geometry only, frozen for the ssrobot planning corpus by corpus/capture/geodude_world.py: the recycling scene at seed 0 with {'can': 1}, as personalrobotics/geodude@88fe6b330fc683d1548dfd133dec7214e361a3c7 stages it from personalrobotics/prl_assets@5838b06bcb287633d86326920bf3647e90ba4b38. -->
+<!-- Collision geometry only, frozen for the ssrobot planning corpus by benchmarks/planning/capture/geodude_world.py: the recycling scene at seed 0 with {'can': 1}, as personalrobotics/geodude@88fe6b330fc683d1548dfd133dec7214e361a3c7 stages it from personalrobotics/prl_assets@5838b06bcb287633d86326920bf3647e90ba4b38. -->
 <mujoco model="MuJoCo Model">
   <compiler angle="radian" />
   <default>

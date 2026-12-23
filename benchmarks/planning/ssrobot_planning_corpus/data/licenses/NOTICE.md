@@ -1,11 +1,11 @@
 # Third-party content in the planning corpus
 
 The corpus is released under the MIT license, as ssrobot is. Its captured worlds are
-derived from the sources below and were frozen by the scripts in `corpus/capture/` in
+derived from the sources below and were frozen by the scripts in `benchmarks/planning/capture/` in
 the ssrobot repository, which record each source's commit and each copied file's sha256
 in the world's `provenance.json`. Only collision geometry was kept. The `ur5_like`
 packages are ssrobot's own example package, under ssrobot's MIT license.
-`corpus/tools/freeze.py` writes this notice from the worlds' `provenance.json`.
+`benchmarks/planning/tools/freeze.py` writes this notice from the worlds' `provenance.json`.
 
 ## Geodude
 

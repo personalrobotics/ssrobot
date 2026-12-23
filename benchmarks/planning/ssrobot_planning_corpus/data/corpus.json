@@ -2,7 +2,7 @@
   "files": [
     {
       "path": "licenses/NOTICE.md",
-      "sha256": "3806b1ce496228fff7198538e3dd1d126a69d32ae42ce69694d60a32f4603ec7"
+      "sha256": "c900f5d14c6fe67e0a52f249d18912b2c1cbad6aa2b3c70ac41d861cfdac7990"
     },
     {
       "path": "licenses/ada_assets-LICENSE.txt",
@@ -166,27 +166,27 @@
     },
     {
       "path": "problems/eval-ada-constrained-cartesian/problem.json",
-      "sha256": "181d436344b0e405d4cf294eeb39d4cde06c4c99db9971116182ffd6639de4a7"
+      "sha256": "626fc2950dc44c41004b69bfe0c8086fd3b1b72c77790b26371a40f26a7fc507"
     },
     {
       "path": "problems/eval-ada-constrained-cartesian/request.json",
-      "sha256": "15fb892129cfed05f49af3d7c2e44c88f2064194cc3b96cf5f565e5ede2820aa"
+      "sha256": "131b6f3dce394d706962b4362be183a64d26dd0cabc5604fb53b0c69a3e9fbf6"
     },
     {
       "path": "problems/eval-ada-constrained-cartesian/snapshot.json",
-      "sha256": "aa16c4ed4ea5eb9e76d4b14f2d70513291afe32ea5d0a3158c9ef626a9c4eb2f"
+      "sha256": "2b9b430c5012e9f6c1bbe75bed8abdf9fb2633172874dfddeba2e3d555a45650"
     },
     {
       "path": "problems/eval-ada-continuous-joint/problem.json",
-      "sha256": "350bec7bcacee5fa71ec17b19983fe7889bd411b35290c6c66ad59e629f02c50"
+      "sha256": "158b487ae9f25bee2cbbcc9ee4bd611afb7dde767b12147c70e8cb8279663b19"
     },
     {
       "path": "problems/eval-ada-continuous-joint/request.json",
-      "sha256": "dcbe096a2647c6bd0223dbb1bd6d17c6ee7c8584cdff837a5b019239b101a8b7"
+      "sha256": "8a7417cb5835d565bdb90c4137f1338b39c1371b47532e6d23df96a7ab9a2f2f"
     },
     {
       "path": "problems/eval-ada-continuous-joint/snapshot.json",
-      "sha256": "5c79c72398d557caee317dd4541dd4d6fa2f624e9ee49204b3dec73864db5c83"
+      "sha256": "b97544eafc84833e5fee54167aa252b9adb2f2934c1b680defbc1bd2de26e0fd"
     },
     {
       "path": "problems/eval-allowed-contact/problem.json",
@@ -214,43 +214,43 @@
     },
     {
       "path": "problems/eval-geodude-clutter/problem.json",
-      "sha256": "a005783097908fb6f42fe378e7d42f9267e06d40b5407a9adc1701331432441c"
+      "sha256": "717cb906c06d6cb28b968fae9f1046ef979637b6effb773502693b9aa3234229"
     },
     {
       "path": "problems/eval-geodude-clutter/request.json",
-      "sha256": "14e370adc6aa53afea32f3fd931064da43739c1126f2ebd4275c99e4ccb65a98"
+      "sha256": "7b81c46bdfc54dbdcbbff4e5978c91962e1bec4d9a88eabcd5b6b8c392b9cec7"
     },
     {
       "path": "problems/eval-geodude-clutter/snapshot.json",
-      "sha256": "a385558694bbcbb7a210cfab5a5bdb28ebca5971081f53ce852c360c3241c974"
+      "sha256": "073710ed402b6831ada33971cfb32afb0bc50a750719c11fc17d676a179ecb13"
     },
     {
       "path": "problems/eval-geodude-held-object/problem.json",
-      "sha256": "e3f84aa32d63c1ba94a525b65a482982b889984ee62d7c0e702217698baef8b7"
+      "sha256": "4004f6535509f27e95a5a7e5c8c494748cde6f074bf504017f5a0a47f040a4db"
     },
     {
       "path": "problems/eval-geodude-held-object/request.json",
-      "sha256": "ed4828aff6709a2884826fbbbecb59d69c755d8187988a85f63db6a9e302352b"
+      "sha256": "f378bee00c18a51895c60f0190be771828e837929b99b2511f62e6ebe1f4b9e8"
     },
     {
       "path": "problems/eval-geodude-held-object/snapshot.json",
-      "sha256": "d7cb926e447c3f82aece7377439771b5bdd5453ea135b1cb64c2ad413d04f370"
+      "sha256": "57feca239b585db36ce4a850d0a99ca0afdabf55dda31b667bd213990023ab7e"
     },
     {
       "path": "problems/eval-geodude-infeasible/problem.json",
-      "sha256": "93e5bf13aeaa6806a9f8fb0c86f3c8ce877885c1a36c9d4e975efe1beff3c465"
+      "sha256": "51bbc4aa581e76d88efaea35a9295524262bcadc9dc28bf0ac22296c77325e09"
     },
     {
       "path": "problems/eval-geodude-infeasible/request.json",
-      "sha256": "39cd69488bb33b39f45e957e113d2d090e5d23cced436c85a547d8df4b00056a"
+      "sha256": "70f557ddf2446224f867a65f628428b95cb03dd77bdefa3ea9e419a03c301500"
     },
     {
       "path": "problems/eval-geodude-infeasible/snapshot.json",
-      "sha256": "a385558694bbcbb7a210cfab5a5bdb28ebca5971081f53ce852c360c3241c974"
+      "sha256": "073710ed402b6831ada33971cfb32afb0bc50a750719c11fc17d676a179ecb13"
     },
     {
       "path": "scenes/ada-cylinder/scene.xml",
-      "sha256": "d235e78bb5a1f051ff497e2656d2f4bb0f40f8e807c32d977234caf7272b9436"
+      "sha256": "e515949bd472fe47414796af20b64940aa81a3376ae59ad2e684577b71f44799"
     },
     {
       "path": "scenes/clutter/scene.xml",
@@ -258,7 +258,7 @@
     },
     {
       "path": "scenes/geodude-recycling/scene.xml",
-      "sha256": "b1847f0629b5bb8828eefeb81047c08ebe57606d2aa6da4f416077f99b24c379"
+      "sha256": "8d88fd0874b7c36b4add867556cacc8175c68348d3bef3e2244b78f0fc0debb1"
     },
     {
       "path": "scenes/held/scene.xml",
@@ -270,7 +270,7 @@
     },
     {
       "path": "worlds/ada/models/ada.xml",
-      "sha256": "909562bc0e9d9caf0da9801fb5b81e778899987d99c69dfbbf888cfd261c4dad"
+      "sha256": "c850187bb7479393a49184d9758b2dda3880d151cbd8ac65d7dff72c573dddc2"
     },
     {
       "path": "worlds/ada/models/assets/2023_03_09_nanoArmMount.stl",
@@ -530,7 +530,7 @@
     },
     {
       "path": "worlds/ada/provenance.json",
-      "sha256": "847116c48023d535f0893e0a322d8f33e4794b98c2a4bde3b987d0dcacc6846b"
+      "sha256": "33320fc589fd86c93f757249f7e16afcbcab9da91fdb18ead49df72741c34c72"
     },
     {
       "path": "worlds/ada/ssrobot.toml",
@@ -558,7 +558,7 @@
     },
     {
       "path": "worlds/geodude/models/geodude/geodude.xml",
-      "sha256": "c2fc06c0b7d8163add5fe0e4bd5ac9a4af779197bd66795eec526d3a0d8005c9"
+      "sha256": "79d8273525a335805dbe9a981b166584a6802e7a6d8f94000459359ebf000d01"
     },
     {
       "path": "worlds/geodude/models/geodude/spring_link-3730a0af47afa032388b26d12d24919377c589c7.stl",
@@ -570,7 +570,7 @@
     },
     {
       "path": "worlds/geodude/provenance.json",
-      "sha256": "1c4874b514aa2639cbb4ab393b08d29038d691d4e54854d45d3da057e7847c13"
+      "sha256": "591d6997ec25948e1ffa2cf0b20859b10c85cac8cb8e4a996d05f9a88b52dda2"
     },
     {
       "path": "worlds/geodude/ssrobot.toml",

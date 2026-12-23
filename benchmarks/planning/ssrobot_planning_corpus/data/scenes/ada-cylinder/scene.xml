@@ -1,4 +1,4 @@
-<!-- Collision geometry only, frozen for the ssrobot planning corpus by corpus/capture/ada_world.py from ssrobot's references/scenes/ada-cylinder.xml: the hospital table, a 4 cm cylinder on it, a floor, and the seated user's head. See worlds/ada/provenance.json. -->
+<!-- Collision geometry only, frozen for the ssrobot planning corpus by benchmarks/planning/capture/ada_world.py from ssrobot's references/scenes/ada-cylinder.xml: the hospital table, a 4 cm cylinder on it, a floor, and the seated user's head. See worlds/ada/provenance.json. -->
 <mujoco model="ada-cylinder">
   <asset>
     <material name="ada_table_surface" rgba="0.85 0.82 0.78 1" />
