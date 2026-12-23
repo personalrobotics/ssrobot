@@ -3,10 +3,10 @@
 Run from anywhere in the repository, with the ``corpus-v*`` tags fetched (CI fetches
 them first; a clone without them looks like the bootstrap)::
 
-    python corpus/tools/append_only.py [--out FILE]
+    python benchmarks/planning/tools/append_only.py [--out FILE]
 
 The previous release is the ``corpus-v*`` tag with the greatest version below
-``corpus/pyproject.toml``'s, a release candidate below its release. Against it, by each
+``benchmarks/planning/pyproject.toml``'s, a release candidate below its release. Against it, by each
 file's sha256 in the two ``corpus.json`` manifests:
 
 - an evaluation problem of the previous release that is gone, or any of whose files
@@ -34,9 +34,9 @@ import tomllib
 from pathlib import Path
 from typing import Any
 
-REPO = Path(__file__).resolve().parents[2]
-PYPROJECT = "corpus/pyproject.toml"
-DATA = "corpus/ssrobot_planning_corpus/data"
+REPO = Path(__file__).resolve().parents[3]
+PYPROJECT = "benchmarks/planning/pyproject.toml"
+DATA = "benchmarks/planning/ssrobot_planning_corpus/data"
 TAG_PREFIX = "corpus-v"
 _VERSION = re.compile(r"^(\d+)\.(\d+)\.(\d+)(?:(rc|\.dev)(\d+))?$")
 

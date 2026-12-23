@@ -9,9 +9,9 @@ repository root, in an environment where
 ``ada-assets @ git+https://github.com/personalrobotics/ada_assets@<ADA_ASSETS>`` is
 installed::
 
-    python corpus/capture/ada_world.py write --out DIR      # into the new DIR
-    python corpus/capture/ada_world.py check                # again, against the corpus
-    python corpus/capture/ada_world.py equivalence --out FILE   # against the original
+    python benchmarks/planning/capture/ada_world.py write --out DIR      # into the new DIR
+    python benchmarks/planning/capture/ada_world.py check                # again, against the corpus
+    python benchmarks/planning/capture/ada_world.py equivalence --out FILE   # against the original
 
 ``write`` produces, under ``DIR``, the corpus paths it owns:
 
@@ -71,8 +71,8 @@ from geodude_world import (  # a sibling script, not a package
     fetch,
 )
 
-REPO = Path(__file__).resolve().parents[2]
-CORPUS = REPO / "corpus" / "ssrobot_planning_corpus" / "data"
+REPO = Path(__file__).resolve().parents[3]
+CORPUS = REPO / "benchmarks" / "planning" / "ssrobot_planning_corpus" / "data"
 WORLD = "worlds/ada"
 SCENE = "scenes/ada-cylinder"
 LICENSES = "licenses"
@@ -287,7 +287,7 @@ def write(out: Path) -> None:
         xml, meshes, removed = collision_only(
             original.root / MODEL,
             f"Collision geometry only, frozen for the ssrobot planning corpus by "
-            f"corpus/capture/ada_world.py from {ADA_ASSETS[0]}@{ADA_ASSETS[1]} "
+            f"benchmarks/planning/capture/ada_world.py from {ADA_ASSETS[0]}@{ADA_ASSETS[1]} "
             f"{PACKAGE_ROOT}/{MODEL}. Visual-only geoms and the meshes only they used are "
             "removed; see provenance.json.",
         )
@@ -321,7 +321,8 @@ def write(out: Path) -> None:
         scene_xml, scene_meshes, scene_removed = collision_only(
             scene_source,
             "Collision geometry only, frozen for the ssrobot planning corpus by "
-            f"corpus/capture/ada_world.py from ssrobot's {SOURCE_SCENE}: the hospital table, "
+            "benchmarks/planning/capture/ada_world.py from ssrobot's "
+            f"{SOURCE_SCENE}: the hospital table, "
             "a 4 cm cylinder on it, a floor, and the seated user's head. See "
             "worlds/ada/provenance.json.",
         )
@@ -353,7 +354,7 @@ def write(out: Path) -> None:
         "schema_version": 1,
         "world": "ada",
         "captured_by": {
-            "script": "corpus/capture/ada_world.py",
+            "script": "benchmarks/planning/capture/ada_world.py",
             "sha256": _sha256(Path(__file__).read_bytes()),
             "mujoco": mujoco.__version__,
         },

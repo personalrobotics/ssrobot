@@ -6,15 +6,16 @@ frozen copy. Every ur5_like package file is copied verbatim from
 conformance kit changes it), every ur5_like scene from ``tools/scenes`` or the planner
 comparison, and each snapshot and request is built from those files and the
 declarations below. Geodude's and ADA's worlds, their scenes and the license texts in
-``licenses/`` are captured from their pinned sources by ``corpus/capture/geodude_world.py``
-and ``corpus/capture/ada_world.py``, which need Geodude or ADA's assets installed, and are
+``licenses/`` are captured from their pinned sources by
+``benchmarks/planning/capture/geodude_world.py`` and
+``benchmarks/planning/capture/ada_world.py``, which need Geodude or ADA's assets installed, and are
 committed once, in the corpus: this script copies them from the committed corpus
 verbatim, and each capture script's ``check`` captures them again to compare. This script
 writes ``licenses/NOTICE.md`` from the worlds' ``provenance.json``. Run from the
 repository root, with ssrobot-planning-corpus installed::
 
-    python corpus/tools/freeze.py --out DIR      # write a corpus into the new DIR
-    python corpus/tools/freeze.py --check        # rebuild it and compare with the committed one
+    python benchmarks/planning/tools/freeze.py --out DIR   # write a corpus into the new DIR
+    python benchmarks/planning/tools/freeze.py --check     # rebuild it, compare with the committed
 
 The committed corpus was frozen on Linux x86-64, and ``--check`` reproduces its bytes
 there. Elsewhere files may differ in their last bits: the held objects' poses and the
@@ -66,8 +67,8 @@ from ssrobot import (
 from ssrobot.mujoco import MujocoRuntime, materialize_world_from
 from ssrobot.planning_contracts import build_request
 
-REPO = Path(__file__).resolve().parents[2]
-CORPUS = REPO / "corpus" / "ssrobot_planning_corpus" / "data"
+REPO = Path(__file__).resolve().parents[3]
+CORPUS = REPO / "benchmarks" / "planning" / "ssrobot_planning_corpus" / "data"
 VERSION = "0.4.0"
 """The corpus version. Its minor number moves whenever a problem is added, changed or
 dropped, and the reports are generated again; see the README."""
@@ -82,7 +83,7 @@ SOURCE_PACKAGE = REPO / "examples" / "packages" / "ur5_like"
 WORLDS = ("geodude", "ada")
 """Captured worlds, each a package under ``worlds/``, copied from the committed corpus."""
 CAPTURED = (*(f"worlds/{w}" for w in WORLDS), "licenses")
-"""What ``corpus/capture/`` writes, besides the scenes, copied verbatim; all but
+"""What ``benchmarks/planning/capture/`` writes, besides the scenes, copied verbatim; all but
 ``licenses/NOTICE.md``, which this script writes."""
 NOTICE = "licenses/NOTICE.md"
 
@@ -701,11 +702,11 @@ NOTICE_TEXT = """\
 # Third-party content in the planning corpus
 
 The corpus is released under the MIT license, as ssrobot is. Its captured worlds are
-derived from the sources below and were frozen by the scripts in `corpus/capture/` in
+derived from the sources below and were frozen by the scripts in `benchmarks/planning/capture/` in
 the ssrobot repository, which record each source's commit and each copied file's sha256
 in the world's `provenance.json`. Only collision geometry was kept. The `ur5_like`
 packages are ssrobot's own example package, under ssrobot's MIT license.
-`corpus/tools/freeze.py` writes this notice from the worlds' `provenance.json`.
+`benchmarks/planning/tools/freeze.py` writes this notice from the worlds' `provenance.json`.
 
 ## Geodude
 

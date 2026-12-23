@@ -8,9 +8,9 @@ does not: Geodude, the application, at ``GEODUDE``, which installs the asset pac
 their pins. Run it from the repository root, in an environment where
 ``geodude @ git+https://github.com/personalrobotics/geodude@<GEODUDE>`` is installed::
 
-    python corpus/capture/geodude_world.py write --out DIR      # into the new DIR
-    python corpus/capture/geodude_world.py check                # again, against the corpus
-    python corpus/capture/geodude_world.py equivalence --out FILE   # against the original
+    python benchmarks/planning/capture/geodude_world.py write --out DIR   # into the new DIR
+    python benchmarks/planning/capture/geodude_world.py check             # against the corpus
+    python benchmarks/planning/capture/geodude_world.py equivalence --out FILE  # the original
 
 ``write`` produces, under ``DIR``, the corpus paths it owns:
 
@@ -20,7 +20,7 @@ their pins. Run it from the repository root, in an environment where
 - ``scenes/geodude-recycling/scene.xml``: the recycling demo's scene at seed 0, one can
   and both bins, as Geodude stages it, collision-only;
 - ``licenses/``: the license of every source the world is derived from
-  (``LICENSE_FILES``). ``corpus/tools/freeze.py`` writes ``licenses/NOTICE.md`` from
+  (``LICENSE_FILES``). ``benchmarks/planning/tools/freeze.py`` writes ``licenses/NOTICE.md`` from
   each world's ``provenance.json``.
 
 Why not MuJoCo's own writer: ``MjSpec.to_xml`` and ``mj_saveLastXML`` in MuJoCo 4.0.1
@@ -67,14 +67,14 @@ import numpy as np
 from ssrobot import RobotPackage, load_installed_package, load_package
 from ssrobot.mujoco import MujocoRuntime, materialize_world_from
 
-REPO = Path(__file__).resolve().parents[2]
-CORPUS = REPO / "corpus" / "ssrobot_planning_corpus" / "data"
+REPO = Path(__file__).resolve().parents[3]
+CORPUS = REPO / "benchmarks" / "planning" / "ssrobot_planning_corpus" / "data"
 WORLD = "worlds/geodude"
 SCENE = "scenes/geodude-recycling"
 LICENSES = "licenses"
 OWNED = (WORLD, SCENE)
 """The corpus directories this script writes, besides its files in ``LICENSES``;
-``corpus/tools/freeze.py`` copies them."""
+``benchmarks/planning/tools/freeze.py`` copies them."""
 MODEL = "models/geodude/geodude.xml"
 
 GEODUDE_ASSETS = ("personalrobotics/geodude_assets", "9b53f79af2dd68a6eb14a41afde77c989a99c5dc")
@@ -296,7 +296,8 @@ def write(out: Path) -> None:
         xml, meshes, removed = collision_only(
             original.root / MODEL,
             f"Collision geometry only, frozen for the ssrobot planning corpus by "
-            f"corpus/capture/geodude_world.py from {GEODUDE_ASSETS[0]}@{GEODUDE_ASSETS[1]} "
+            "benchmarks/planning/capture/geodude_world.py from "
+            f"{GEODUDE_ASSETS[0]}@{GEODUDE_ASSETS[1]} "
             f"src/geodude_assets/{MODEL}. Visual-only geoms and the meshes only they used are "
             "removed; see provenance.json.",
         )
@@ -324,7 +325,8 @@ def write(out: Path) -> None:
         scene_xml, scene_meshes, scene_removed = collision_only(
             staged,
             f"Collision geometry only, frozen for the ssrobot planning corpus by "
-            f"corpus/capture/geodude_world.py: the recycling scene at seed {SEED} with {OBJECTS}, "
+            "benchmarks/planning/capture/geodude_world.py: the recycling scene at seed "
+            f"{SEED} with {OBJECTS}, "
             f"as {GEODUDE[0]}@{GEODUDE[1]} stages it from {PRL_ASSETS[0]}@{PRL_ASSETS[1]}.",
         )
         if scene_meshes:
@@ -350,7 +352,7 @@ def write(out: Path) -> None:
         "schema_version": 1,
         "world": "geodude",
         "captured_by": {
-            "script": "corpus/capture/geodude_world.py",
+            "script": "benchmarks/planning/capture/geodude_world.py",
             "sha256": _sha256(Path(__file__).read_bytes()),
             "mujoco": mujoco.__version__,
         },
