@@ -107,6 +107,7 @@ jobs:
         run: |
           (cd bundle && sha256sum -c SHA256SUMS)
           mkdir work && tar -xzf "bundle/ssrobot-planning-corpus-$VERSION.tar.gz" -C work
+          uv python install 3.13
           python=$(uv python find 3.13)
           cd "work/ssrobot-planning-corpus-$VERSION"
           "$python" -I reproduce.py --out "$GITHUB_WORKSPACE/reproduce"

@@ -374,6 +374,7 @@ jobs:
           wheel=$(echo "$GITHUB_WORKSPACE"/dist-corpus/ssrobot_planning_corpus-*.whl)
           python3 "$GITHUB_WORKSPACE/scripts/release/corpus.py" bundle "$wheel" bundle
           mkdir work && tar -xzf bundle/ssrobot-planning-corpus-*.tar.gz -C work
+          uv python install 3.13
           python=$(uv python find 3.13)
           cd work/ssrobot-planning-corpus-*
           "$python" -I reproduce.py --verify-only --out "$GITHUB_WORKSPACE/artifacts/planning-corpus-bundle"
