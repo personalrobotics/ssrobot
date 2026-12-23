@@ -1,0 +1,539 @@
+{
+  "adapter": "ssompl",
+  "corpus": "0.4.0",
+  "corpus_manifest_sha256": "ee1f026feaabc5d8dcc1550ff670210c68a6419e6756b7caa38b51e9bf3e4a0a",
+  "cpu_count": 64,
+  "cpu_s": 18.929746,
+  "distributions": {
+    "ssrobot": {
+      "installed_from": "file:///home/siddh/code/ssrobot/runs/20261223T150013Z-corpus/dist/ssrobot-0.1.3-py3-none-any.whl",
+      "record_sha256": "87d44a85f5b0abe3c891ff5e17fc8a6234b1efd11f61d3529ce4cbbf8afedc3a",
+      "wheel_sha256": null
+    },
+    "ssrobot-planning-corpus": {
+      "installed_from": "file:///home/siddh/code/ssrobot/runs/20261223T150013Z-corpus/dist/ssrobot_planning_corpus-0.4.0rc1-py3-none-any.whl",
+      "record_sha256": "2ce3301e973f41f225f6e3017accc53045911b9f120b4f31eb9ec0f6fe101a7d",
+      "wheel_sha256": null
+    }
+  },
+  "nondeterministic": true,
+  "note": "Times and memory are of this machine and this run: never portable correctness claims, and comparable only on one host.",
+  "peak_rss": 656060,
+  "peak_rss_unit": "KiB",
+  "platform": "Linux-7.0.0-38-generic-x86_64-with-glibc2.39",
+  "python": "3.13.3 (main, May 30 2025, 05:38:56) [Clang 20.1.4 ]",
+  "records": [
+    {
+      "planning_cpu_s": 0.02418400000000176,
+      "planning_wall_s": 0.0242094649001956,
+      "problem": "dev-allowed-contact",
+      "seed": 0,
+      "time_budget_s": 10.0
+    },
+    {
+      "planning_cpu_s": 0.006090000000000373,
+      "planning_wall_s": 0.006091838702559471,
+      "problem": "dev-allowed-contact",
+      "seed": 1,
+      "time_budget_s": 10.0
+    },
+    {
+      "planning_cpu_s": 0.005746000000000251,
+      "planning_wall_s": 0.00574673805385828,
+      "problem": "dev-allowed-contact",
+      "seed": 2,
+      "time_budget_s": 10.0
+    },
+    {
+      "planning_cpu_s": 0.011467999999997147,
+      "planning_wall_s": 0.011470231227576733,
+      "problem": "dev-allowed-contact",
+      "seed": 3,
+      "time_budget_s": 10.0
+    },
+    {
+      "planning_cpu_s": 0.012112000000000123,
+      "planning_wall_s": 0.01211394090205431,
+      "problem": "dev-allowed-contact",
+      "seed": 4,
+      "time_budget_s": 10.0
+    },
+    {
+      "planning_cpu_s": 0.06795099999999898,
+      "planning_wall_s": 0.06796066276729107,
+      "problem": "dev-clutter",
+      "seed": 0,
+      "time_budget_s": 10.0
+    },
+    {
+      "planning_cpu_s": 0.03651700000000169,
+      "planning_wall_s": 0.03652284760028124,
+      "problem": "dev-clutter",
+      "seed": 1,
+      "time_budget_s": 10.0
+    },
+    {
+      "planning_cpu_s": 0.060913000000001105,
+      "planning_wall_s": 0.06091589853167534,
+      "problem": "dev-clutter",
+      "seed": 2,
+      "time_budget_s": 10.0
+    },
+    {
+      "planning_cpu_s": 0.06111300000000064,
+      "planning_wall_s": 0.06112245004624128,
+      "problem": "dev-clutter",
+      "seed": 3,
+      "time_budget_s": 10.0
+    },
+    {
+      "planning_cpu_s": 0.031646000000000285,
+      "planning_wall_s": 0.031663897447288036,
+      "problem": "dev-clutter",
+      "seed": 4,
+      "time_budget_s": 10.0
+    },
+    {
+      "planning_cpu_s": null,
+      "planning_wall_s": null,
+      "problem": "dev-constrained-cartesian",
+      "seed": 0,
+      "time_budget_s": 10.0
+    },
+    {
+      "planning_cpu_s": null,
+      "planning_wall_s": null,
+      "problem": "dev-constrained-cartesian",
+      "seed": 1,
+      "time_budget_s": 10.0
+    },
+    {
+      "planning_cpu_s": null,
+      "planning_wall_s": null,
+      "problem": "dev-constrained-cartesian",
+      "seed": 2,
+      "time_budget_s": 10.0
+    },
+    {
+      "planning_cpu_s": null,
+      "planning_wall_s": null,
+      "problem": "dev-constrained-cartesian",
+      "seed": 3,
+      "time_budget_s": 10.0
+    },
+    {
+      "planning_cpu_s": null,
+      "planning_wall_s": null,
+      "problem": "dev-constrained-cartesian",
+      "seed": 4,
+      "time_budget_s": 10.0
+    },
+    {
+      "planning_cpu_s": 0.011890000000001066,
+      "planning_wall_s": 0.011903375387191772,
+      "problem": "dev-continuous-joint",
+      "seed": 0,
+      "time_budget_s": 10.0
+    },
+    {
+      "planning_cpu_s": 0.004972999999999672,
+      "planning_wall_s": 0.004974554292857647,
+      "problem": "dev-continuous-joint",
+      "seed": 1,
+      "time_budget_s": 10.0
+    },
+    {
+      "planning_cpu_s": 0.02612799999999993,
+      "planning_wall_s": 0.026128635741770267,
+      "problem": "dev-continuous-joint",
+      "seed": 2,
+      "time_budget_s": 10.0
+    },
+    {
+      "planning_cpu_s": 0.009002999999998096,
+      "planning_wall_s": 0.009081321768462658,
+      "problem": "dev-continuous-joint",
+      "seed": 3,
+      "time_budget_s": 10.0
+    },
+    {
+      "planning_cpu_s": 0.03680699999999959,
+      "planning_wall_s": 0.0368066756054759,
+      "problem": "dev-continuous-joint",
+      "seed": 4,
+      "time_budget_s": 10.0
+    },
+    {
+      "planning_cpu_s": 0.05675700000000106,
+      "planning_wall_s": 0.05682981200516224,
+      "problem": "dev-free-space",
+      "seed": 0,
+      "time_budget_s": 10.0
+    },
+    {
+      "planning_cpu_s": 0.01407299999999978,
+      "planning_wall_s": 0.014077099040150642,
+      "problem": "dev-free-space",
+      "seed": 1,
+      "time_budget_s": 10.0
+    },
+    {
+      "planning_cpu_s": 0.021416999999999575,
+      "planning_wall_s": 0.02141914051026106,
+      "problem": "dev-free-space",
+      "seed": 2,
+      "time_budget_s": 10.0
+    },
+    {
+      "planning_cpu_s": 0.02618200000000037,
+      "planning_wall_s": 0.02618377935141325,
+      "problem": "dev-free-space",
+      "seed": 3,
+      "time_budget_s": 10.0
+    },
+    {
+      "planning_cpu_s": 0.009975999999999985,
+      "planning_wall_s": 0.009979606606066227,
+      "problem": "dev-free-space",
+      "seed": 4,
+      "time_budget_s": 10.0
+    },
+    {
+      "planning_cpu_s": 0.06675600000000159,
+      "planning_wall_s": 0.06683594826608896,
+      "problem": "dev-held-object",
+      "seed": 0,
+      "time_budget_s": 10.0
+    },
+    {
+      "planning_cpu_s": 0.017409000000000674,
+      "planning_wall_s": 0.017432695254683495,
+      "problem": "dev-held-object",
+      "seed": 1,
+      "time_budget_s": 10.0
+    },
+    {
+      "planning_cpu_s": 0.02524400000000071,
+      "planning_wall_s": 0.025250081904232502,
+      "problem": "dev-held-object",
+      "seed": 2,
+      "time_budget_s": 10.0
+    },
+    {
+      "planning_cpu_s": 0.031129999999999214,
+      "planning_wall_s": 0.031134437769651413,
+      "problem": "dev-held-object",
+      "seed": 3,
+      "time_budget_s": 10.0
+    },
+    {
+      "planning_cpu_s": 0.011732000000000298,
+      "planning_wall_s": 0.011736743152141571,
+      "problem": "dev-held-object",
+      "seed": 4,
+      "time_budget_s": 10.0
+    },
+    {
+      "planning_cpu_s": 0.000968000000000302,
+      "planning_wall_s": 0.0009735766798257828,
+      "problem": "dev-infeasible",
+      "seed": 0,
+      "time_budget_s": 10.0
+    },
+    {
+      "planning_cpu_s": 0.0007110000000007943,
+      "planning_wall_s": 0.0007113013416528702,
+      "problem": "dev-infeasible",
+      "seed": 1,
+      "time_budget_s": 10.0
+    },
+    {
+      "planning_cpu_s": 0.000669999999997728,
+      "planning_wall_s": 0.0006692679598927498,
+      "problem": "dev-infeasible",
+      "seed": 2,
+      "time_budget_s": 10.0
+    },
+    {
+      "planning_cpu_s": 0.0006769999999995946,
+      "planning_wall_s": 0.0006769495084881783,
+      "problem": "dev-infeasible",
+      "seed": 3,
+      "time_budget_s": 10.0
+    },
+    {
+      "planning_cpu_s": 0.0006920000000008031,
+      "planning_wall_s": 0.000702989287674427,
+      "problem": "dev-infeasible",
+      "seed": 4,
+      "time_budget_s": 10.0
+    },
+    {
+      "planning_cpu_s": null,
+      "planning_wall_s": null,
+      "problem": "eval-ada-constrained-cartesian",
+      "seed": 0,
+      "time_budget_s": 30.0
+    },
+    {
+      "planning_cpu_s": null,
+      "planning_wall_s": null,
+      "problem": "eval-ada-constrained-cartesian",
+      "seed": 1,
+      "time_budget_s": 30.0
+    },
+    {
+      "planning_cpu_s": null,
+      "planning_wall_s": null,
+      "problem": "eval-ada-constrained-cartesian",
+      "seed": 2,
+      "time_budget_s": 30.0
+    },
+    {
+      "planning_cpu_s": null,
+      "planning_wall_s": null,
+      "problem": "eval-ada-constrained-cartesian",
+      "seed": 3,
+      "time_budget_s": 30.0
+    },
+    {
+      "planning_cpu_s": null,
+      "planning_wall_s": null,
+      "problem": "eval-ada-constrained-cartesian",
+      "seed": 4,
+      "time_budget_s": 30.0
+    },
+    {
+      "planning_cpu_s": 0.005912000000000361,
+      "planning_wall_s": 0.005942763760685921,
+      "problem": "eval-ada-continuous-joint",
+      "seed": 0,
+      "time_budget_s": 10.0
+    },
+    {
+      "planning_cpu_s": 0.006988999999999024,
+      "planning_wall_s": 0.006998144090175629,
+      "problem": "eval-ada-continuous-joint",
+      "seed": 1,
+      "time_budget_s": 10.0
+    },
+    {
+      "planning_cpu_s": 0.0067960000000013565,
+      "planning_wall_s": 0.006801065988838673,
+      "problem": "eval-ada-continuous-joint",
+      "seed": 2,
+      "time_budget_s": 10.0
+    },
+    {
+      "planning_cpu_s": 0.007979999999999876,
+      "planning_wall_s": 0.007986963726580143,
+      "problem": "eval-ada-continuous-joint",
+      "seed": 3,
+      "time_budget_s": 10.0
+    },
+    {
+      "planning_cpu_s": 0.008041000000000409,
+      "planning_wall_s": 0.008048255927860737,
+      "problem": "eval-ada-continuous-joint",
+      "seed": 4,
+      "time_budget_s": 10.0
+    },
+    {
+      "planning_cpu_s": 0.023543999999999343,
+      "planning_wall_s": 0.023553697392344475,
+      "problem": "eval-allowed-contact",
+      "seed": 0,
+      "time_budget_s": 10.0
+    },
+    {
+      "planning_cpu_s": 0.006288999999998879,
+      "planning_wall_s": 0.006289816461503506,
+      "problem": "eval-allowed-contact",
+      "seed": 1,
+      "time_budget_s": 10.0
+    },
+    {
+      "planning_cpu_s": 0.005812999999999846,
+      "planning_wall_s": 0.005814180709421635,
+      "problem": "eval-allowed-contact",
+      "seed": 2,
+      "time_budget_s": 10.0
+    },
+    {
+      "planning_cpu_s": 0.012164000000000286,
+      "planning_wall_s": 0.012165009044110775,
+      "problem": "eval-allowed-contact",
+      "seed": 3,
+      "time_budget_s": 10.0
+    },
+    {
+      "planning_cpu_s": 0.012445999999998847,
+      "planning_wall_s": 0.012446773238480091,
+      "problem": "eval-allowed-contact",
+      "seed": 4,
+      "time_budget_s": 10.0
+    },
+    {
+      "planning_cpu_s": 0.026552999999999827,
+      "planning_wall_s": 0.02655563037842512,
+      "problem": "eval-free-space",
+      "seed": 0,
+      "time_budget_s": 10.0
+    },
+    {
+      "planning_cpu_s": 0.009523999999998978,
+      "planning_wall_s": 0.009526933543384075,
+      "problem": "eval-free-space",
+      "seed": 1,
+      "time_budget_s": 10.0
+    },
+    {
+      "planning_cpu_s": 0.01101700000000072,
+      "planning_wall_s": 0.011019873432815075,
+      "problem": "eval-free-space",
+      "seed": 2,
+      "time_budget_s": 10.0
+    },
+    {
+      "planning_cpu_s": 0.014269999999999783,
+      "planning_wall_s": 0.014272373169660568,
+      "problem": "eval-free-space",
+      "seed": 3,
+      "time_budget_s": 10.0
+    },
+    {
+      "planning_cpu_s": 0.04539000000000115,
+      "planning_wall_s": 0.045608947053551674,
+      "problem": "eval-free-space",
+      "seed": 4,
+      "time_budget_s": 10.0
+    },
+    {
+      "planning_cpu_s": 0.20505700000000004,
+      "planning_wall_s": 0.20509712863713503,
+      "problem": "eval-geodude-clutter",
+      "seed": 0,
+      "time_budget_s": 10.0
+    },
+    {
+      "planning_cpu_s": 0.2377699999999976,
+      "planning_wall_s": 0.23788531869649887,
+      "problem": "eval-geodude-clutter",
+      "seed": 1,
+      "time_budget_s": 10.0
+    },
+    {
+      "planning_cpu_s": 0.1523859999999999,
+      "planning_wall_s": 0.15248402953147888,
+      "problem": "eval-geodude-clutter",
+      "seed": 2,
+      "time_budget_s": 10.0
+    },
+    {
+      "planning_cpu_s": 0.23938700000000068,
+      "planning_wall_s": 0.23941608518362045,
+      "problem": "eval-geodude-clutter",
+      "seed": 3,
+      "time_budget_s": 10.0
+    },
+    {
+      "planning_cpu_s": 0.30200799999999717,
+      "planning_wall_s": 0.30211176723241806,
+      "problem": "eval-geodude-clutter",
+      "seed": 4,
+      "time_budget_s": 10.0
+    },
+    {
+      "planning_cpu_s": 0.25929800000000114,
+      "planning_wall_s": 0.25932201743125916,
+      "problem": "eval-geodude-held-object",
+      "seed": 0,
+      "time_budget_s": 10.0
+    },
+    {
+      "planning_cpu_s": 0.17962699999999998,
+      "planning_wall_s": 0.1796489581465721,
+      "problem": "eval-geodude-held-object",
+      "seed": 1,
+      "time_budget_s": 10.0
+    },
+    {
+      "planning_cpu_s": 0.13942400000000177,
+      "planning_wall_s": 0.13943731412291527,
+      "problem": "eval-geodude-held-object",
+      "seed": 2,
+      "time_budget_s": 10.0
+    },
+    {
+      "planning_cpu_s": 0.14936900000000009,
+      "planning_wall_s": 0.14948528166860342,
+      "problem": "eval-geodude-held-object",
+      "seed": 3,
+      "time_budget_s": 10.0
+    },
+    {
+      "planning_cpu_s": 0.753736,
+      "planning_wall_s": 0.7541135270148516,
+      "problem": "eval-geodude-held-object",
+      "seed": 4,
+      "time_budget_s": 10.0
+    },
+    {
+      "planning_cpu_s": 0.0012320000000016762,
+      "planning_wall_s": 0.0012629535049200058,
+      "problem": "eval-geodude-infeasible",
+      "seed": 0,
+      "time_budget_s": 10.0
+    },
+    {
+      "planning_cpu_s": 0.0009039999999984616,
+      "planning_wall_s": 0.0009040320292115211,
+      "problem": "eval-geodude-infeasible",
+      "seed": 1,
+      "time_budget_s": 10.0
+    },
+    {
+      "planning_cpu_s": 0.0008890000000008058,
+      "planning_wall_s": 0.0008884677663445473,
+      "problem": "eval-geodude-infeasible",
+      "seed": 2,
+      "time_budget_s": 10.0
+    },
+    {
+      "planning_cpu_s": 0.0008749999999970726,
+      "planning_wall_s": 0.0008745873346924782,
+      "problem": "eval-geodude-infeasible",
+      "seed": 3,
+      "time_budget_s": 10.0
+    },
+    {
+      "planning_cpu_s": 0.0008820000000007155,
+      "planning_wall_s": 0.000880807638168335,
+      "problem": "eval-geodude-infeasible",
+      "seed": 4,
+      "time_budget_s": 10.0
+    }
+  ],
+  "schema": "ssrobot_planning_corpus.Environment",
+  "schema_version": 1,
+  "uname": [
+    "Linux",
+    "siddh",
+    "7.0.0-38-generic",
+    "#38~24.04.4-Ubuntu SMP PREEMPT_DYNAMIC Mon Sep 14 16:37:11 UTC 2",
+    "x86_64",
+    "x86_64"
+  ],
+  "versions": {
+    "mujoco": "4.0.1",
+    "numpy": "2.5.5",
+    "ompl": "2.0.1",
+    "sscbirrt": "4.0.0",
+    "ssik": "8.2.0",
+    "ssompl": "0.1.0",
+    "ssrobot": "0.1.3",
+    "ssrobot-planning-corpus": "0.4.0rc1",
+    "sstsr": "4.5.0"
+  },
+  "wall_s": 18.66390674188733
+}

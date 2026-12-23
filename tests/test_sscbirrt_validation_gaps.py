@@ -33,10 +33,9 @@ from ssrobot.planning._frames import matrix, region
 from ssrobot.preparation import prepare
 from ssrobot.scene import SceneSnapshot
 
-DATA = Path(__file__).resolve().parents[1] / "corpus" / "ssrobot_planning_corpus" / "data"
-RECORDS = (
-    Path(__file__).resolve().parents[1] / "corpus" / "reports" / "0.4.0" / "sscbirrt" / "records"
-)
+CORPUS = Path(__file__).resolve().parents[1] / "benchmarks" / "planning"
+DATA = CORPUS / "ssrobot_planning_corpus" / "data"
+RECORDS = CORPUS / "reports" / "0.4.0" / "sscbirrt" / "records"
 
 
 def _case(problem_id: str, seed: int):  # type: ignore[no-untyped-def]

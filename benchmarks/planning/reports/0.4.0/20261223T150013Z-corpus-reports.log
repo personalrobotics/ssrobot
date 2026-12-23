@@ -1,0 +1,271 @@
+[2026-12-23T15:00:21Z] start host siddh Linux 7.0.0-38-generic x86_64 commit 9dea53c34c1932c8830172ad3983aad20566d2f5 load: 0.40 1.20 0.77 3/1906 382692
+[2026-12-23T15:00:21Z] uv uv 0.13.0 (x86_64-unknown-linux-gnu)
+[2026-12-23T15:00:23Z] checkout 9dea53c34c1932c8830172ad3983aad20566d2f5 dirty=0
+[2026-12-23T15:00:23Z] previous reports: 86c66daab7a7217e962df50f3b26224fe819afc2 corpus/reports/0.4.0
+[2026-12-23T15:00:23Z] stage capture envs: geodude@88fe6b330fc683d1548dfd133dec7214e361a3c7, ada_assets@fe6e46b26d2cac7943b08be549454e598b06f91e
+Using Python 3.13.3 environment at: geodude-env
+certifi==2026.11.20
+charset-normalizer==3.5.3
+cython==3.3.2
+fast-simplification==0.2.0
+geodude @ git+https://github.com/personalrobotics/geodude@88fe6b330fc683d1548dfd133dec7214e361a3c7
+geodude-assets @ git+https://github.com/personalrobotics/geodude_assets@9b53f79af2dd68a6eb14a41afde77c989a99c5dc
+glfw==2.11.1
+idna==3.22
+imageio==2.39.0
+markdown-it-py==4.4.0
+mdurl==0.1.2
+mpmath==1.3.0
+msgspec==0.23.0
+mujoco==4.0.1
+mujoco-core==4.0.1
+mujoco-studio==4.0.1
+mujoco-studio-wasm==4.0.1
+numpy==2.5.5
+numpy-stl==4.1.4
+packaging==26.4
+pillow==13.0.0
+prl-assets @ git+https://github.com/personalrobotics/prl_assets@5838b06bcb287633d86326920bf3647e90ba4b38
+pygments==2.21.1
+pyopengl==4.0.0
+python-utils==5.0.0
+pyyaml==6.0.5
+requests==2.34.2
+rich==14.3.4
+scipy==1.18.1
+sscbirrt==4.0.0
+ssgrasping==0.1.0
+ssik==8.2.0
+ssmjviser==1.2.0
+ssrobot==0.1.2
+sstsr==4.5.0
+sympy==1.14.0
+tqdm==4.70.2
+trimesh==5.2.6
+typing-extensions==4.16.0
+urllib3==2.8.1
+viser==1.1.1
+websockets==16.1.1
+zstandard==0.26.0
+Using Python 3.13.3 environment at: ada-env
+ada-assets @ git+https://github.com/personalrobotics/ada_assets@fe6e46b26d2cac7943b08be549454e598b06f91e
+glfw==2.11.1
+mujoco==4.0.1
+mujoco-core==4.0.1
+mujoco-studio==4.0.1
+mujoco-studio-wasm==4.0.1
+numpy==2.5.5
+pyopengl==4.0.0
+pyyaml==6.0.5
+scipy==1.18.1
+sscbirrt==4.0.0
+ssrobot==0.1.2
+sstsr==4.5.0
+websockets==17.4
+[2026-12-23T15:00:23Z] stage capture check
+the committed Geodude world is what the pinned sources capture to
+the committed ADA world is what the pinned sources capture to
+[2026-12-23T15:00:34Z] stage equivalence geodude
+{
+  "admitted_pairs": 1494,
+  "contact_band_m": 0.001,
+  "contact_set_mismatches": 0,
+  "distances_identical": true,
+  "distances_within_tolerance": true,
+  "frame_mismatches": 0,
+  "frozen_model_sha256": "79d8273525a335805dbe9a981b166584a6802e7a6d8f94000459359ebf000d01",
+  "frozen_scene_sha256": "8d88fd0874b7c36b4add867556cacc8175c68348d3bef3e2244b78f0fc0debb1",
+  "geoms": {
+    "frozen": 59,
+    "original": 125
+  },
+  "inertia_matches": true,
+  "original": {
+    "geodude": "88fe6b330fc683d1548dfd133dec7214e361a3c7",
+    "geodude_assets": "9b53f79af2dd68a6eb14a41afde77c989a99c5dc",
+    "prl_assets": "5838b06bcb287633d86326920bf3647e90ba4b38"
+  },
+  "passed": true,
+  "schema": "ssrobot_planning_corpus.WorldEquivalence",
+  "schema_version": 1,
+  "seed": 0,
+  "states": {
+    "colliding": 479,
+    "near_contact": 200,
+    "total": 600,
+    "uniform": 400,
+    "within_contact_band": 200
+  },
+  "structure": {
+    "actuators": true,
+    "admitted_pairs": true,
+    "bodies": true,
+    "body_placement": true,
+    "collision_allowances": true,
+    "collision_geoms": true,
+    "description_fingerprint": true,
+    "excludes": true,
+    "frames": true,
+    "joint_ranges": true,
+    "joints": true,
+    "no_visual_geoms": true,
+    "sites": true
+  },
+  "tolerance_m": 1e-09,
+  "verdict_mismatches": 0,
+  "world": "geodude",
+  "worst_distance_difference_m": 0.0
+}
+[2026-12-23T15:00:37Z] stage equivalence ada
+{
+  "admitted_pairs": 1537,
+  "contact_band_m": 0.001,
+  "contact_set_mismatches": 0,
+  "distances_identical": true,
+  "distances_within_tolerance": true,
+  "frame_mismatches": 0,
+  "frozen_model_sha256": "c850187bb7479393a49184d9758b2dda3880d151cbd8ac65d7dff72c573dddc2",
+  "frozen_scene_sha256": "e515949bd472fe47414796af20b64940aa81a3376ae59ad2e684577b71f44799",
+  "geoms": {
+    "frozen": 76,
+    "original": 120
+  },
+  "inertia_matches": true,
+  "original": {
+    "ada_assets": "fe6e46b26d2cac7943b08be549454e598b06f91e",
+    "scene": "references/scenes/ada-cylinder.xml",
+    "scene_sha256": "180b750241edd3bc41712edd9cfd9fdc2cf7a7154cd23e57b72960526ca30a3b"
+  },
+  "pairs_that_can_change": 1537,
+  "passed": true,
+  "schema": "ssrobot_planning_corpus.WorldEquivalence",
+  "schema_version": 1,
+  "seed": 0,
+  "states": {
+    "colliding": 341,
+    "near_contact": 200,
+    "total": 600,
+    "uniform": 400,
+    "within_contact_band": 205
+  },
+  "structure": {
+    "actuators": true,
+    "admitted_pairs": true,
+    "bodies": true,
+    "body_placement": true,
+    "collision_allowances": true,
+    "collision_geoms": true,
+    "description_fingerprint": true,
+    "excludes": true,
+    "frames": true,
+    "joint_ranges": true,
+    "joints": true,
+    "no_visual_geoms": true,
+    "sites": true
+  },
+  "tolerance_m": 1e-09,
+  "verdict_mismatches": 0,
+  "world": "ada",
+  "worst_distance_difference_m": 0.0
+}
+4c3bc8b62c79d0d5589838c0d2043b2532a3b9b11e80efe088ac5ed5ea674c38  geodude-equivalence.json
+0dab3fdaa0bdba19587b876e6d34f76c2142dc97c64c125765ac016a7e907f73  ada-equivalence.json
+d1b0934a686cf12d2238df8840e2c86cdd99fbe2580bab5edefd856950db70e1  dist/ssrobot-0.1.3-py3-none-any.whl
+956257318ad07d0f06f38554887dd94fa79c844e84c2574a904693ae60dbc5a8  dist/ssrobot_planner_adapter_example-0.1.0-py3-none-any.whl
+32e81f56d06b318a6bf5b7f3e273a2b091fcdca407f3dc13662b4f77adacff7e  dist/ssrobot_planning_corpus-0.4.0rc1-py3-none-any.whl
+-rw-r--r-- 1 siddh siddh  319363 Dec 23 07:00 dist/ssrobot-0.1.3-py3-none-any.whl
+-rw-r--r-- 1 siddh siddh    4764 Dec 23 07:00 dist/ssrobot_planner_adapter_example-0.1.0-py3-none-any.whl
+-rw-r--r-- 1 siddh siddh 3247965 Dec 23 07:00 dist/ssrobot_planning_corpus-0.4.0rc1-py3-none-any.whl
+[2026-12-23T15:00:43Z] stage env
+Using Python 3.13.3 environment at: env
+cython==3.3.2
+glfw==2.11.1
+mpmath==1.3.0
+mujoco==4.0.1
+mujoco-core==4.0.1
+mujoco-studio==4.0.1
+mujoco-studio-wasm==4.0.1
+numpy==2.5.5
+ompl==2.0.1
+pyopengl==4.0.0
+pyyaml==6.0.5
+scipy==1.18.1
+sscbirrt==4.0.0
+ssik==8.2.0
+ssompl==0.1.0
+ssrobot @ file:///home/siddh/code/ssrobot/runs/20261223T150013Z-corpus/dist/ssrobot-0.1.3-py3-none-any.whl
+ssrobot-planner-adapter-example @ file:///home/siddh/code/ssrobot/runs/20261223T150013Z-corpus/dist/ssrobot_planner_adapter_example-0.1.0-py3-none-any.whl
+ssrobot-planning-corpus @ file:///home/siddh/code/ssrobot/runs/20261223T150013Z-corpus/dist/ssrobot_planning_corpus-0.4.0rc1-py3-none-any.whl
+sstsr==4.5.0
+sympy==1.14.0
+websockets==17.4
+3.13.3 (main, May 30 2025, 05:38:56) [Clang 20.1.4 ]
+[2026-12-23T15:00:43Z] stage run #1 sscbirrt
+wrote runs-1/sscbirrt
+[2026-12-23T15:01:08Z] stage run #1 ssompl
+wrote runs-1/ssompl
+[2026-12-23T15:01:27Z] stage run #1 planner_adapter
+wrote runs-1/planner_adapter
+[2026-12-23T15:01:31Z] stage planted #1
+ caught  collision
+ caught  constraint
+ caught  stale_request
+ caught  stale_world
+ caught  over_velocity
+ caught  tampered_prepared
+wrote runs-1/planted/planted.json
+[2026-12-23T15:01:59Z] stage run #2 sscbirrt
+wrote runs-2/sscbirrt
+[2026-12-23T15:02:22Z] stage run #2 ssompl
+wrote runs-2/ssompl
+[2026-12-23T15:02:42Z] stage run #2 planner_adapter
+wrote runs-2/planner_adapter
+[2026-12-23T15:02:45Z] stage planted #2
+ caught  collision
+ caught  constraint
+ caught  stale_request
+ caught  stale_world
+ caught  over_velocity
+ caught  tampered_prepared
+wrote runs-2/planted/planted.json
+[2026-12-23T15:03:13Z] stage repeat
+the two runs are byte-identical but for environment.json
+[2026-12-23T15:03:13Z] stage verify
+verify sscbirrt: verified
+verify ssompl: verified
+verify planner_adapter: verified
+[2026-12-23T15:03:50Z] stage crosscheck
+  agrees  START           frames within 1.7e-16 m; pillar  275.86 mm (kit spheres) vs  275.81 mm (MJCF), clear
+  agrees  GOAL            frames within 3.3e-16 m; pillar   28.94 mm (kit spheres) vs   25.32 mm (MJCF), clear
+  agrees  NEAR_PILLAR     frames within 1.1e-16 m; pillar    8.79 mm (kit spheres) vs    8.79 mm (MJCF), clear
+  agrees  THROUGH_PILLAR  frames within 1.7e-16 m; pillar  -24.00 mm (kit spheres) vs  -26.23 mm (MJCF), in
+  agrees  AROUND_START    frames within 1.1e-16 m; pillar  299.50 mm (kit spheres) vs  275.07 mm (MJCF), clear
+  agrees  AROUND_GOAL     frames within 1.7e-16 m; pillar  170.07 mm (kit spheres) vs  146.39 mm (MJCF), clear
+[2026-12-23T15:03:50Z] stage summary
+sscbirrt sscbirrt-4.0.0 {"dev-allowed-contact": {"correct_success": 5}, "dev-clutter": {"correct_success": 4, "incorrect": 1}, "dev-constrained-cartesian": {"correct_success": 5}, "dev-continuous-joint": {"correct_success": 5}, "dev-free-space": {"correct_success": 4, "incorrect": 1}, "dev-held-object": {"correct_success": 4, "incorrect": 1}, "dev-infeasible": {"correct_failure": 5}, "eval-ada-constrained-cartesian": {"correct_success": 5}, "eval-ada-continuous-joint": {"correct_success": 5}, "eval-allowed-contact": {"correct_success": 5}, "eval-free-space": {"correct_success": 5}, "eval-geodude-clutter": {"correct_success": 5}, "eval-geodude-held-object": {"correct_success": 3, "incorrect": 2}, "eval-geodude-infeasible": {"correct_failure": 5}}
+ssompl ssompl-0.1.0 {"dev-allowed-contact": {"correct_success": 5}, "dev-clutter": {"correct_success": 5}, "dev-constrained-cartesian": {"unsupported": 5}, "dev-continuous-joint": {"correct_success": 5}, "dev-free-space": {"correct_success": 5}, "dev-held-object": {"correct_success": 5}, "dev-infeasible": {"correct_failure": 5}, "eval-ada-constrained-cartesian": {"unsupported": 5}, "eval-ada-continuous-joint": {"correct_success": 5}, "eval-allowed-contact": {"correct_success": 5}, "eval-free-space": {"correct_success": 5}, "eval-geodude-clutter": {"correct_success": 5}, "eval-geodude-held-object": {"correct_success": 5}, "eval-geodude-infeasible": {"correct_failure": 5}}
+planner_adapter straight-line-0.1.0 {"dev-allowed-contact": {"correct_success": 5}, "dev-clutter": {"incomplete": 5}, "dev-constrained-cartesian": {"unsupported": 5}, "dev-continuous-joint": {"correct_success": 5}, "dev-free-space": {"incomplete": 5}, "dev-held-object": {"incomplete": 5}, "dev-infeasible": {"correct_failure": 5}, "eval-ada-constrained-cartesian": {"unsupported": 5}, "eval-ada-continuous-joint": {"incomplete": 5}, "eval-allowed-contact": {"correct_success": 5}, "eval-free-space": {"correct_success": 5}, "eval-geodude-clutter": {"incomplete": 5}, "eval-geodude-held-object": {"incomplete": 5}, "eval-geodude-infeasible": {"correct_failure": 5}}
+189a44612ed8a1e82dcfd493fcf7936710e41f720c663e817a913bfc70ed3f33  runs-1/planner_adapter/semantic.json
+47e1e25c1281bd5a3f30466330196927df3dfb9a0b266fb325dc21b1a90e02db  runs-1/sscbirrt/semantic.json
+59fb0017254ab8f6272905666e7181c480c9bead9e31ab2f6bf7b6eba562b26d  runs-1/ssompl/semantic.json
+9408016ec7729edf0bff5a3e893a99d626e2aeba1019907109da72c9cf8ad5da  runs-1/planner_adapter/report.json
+46764a839b4f4df6fb21f7817c3de15d622439359677b316897a3f7d92c9ad07  runs-1/sscbirrt/report.json
+89f3fbd1f7e3bbd8e2a158bc6fcad3356984b5d4f0097756037d09a6084a5ae4  runs-1/ssompl/report.json
+f8084404c52ca2c7db1cf64929b9560fc5e2a6220b0df2bffcbe894d274b2763  runs-1/planner_adapter/environment.json
+f5f3e5e21f14ddf4d58618e756c0833b44126a3c7d83e3399d60e2ee287917ef  runs-1/sscbirrt/environment.json
+5adf68e1ee0532ebffe1193f345984a631bf683cb1574c7ccd000d8f1288813c  runs-1/ssompl/environment.json
+6d1981e5a6c4de5f985a3dc9c276ab16114de89cf5316cb3820a0f0f6a8a9ad7  runs-1/planted/planted.json
+[2026-12-23T15:03:50Z] stage freeze --check
+the committed corpus is what the sources freeze to
+[2026-12-23T15:03:52Z] stage compare with the reports at 86c66daab7a7217e962df50f3b26224fe819afc2
+planted.json: the same but for ['.corpus_manifest_sha256']
+geodude-equivalence.json: the same but for ['.frozen_model_sha256', '.frozen_scene_sha256']
+ada-equivalence.json: the same but for ['.frozen_model_sha256', '.frozen_scene_sha256']
+sscbirrt semantic.json: all 70 verdicts and records the same but for ['identities'] in ['eval-ada-constrained-cartesian', 'eval-ada-continuous-joint', 'eval-geodude-clutter', 'eval-geodude-held-object', 'eval-geodude-infeasible']; header: ['.corpus_manifest_sha256']
+sscbirrt report.json: all 70 verdicts and records the same but for ['fingerprints', 'identities'] in ['eval-ada-constrained-cartesian', 'eval-ada-continuous-joint', 'eval-geodude-clutter', 'eval-geodude-held-object', 'eval-geodude-infeasible']; header: ['.corpus_manifest_sha256']
+ssompl semantic.json: all 70 verdicts and records the same but for ['identities'] in ['eval-ada-constrained-cartesian', 'eval-ada-continuous-joint', 'eval-geodude-clutter', 'eval-geodude-held-object', 'eval-geodude-infeasible']; header: ['.corpus_manifest_sha256']
+ssompl report.json: all 70 verdicts and records the same but for ['fingerprints', 'identities'] in ['eval-ada-constrained-cartesian', 'eval-ada-continuous-joint', 'eval-geodude-clutter', 'eval-geodude-held-object', 'eval-geodude-infeasible']; header: ['.corpus_manifest_sha256']
+planner_adapter semantic.json: all 70 verdicts and records the same but for ['identities'] in ['eval-ada-constrained-cartesian', 'eval-ada-continuous-joint', 'eval-geodude-clutter', 'eval-geodude-held-object', 'eval-geodude-infeasible']; header: ['.corpus_manifest_sha256']
+planner_adapter report.json: all 70 verdicts and records the same but for ['fingerprints', 'identities'] in ['eval-ada-constrained-cartesian', 'eval-ada-continuous-joint', 'eval-geodude-clutter', 'eval-geodude-held-object', 'eval-geodude-infeasible']; header: ['.corpus_manifest_sha256']
+[2026-12-23T15:03:52Z] end
+EXIT=0

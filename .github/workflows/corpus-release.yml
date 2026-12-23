@@ -1,25 +1,23 @@
 name: Corpus release
 
-# Tag-driven publication of the planning corpus, ssrobot-planning-corpus (#262), apart
-# from ssrobot's own release (release.yml, `v*` tags).
+# The planning corpus's release (#262): one self-contained bundle on a GitHub Release, apart
+# from ssrobot's own (release.yml, `v*` tags). It is published nowhere else.
 #
-#   corpus-vX.Y.ZrcN tag   verify, then publish to TestPyPI and install it back from there
-#   corpus-vX.Y.Z tag      verify, publish to PyPI, install it back from there, then create
-#                          the GitHub Release with the files, their checksums, the reports
-#                          tarball, the environments and the commands
-#   manual run             a dry run: verify only, never publish
+#   corpus-vX.Y.Z tag   build the bundle once, reproduce it from the bundle alone in a clean
+#                       environment, then create the GitHub Release with the bundle, its
+#                       SHA256SUMS and the release report
+#   manual run          the same, without the Release: the bundle and the report are the
+#                       run's artifacts. A manual run is the release candidate.
 #
-# To release: in a pull request, set corpus/pyproject.toml's version (`X.Y.ZrcN` for a
-# release candidate; corpus.json keeps `X.Y.Z`) and, for a release, date
-# corpus/CHANGELOG.md's section. After it merges, tag that commit on main with an
-# annotated tag `git tag -a corpus-vX.Y.Z[rcN]` and push the tag. Each publish job waits
-# in its protected environment (testpypi or pypi) until a maintainer approves it. See
-# corpus/README.md's Releasing section.
+# To release: in a pull request, set benchmarks/planning/pyproject.toml's version to the
+# corpus version (corpus.json's) and date benchmarks/planning/CHANGELOG.md's section. After
+# it merges, tag that commit on main with an annotated tag `git tag -a corpus-vX.Y.Z` and
+# push the tag. See benchmarks/planning/README.md's Releasing section.
 #
-# The verify job builds the sdist and the wheel once and checks the wheel installed in a
-# clean environment, with ssrobot from PyPI as a user gets it. The publish jobs upload
-# those verified bytes, never a rebuild, with Trusted Publishing: no stored token, and an
-# OIDC credential only in the publish job.
+# The bundle holds the corpus wheel, requirements.txt (every dependency pinned by hash, from
+# PyPI), the reference reports, and reproduce.py. The reproduce job extracts it on a fresh
+# runner and runs reproduce.py there, with nothing from the checkout, and the release
+# uploads those verified bytes, never a rebuild.
 
 on:
   push:
@@ -40,7 +38,6 @@ jobs:
     outputs:
       version: ${{ steps.decide.outputs.version }}
       tag: ${{ steps.decide.outputs.tag }}
-      index: ${{ steps.decide.outputs.index }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -53,15 +50,18 @@ jobs:
       - name: Fetch the tag
         if: startsWith(github.ref, 'refs/tags/')
         run: git fetch --force origin "+${GITHUB_REF}:${GITHUB_REF}"
-      # A manual run passes no TestPyPI request: it decides `none`, verify only.
-      - name: Decide what this run may publish
+      # guard.py checks a tag is annotated, is corpus-v plus the version exactly, is on main,
+      # and has a dated CHANGELOG section. The corpus has no release candidates by tag.
+      - name: Decide what this run may release
         id: decide
         run: |
+          case "$GITHUB_REF" in refs/tags/*rc*) echo "::error::the corpus releases no candidates by tag; a manual run is the candidate"; exit 1 ;; esac
           uv run --no-project python scripts/release/guard.py "$GITHUB_REF" "$GITHUB_EVENT_NAME" false \
-            --name ssrobot-planning-corpus --pyproject corpus/pyproject.toml \
-            --changelog corpus/CHANGELOG.md --tag-prefix corpus-v | tee -a "$GITHUB_OUTPUT"
+            --name ssrobot-planning-corpus --pyproject benchmarks/planning/pyproject.toml \
+            --changelog benchmarks/planning/CHANGELOG.md --tag-prefix corpus-v | tee decided.txt
+          grep -E '^(version|tag)=' decided.txt >> "$GITHUB_OUTPUT"
 
-  verify:
+  build:
     needs: guard
     runs-on: ubuntu-latest
     steps:
@@ -70,158 +70,58 @@ jobs:
         with:
           version: "0.12.15"
           python-version: "3.13"
-      # Every corpus-v* tag, shallow: the append-only check compares with the last one.
-      # A shallow fetch of a glob that matches nothing fails, so the tags are listed first.
-      - name: Fetch the corpus tags
-        run: |
-          tags=$(git ls-remote --tags origin 'refs/tags/corpus-v*')
-          if [ -n "$tags" ]; then git fetch --force --depth=1 origin '+refs/tags/corpus-v*:refs/tags/corpus-v*'; fi
-          git tag --list 'corpus-v*'
-      - name: Build the sdist and the wheel from it, once
+      - name: Build the corpus wheel and the bundle, twice, the same bytes
         env:
           VERSION: ${{ needs.guard.outputs.version }}
         run: |
-          uv build --out-dir dist corpus
-          (cd dist && sha256sum -- * > SHA256SUMS && cat SHA256SUMS)
-          # Exactly the wheel and the sdist of the guard's version.
-          test "$(cut -d' ' -f3 dist/SHA256SUMS | LC_ALL=C sort | tr '\n' ' ')" = "ssrobot_planning_corpus-$VERSION-py3-none-any.whl ssrobot_planning_corpus-$VERSION.tar.gz "
-      - name: The wheel in a clean environment, with ssrobot from PyPI
-        env:
-          VERSION: ${{ needs.guard.outputs.version }}
-        run: |
-          mkdir -p artifacts/corpus-verify
-          uv venv --no-project --python 3.13 clean-corpus
-          uv pip install --python clean-corpus "dist/ssrobot_planning_corpus-$VERSION-py3-none-any.whl"
-          uv pip freeze --python clean-corpus | tee artifacts/corpus-verify/environment.txt
-      - name: The committed reports verify, the corpus freezes to its bytes, and it is append-only
-        run: |
-          out=artifacts/corpus-verify
-          corpus=$(python3 -c 'import json; print(json.load(open("corpus/ssrobot_planning_corpus/data/corpus.json"))["version"])')
-          python3 scripts/release/corpus.py verify clean-corpus/bin/python "corpus/reports/$corpus" "$out" \
-            --wheel "$(echo dist/*.whl)"
-          clean-corpus/bin/python -P corpus/tools/freeze.py --check | tee "$out/freeze-check.txt"
-          python3 corpus/tools/append_only.py --out "$out/append-only.json"
-          # The committed reports, records included, as one reproducible tarball.
-          tar --sort=name --owner=0 --group=0 --numeric-owner --mtime="@$(git log -1 --format=%ct)" \
-            -C corpus/reports -cf - "$corpus" | gzip -n > "$out/corpus-reports-$corpus.tar.gz"
+          uv build --wheel --out-dir dist benchmarks/planning
+          wheel="dist/ssrobot_planning_corpus-$VERSION-py3-none-any.whl"
+          test -f "$wheel"
+          python3 scripts/release/corpus.py bundle "$wheel" bundle
+          python3 scripts/release/corpus.py bundle "$wheel" again
+          cmp "bundle/ssrobot-planning-corpus-$VERSION.tar.gz" "again/ssrobot-planning-corpus-$VERSION.tar.gz"
+          cat bundle/SHA256SUMS
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
-          name: dist
-          path: dist/
-          if-no-files-found: error
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
-        if: always()
-        with:
-          name: corpus-verify
-          path: artifacts/corpus-verify/
+          name: bundle
+          path: bundle/
           if-no-files-found: error
 
-  # The release's evidence, in one file: what was verified, and the sha256 of every file
-  # the release carries.
-  report:
-    needs: [guard, verify]
+  # The bundle alone, on a fresh runner: no checkout, nothing installed but what its
+  # requirements.txt pins by hash, into a venv of a managed Python 3.13.
+  reproduce:
+    needs: [guard, build]
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7 # v10.2.0
         with:
           version: "0.12.15"
-          python-version: "3.11"
+          python-version: "3.13"
       - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
         with:
-          path: artifacts/
-      - name: Write the release report
+          name: bundle
+          path: bundle/
+      - name: Reproduce the release from its bundle
         env:
           VERSION: ${{ needs.guard.outputs.version }}
-          TAG: ${{ needs.guard.outputs.tag }}
-          INDEX: ${{ needs.guard.outputs.index }}
-        run: uv run --no-project python scripts/release/corpus.py report artifacts release-report
+        run: |
+          (cd bundle && sha256sum -c SHA256SUMS)
+          mkdir work && tar -xzf "bundle/ssrobot-planning-corpus-$VERSION.tar.gz" -C work
+          uv python install 3.13
+          python=$(uv python find 3.13)
+          cd "work/ssrobot-planning-corpus-$VERSION"
+          "$python" -I reproduce.py --out "$GITHUB_WORKSPACE/reproduce"
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: always()
         with:
-          name: release-report
-          path: release-report/release-report.json
+          name: reproduce
+          path: reproduce/
           if-no-files-found: error
 
-  # Each publish job checks its target again, from the tag and version alone: a release
-  # candidate can reach only TestPyPI, a release only PyPI, and a manual run neither.
-  publish-testpypi:
-    needs: [guard, report]
-    if: >-
-      needs.guard.outputs.index == 'testpypi' && github.event_name == 'push' &&
-      startsWith(github.ref, 'refs/tags/corpus-v') && contains(github.ref, 'rc')
-    runs-on: ubuntu-latest
-    environment:
-      name: testpypi
-      url: https://test.pypi.org/project/ssrobot-planning-corpus/${{ needs.guard.outputs.version }}/
-    permissions:
-      id-token: write # Trusted Publishing, in this job only
-    steps:
-      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
-        with:
-          name: dist
-          path: dist/
-      - name: Refuse anything but a release candidate from its own tag
-        env:
-          VERSION: ${{ needs.guard.outputs.version }}
-        run: |
-          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+rc[0-9]+$ ]] || { echo "::error::$VERSION is not a release candidate"; exit 1; }
-          [ "$GITHUB_REF" = "refs/tags/corpus-v$VERSION" ] || { echo "::error::$GITHUB_REF is not corpus-v$VERSION"; exit 1; }
-      - name: Verify artifact hashes and select the verified distributions
-        env:
-          VERSION: ${{ needs.guard.outputs.version }}
-        run: |
-          (cd dist && sha256sum -c SHA256SUMS)
-          mkdir upload && cp "dist/ssrobot_planning_corpus-$VERSION.tar.gz" "dist/ssrobot_planning_corpus-$VERSION-py3-none-any.whl" upload/
-          ls -l upload/
-      - name: Publish to TestPyPI
-        uses: pypa/gh-action-pypi-publish@dc37677b2e1c63e2034f94d8a5b11f265b73ba33 # v1.14.2
-        with:
-          repository-url: https://test.pypi.org/legacy/
-          packages-dir: upload/
-
-  publish-pypi:
-    needs: [guard, report]
-    if: >-
-      needs.guard.outputs.index == 'pypi' && github.event_name == 'push' &&
-      startsWith(github.ref, 'refs/tags/corpus-v') && !contains(github.ref, 'rc')
-    runs-on: ubuntu-latest
-    environment:
-      name: pypi
-      url: https://pypi.org/project/ssrobot-planning-corpus/${{ needs.guard.outputs.version }}/
-    permissions:
-      id-token: write # Trusted Publishing, in this job only
-    steps:
-      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
-        with:
-          name: dist
-          path: dist/
-      - name: Refuse anything but a release from its own tag
-        env:
-          VERSION: ${{ needs.guard.outputs.version }}
-        run: |
-          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::$VERSION is not a release"; exit 1; }
-          [ "$GITHUB_REF" = "refs/tags/corpus-v$VERSION" ] || { echo "::error::$GITHUB_REF is not corpus-v$VERSION"; exit 1; }
-      - name: Verify artifact hashes and select the verified distributions
-        env:
-          VERSION: ${{ needs.guard.outputs.version }}
-        run: |
-          (cd dist && sha256sum -c SHA256SUMS)
-          mkdir upload && cp "dist/ssrobot_planning_corpus-$VERSION.tar.gz" "dist/ssrobot_planning_corpus-$VERSION-py3-none-any.whl" upload/
-          ls -l upload/
-      - name: Publish to PyPI
-        uses: pypa/gh-action-pypi-publish@dc37677b2e1c63e2034f94d8a5b11f265b73ba33 # v1.14.2
-        with:
-          packages-dir: upload/
-
-  # A user's first install, from the index the release went to, in a fresh environment
-  # with ssrobot from PyPI: the index must serve exactly the verified files, every
-  # committed report must verify, and sscbirrt's evaluation split must give the committed
-  # records. Added to the release report.
-  installed:
-    needs: [guard, publish-testpypi, publish-pypi]
-    if: >-
-      always() && needs.guard.outputs.index != 'none' &&
-      (needs.publish-testpypi.result == 'success' || needs.publish-pypi.result == 'success')
+  # The corpus's own checks, from the checkout: it freezes from its sources to the
+  # committed bytes, and its evaluation problems are append-only against the last release.
+  checks:
+    needs: guard
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -229,72 +129,52 @@ jobs:
         with:
           version: "0.12.15"
           python-version: "3.13"
-      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
-        with:
-          name: release-report
-          path: .
-      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
-        with:
-          name: dist
-          path: dist/
-      # Waits, a bounded time, for the index to list the version; then its files must be
-      # byte-for-byte the verified ones.
-      - name: The index serves exactly the verified files
-        env:
-          VERSION: ${{ needs.guard.outputs.version }}
-          INDEX: ${{ needs.guard.outputs.index }}
-        run: uv run --no-project python scripts/release/published.py "$INDEX" "$VERSION" dist published.json --project ssrobot-planning-corpus
-      - name: Install from the index
-        env:
-          VERSION: ${{ needs.guard.outputs.version }}
-          INDEX: ${{ needs.guard.outputs.index }}
+      # A shallow fetch of a glob that matches nothing fails, so the tags are listed first.
+      - name: Fetch the corpus tags
         run: |
-          uv venv --no-project --seed --python 3.13 fresh
-          if [ "$INDEX" = testpypi ]; then
-            # Only the corpus comes from TestPyPI, and must be the verified file; its
-            # dependencies, ssrobot among them, come from PyPI alone.
-            for attempt in $(seq 1 10); do  # the simple index can lag the JSON API briefly
-              if fresh/bin/pip download --no-cache-dir --no-deps --index-url https://test.pypi.org/simple/ \
-                   -d from-index "ssrobot-planning-corpus==$VERSION" --only-binary :all:; then break; fi
-              [ "$attempt" = 10 ] && exit 1
-              sleep 30
-            done
-            (cd from-index && grep " ssrobot_planning_corpus-$VERSION-py3-none-any.whl$" ../dist/SHA256SUMS | sha256sum -c -)
-            fresh/bin/pip install --no-cache-dir from-index/*.whl
-          else
-            for attempt in $(seq 1 10); do
-              if fresh/bin/pip install --no-cache-dir "ssrobot-planning-corpus==$VERSION"; then break; fi
-              [ "$attempt" = 10 ] && exit 1
-              sleep 30
-            done
-          fi
-          mkdir -p artifacts/installed
-          fresh/bin/pip freeze | tee artifacts/installed/environment.txt
-      - name: The installed release verifies and gives sscbirrt's committed evaluation records
+          tags=$(git ls-remote --tags origin 'refs/tags/corpus-v*')
+          if [ -n "$tags" ]; then git fetch --force --depth=1 origin '+refs/tags/corpus-v*:refs/tags/corpus-v*'; fi
+          git tag --list 'corpus-v*'
+      - name: The corpus freezes to its bytes and is append-only
         run: |
-          corpus=$(python3 -c 'import json; print(json.load(open("corpus/ssrobot_planning_corpus/data/corpus.json"))["version"])')
-          python3 scripts/release/corpus.py verify fresh/bin/python "corpus/reports/$corpus" artifacts/installed --evaluation sscbirrt
-          python3 scripts/release/corpus.py installed release-report.json published.json artifacts/installed/verify.json
+          mkdir checks
+          uv build --wheel --out-dir dist benchmarks/planning
+          uv venv --no-project --python 3.13 clean-corpus
+          uv pip install --python clean-corpus dist/ssrobot_planning_corpus-*.whl
+          clean-corpus/bin/python -P benchmarks/planning/tools/freeze.py --check | tee checks/freeze-check.txt
+          python3 benchmarks/planning/tools/append_only.py --out checks/append-only.json
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         if: always()
         with:
-          name: installed
-          path: artifacts/installed/
+          name: checks
+          path: checks/
           if-no-files-found: error
+
+  # The release's evidence, in one file: what was reproduced, and the sha256 of every file.
+  report:
+    needs: [guard, build, reproduce, checks]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          path: artifacts/
+      - name: Write the release report
+        env:
+          VERSION: ${{ needs.guard.outputs.version }}
+          TAG: ${{ needs.guard.outputs.tag }}
+        run: python3 scripts/release/corpus.py report artifacts release-report
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: release-report
-          path: release-report.json
-          overwrite: true
+          path: release-report/release-report.json
           if-no-files-found: error
 
-  # Last, once PyPI serves the release and it installs: the GitHub Release with the
-  # published files, the reports, the environments, the commands, and their checksums.
+  # A tag's run only: the GitHub Release with the verified bundle, its SHA256SUMS and the
+  # report, and the CHANGELOG section as its notes.
   github-release:
-    needs: [guard, publish-pypi, installed]
-    # `installed` runs with always(), after the skipped TestPyPI job; without its own
-    # condition this job would inherit success(), which a skipped ancestor fails.
-    if: always() && needs.publish-pypi.result == 'success' && needs.installed.result == 'success'
+    needs: [guard, report]
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/corpus-v')
     runs-on: ubuntu-latest
     permissions:
       contents: write # create the release
@@ -303,32 +183,25 @@ jobs:
       - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
         with:
           path: artifacts/
-      - name: Create the GitHub Release with the published artifacts
+      - name: Create the GitHub Release with the verified bundle
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ needs.guard.outputs.version }}
           TAG: ${{ needs.guard.outputs.tag }}
         run: |
-          (cd artifacts/dist && sha256sum -c SHA256SUMS)
-          report=artifacts/release-report/release-report.json
-          python3 -c 'import json, sys; r = json.load(open(sys.argv[1])); sys.exit("the report has no install from PyPI" if r.get("installed_from_index", {}).get("index") != "pypi" else 0)' "$report"
+          (cd artifacts/bundle && sha256sum -c SHA256SUMS)
+          [ "$TAG" = "corpus-v$VERSION" ] || { echo "::error::$TAG is not corpus-v$VERSION"; exit 1; }
           mkdir release
-          cp artifacts/dist/*.whl artifacts/dist/*.tar.gz artifacts/corpus-verify/corpus-reports-*.tar.gz "$report" release/
-          cp artifacts/corpus-verify/environment.txt release/verify-environment.txt
-          cp artifacts/corpus-verify/commands.txt release/verify-commands.txt
-          cp artifacts/installed/environment.txt release/installed-environment.txt
-          cp artifacts/installed/commands.txt release/installed-commands.txt
-          # Each released file the report hashed must be the file it hashed.
-          python3 - "$report" <<'PY'
+          cp artifacts/bundle/* artifacts/release-report/release-report.json release/
+          python3 - release/release-report.json release <<'PY'
           import hashlib, json, sys
           from pathlib import Path
-          for name, digest in json.load(open(sys.argv[1]))["files"].items():
-              path = Path("release") / name
-              if path.is_file() and hashlib.sha256(path.read_bytes()).hexdigest() != digest:
-                  sys.exit(f"{name} is not the file the report hashed")
+          report = json.load(open(sys.argv[1]))
+          for name, digest in report["bundle"].items():
+              if hashlib.sha256((Path(sys.argv[2]) / name).read_bytes()).hexdigest() != digest:
+                  sys.exit(f"{name} is not the bundle the report verified")
           PY
-          (cd release && sha256sum -- * > SHA256SUMS && cat SHA256SUMS)
-          awk -v v="$VERSION" '$0 ~ "^## " v " " {f=1; next} /^## /{f=0} f' corpus/CHANGELOG.md > notes.md
+          awk -v v="$VERSION" '$0 ~ "^## " v " " {f=1; next} /^## /{f=0} f' benchmarks/planning/CHANGELOG.md > notes.md
           test -s notes.md
           gh release create "$TAG" --verify-tag --latest=false --title "ssrobot-planning-corpus $VERSION" \
             --notes-file notes.md release/*

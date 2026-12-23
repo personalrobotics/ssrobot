@@ -1,0 +1,218 @@
+{
+  "adapter": "sscbirrt",
+  "baseline": {
+    "flagged": [
+      {
+        "codes": [
+          "failed_check:compiled_motion",
+          "not_prepared:execution_unready",
+          "oracle_collision"
+        ],
+        "problem": "dev-clutter",
+        "seed": 3,
+        "verdict": "incorrect"
+      },
+      {
+        "codes": [
+          "failed_check:compiled_motion",
+          "not_prepared:execution_unready",
+          "oracle_collision"
+        ],
+        "problem": "dev-free-space",
+        "seed": 2,
+        "verdict": "incorrect"
+      },
+      {
+        "codes": [
+          "failed_check:compiled_motion",
+          "not_prepared:execution_unready",
+          "oracle_collision"
+        ],
+        "problem": "dev-held-object",
+        "seed": 2,
+        "verdict": "incorrect"
+      }
+    ],
+    "verify": []
+  },
+  "cases": [
+    {
+      "case": "collision",
+      "caught": true,
+      "changed": [
+        {
+          "codes": [
+            "failed_check:compiled_motion",
+            "failed_check:source_motion",
+            "not_prepared:execution_unready",
+            "oracle_collision"
+          ],
+          "problem": "dev-free-space",
+          "seed": 0,
+          "verdict": "incorrect"
+        }
+      ],
+      "target": [
+        {
+          "problem": "dev-free-space",
+          "seed": 0
+        }
+      ]
+    },
+    {
+      "case": "constraint",
+      "caught": true,
+      "changed": [
+        {
+          "codes": [
+            "failed_check:compiled_motion",
+            "failed_check:source_motion",
+            "not_prepared:execution_unready",
+            "oracle_constraint"
+          ],
+          "problem": "dev-constrained-cartesian",
+          "seed": 0,
+          "verdict": "incorrect"
+        }
+      ],
+      "target": [
+        {
+          "problem": "dev-constrained-cartesian",
+          "seed": 0
+        }
+      ]
+    },
+    {
+      "case": "stale_request",
+      "caught": true,
+      "changed": [
+        {
+          "codes": [
+            "not_prepared:snapshot_mismatch",
+            "request_mismatch"
+          ],
+          "problem": "dev-clutter",
+          "seed": 0,
+          "verdict": "incorrect"
+        }
+      ],
+      "target": [
+        {
+          "problem": "dev-clutter",
+          "seed": 0
+        }
+      ]
+    },
+    {
+      "case": "stale_world",
+      "caught": true,
+      "changed": [
+        {
+          "codes": [
+            "world_mismatch"
+          ],
+          "problem": "dev-clutter",
+          "seed": 0,
+          "verdict": "invalid_problem"
+        },
+        {
+          "codes": [
+            "world_mismatch"
+          ],
+          "problem": "dev-clutter",
+          "seed": 1,
+          "verdict": "invalid_problem"
+        },
+        {
+          "codes": [
+            "world_mismatch"
+          ],
+          "problem": "dev-clutter",
+          "seed": 2,
+          "verdict": "invalid_problem"
+        },
+        {
+          "codes": [
+            "world_mismatch"
+          ],
+          "problem": "dev-clutter",
+          "seed": 3,
+          "verdict": "invalid_problem"
+        },
+        {
+          "codes": [
+            "world_mismatch"
+          ],
+          "problem": "dev-clutter",
+          "seed": 4,
+          "verdict": "invalid_problem"
+        }
+      ],
+      "target": [
+        {
+          "problem": "dev-clutter",
+          "seed": 0
+        },
+        {
+          "problem": "dev-clutter",
+          "seed": 1
+        },
+        {
+          "problem": "dev-clutter",
+          "seed": 2
+        },
+        {
+          "problem": "dev-clutter",
+          "seed": 3
+        },
+        {
+          "problem": "dev-clutter",
+          "seed": 4
+        }
+      ]
+    },
+    {
+      "case": "over_velocity",
+      "caught": true,
+      "changed": [
+        {
+          "codes": [
+            "failed_check:description_limits",
+            "failed_check:effective_rates",
+            "not_prepared:execution_unready",
+            "out_of_limits"
+          ],
+          "problem": "dev-held-object",
+          "seed": 0,
+          "verdict": "incorrect"
+        }
+      ],
+      "target": [
+        {
+          "problem": "dev-held-object",
+          "seed": 0
+        }
+      ]
+    },
+    {
+      "case": "tampered_prepared",
+      "caught": true,
+      "target": [
+        {
+          "problem": "dev-continuous-joint",
+          "seed": 0
+        }
+      ],
+      "verify": [
+        "dev-continuous-joint seed 0: prepared_source_mismatch: the prepared command does not sample this result's trajectory",
+        "dev-continuous-joint seed 0: recorded correct_success, judged incorrect"
+      ]
+    }
+  ],
+  "corpus": "0.4.0",
+  "corpus_manifest_sha256": "ee1f026feaabc5d8dcc1550ff670210c68a6419e6756b7caa38b51e9bf3e4a0a",
+  "passed": true,
+  "schema": "ssrobot_planning_corpus.Planted",
+  "schema_version": 1,
+  "split": "development"
+}

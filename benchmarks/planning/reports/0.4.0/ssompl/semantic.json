@@ -1,0 +1,4157 @@
+{
+  "adapter": "ssompl",
+  "adapter_distribution": "ssompl 0.1.0",
+  "corpus": "0.4.0",
+  "corpus_manifest_sha256": "ee1f026feaabc5d8dcc1550ff670210c68a6419e6756b7caa38b51e9bf3e4a0a",
+  "planner": "ssompl-0.1.0",
+  "processor": "rest_to_rest",
+  "records": [
+    {
+      "adapter_validation": [
+        {
+          "guarantee": "discrete",
+          "policy": "joint_max_subdivision",
+          "subject": "path",
+          "valid": true,
+          "validator": "ssompl-0.1.0"
+        }
+      ],
+      "budget_sensitive": false,
+      "capability_code": null,
+      "category": "allowed_contact",
+      "code": null,
+      "corpus_mismatch": [],
+      "expected": "feasible",
+      "identities": {
+        "request": "8c755478fba70b5cc2fa712cbc0a002e268250bc020fd7f47211b7203c6bd068",
+        "snapshot": "032b56d0b126187bc1b513c8eb44d765c29f73e1152f59054e7529eb8f147ee0",
+        "world": "82e68341b4efb30f2f8c599319b963b12d2495630d66646e212369e5e4b42cce:40ca4ca188040d3bb37cb114fc8e7137f1f35523c0d22fa00c4e2831bb25d66c"
+      },
+      "options": [
+        {
+          "code": "ompl.options",
+          "message": "planner=RRTConnect; simplify=reduce; resolution=0.01"
+        }
+      ],
+      "oracle": {
+        "code": null,
+        "command": {
+          "collision_free": true,
+          "constraint_satisfied": null,
+          "goal_reached": true,
+          "violations": [],
+          "within_limits": true
+        },
+        "path": {
+          "collision_free": true,
+          "constraint_satisfied": null,
+          "goal_reached": true,
+          "violations": [],
+          "within_limits": true
+        },
+        "trajectory": null
+      },
+      "preparation": {
+        "code": null,
+        "failed_checks": [],
+        "geometry_preserved": true,
+        "prepared": true,
+        "request_matches": true,
+        "source_matches_result": true
+      },
+      "problem": "dev-allowed-contact",
+      "problem_error": null,
+      "result_contract": {
+        "code": null,
+        "wire_code": null
+      },
+      "seed": 0,
+      "split": "development",
+      "status": "succeeded",
+      "supported": true,
+      "verdict": "correct_success"
+    },
+    {
+      "adapter_validation": [
+        {
+          "guarantee": "discrete",
+          "policy": "joint_max_subdivision",
+          "subject": "path",
+          "valid": true,
+          "validator": "ssompl-0.1.0"
+        }
+      ],
+      "budget_sensitive": false,
+      "capability_code": null,
+      "category": "allowed_contact",
+      "code": null,
+      "corpus_mismatch": [],
+      "expected": "feasible",
+      "identities": {
+        "request": "12b4f1e34f898f5893abae46872e3b4ca09a26d68bd111280e22b9999eb82dcc",
+        "snapshot": "032b56d0b126187bc1b513c8eb44d765c29f73e1152f59054e7529eb8f147ee0",
+        "world": "82e68341b4efb30f2f8c599319b963b12d2495630d66646e212369e5e4b42cce:40ca4ca188040d3bb37cb114fc8e7137f1f35523c0d22fa00c4e2831bb25d66c"
+      },
+      "options": [
+        {
+          "code": "ompl.options",
+          "message": "planner=RRTConnect; simplify=reduce; resolution=0.01"
+        }
+      ],
+      "oracle": {
+        "code": null,
+        "command": {
+          "collision_free": true,
+          "constraint_satisfied": null,
+          "goal_reached": true,
+          "violations": [],
+          "within_limits": true
+        },
+        "path": {
+          "collision_free": true,
+          "constraint_satisfied": null,
+          "goal_reached": true,
+          "violations": [],
+          "within_limits": true
+        },
+        "trajectory": null
+      },
+      "preparation": {
+        "code": null,
+        "failed_checks": [],
+        "geometry_preserved": true,
+        "prepared": true,
+        "request_matches": true,
+        "source_matches_result": true
+      },
+      "problem": "dev-allowed-contact",
+      "problem_error": null,
+      "result_contract": {
+        "code": null,
+        "wire_code": null
+      },
+      "seed": 1,
+      "split": "development",
+      "status": "succeeded",
+      "supported": true,
+      "verdict": "correct_success"
+    },
+    {
+      "adapter_validation": [
+        {
+          "guarantee": "discrete",
+          "policy": "joint_max_subdivision",
+          "subject": "path",
+          "valid": true,
+          "validator": "ssompl-0.1.0"
+        }
+      ],
+      "budget_sensitive": false,
+      "capability_code": null,
+      "category": "allowed_contact",
+      "code": null,
+      "corpus_mismatch": [],
+      "expected": "feasible",
+      "identities": {
+        "request": "e7330ee82a873f3155c9351a21ba8e26d3128851b310a21de23854730b2e022c",
+        "snapshot": "032b56d0b126187bc1b513c8eb44d765c29f73e1152f59054e7529eb8f147ee0",
+        "world": "82e68341b4efb30f2f8c599319b963b12d2495630d66646e212369e5e4b42cce:40ca4ca188040d3bb37cb114fc8e7137f1f35523c0d22fa00c4e2831bb25d66c"
+      },
+      "options": [
+        {
+          "code": "ompl.options",
+          "message": "planner=RRTConnect; simplify=reduce; resolution=0.01"
+        }
+      ],
+      "oracle": {
+        "code": null,
+        "command": {
+          "collision_free": true,
+          "constraint_satisfied": null,
+          "goal_reached": true,
+          "violations": [],
+          "within_limits": true
+        },
+        "path": {
+          "collision_free": true,
+          "constraint_satisfied": null,
+          "goal_reached": true,
+          "violations": [],
+          "within_limits": true
+        },
+        "trajectory": null
+      },
+      "preparation": {
+        "code": null,
+        "failed_checks": [],
+        "geometry_preserved": true,
+        "prepared": true,
+        "request_matches": true,
+        "source_matches_result": true
+      },
+      "problem": "dev-allowed-contact",
+      "problem_error": null,
+      "result_contract": {
+        "code": null,
+        "wire_code": null
+      },
+      "seed": 2,
+      "split": "development",
+      "status": "succeeded",
+      "supported": true,
+      "verdict": "correct_success"
+    },
+    {
+      "adapter_validation": [
+        {
+          "guarantee": "discrete",
+          "policy": "joint_max_subdivision",
+          "subject": "path",
+          "valid": true,
+          "validator": "ssompl-0.1.0"
+        }
+      ],
+      "budget_sensitive": false,
+      "capability_code": null,
+      "category": "allowed_contact",
+      "code": null,
+      "corpus_mismatch": [],
+      "expected": "feasible",
+      "identities": {
+        "request": "7e00c12d510a136126eca9a3d41702c457759c1de4724f9e8ecdc9e7d7999c3b",
+        "snapshot": "032b56d0b126187bc1b513c8eb44d765c29f73e1152f59054e7529eb8f147ee0",
+        "world": "82e68341b4efb30f2f8c599319b963b12d2495630d66646e212369e5e4b42cce:40ca4ca188040d3bb37cb114fc8e7137f1f35523c0d22fa00c4e2831bb25d66c"
+      },
+      "options": [
+        {
+          "code": "ompl.options",
+          "message": "planner=RRTConnect; simplify=reduce; resolution=0.01"
+        }
+      ],
+      "oracle": {
+        "code": null,
+        "command": {
+          "collision_free": true,
+          "constraint_satisfied": null,
+          "goal_reached": true,
+          "violations": [],
+          "within_limits": true
+        },
+        "path": {
+          "collision_free": true,
+          "constraint_satisfied": null,
+          "goal_reached": true,
+          "violations": [],
+          "within_limits": true
+        },
+        "trajectory": null
+      },
+      "preparation": {
+        "code": null,
+        "failed_checks": [],
+        "geometry_preserved": true,
+        "prepared": true,
+        "request_matches": true,
+        "source_matches_result": true
+      },
+      "problem": "dev-allowed-contact",
+      "problem_error": null,
+      "result_contract": {
+        "code": null,
+        "wire_code": null
+      },
+      "seed": 3,
+      "split": "development",
+      "status": "succeeded",
+      "supported": true,
+      "verdict": "correct_success"
+    },
+    {
+      "adapter_validation": [
+        {
+          "guarantee": "discrete",
+          "policy": "joint_max_subdivision",
+          "subject": "path",
+          "valid": true,
+          "validator": "ssompl-0.1.0"
+        }
+      ],
+      "budget_sensitive": false,
+      "capability_code": null,
+      "category": "allowed_contact",
+      "code": null,
+      "corpus_mismatch": [],
+      "expected": "feasible",
+      "identities": {
+        "request": "2d4f1f4e34159b72ddc24f1e8a343950910c6c087dfcd25cd5e7779f8ab87bc7",
+        "snapshot": "032b56d0b126187bc1b513c8eb44d765c29f73e1152f59054e7529eb8f147ee0",
+        "world": "82e68341b4efb30f2f8c599319b963b12d2495630d66646e212369e5e4b42cce:40ca4ca188040d3bb37cb114fc8e7137f1f35523c0d22fa00c4e2831bb25d66c"
+      },
+      "options": [
+        {
+          "code": "ompl.options",
+          "message": "planner=RRTConnect; simplify=reduce; resolution=0.01"
+        }
+      ],
+      "oracle": {
+        "code": null,
+        "command": {
+          "collision_free": true,
+          "constraint_satisfied": null,
+          "goal_reached": true,
+          "violations": [],
+          "within_limits": true
+        },
+        "path": {
+          "collision_free": true,
+          "constraint_satisfied": null,
+          "goal_reached": true,
+          "violations": [],
+          "within_limits": true
+        },
+        "trajectory": null
+      },
+      "preparation": {
+        "code": null,
+        "failed_checks": [],
+        "geometry_preserved": true,
+        "prepared": true,
+        "request_matches": true,
+        "source_matches_result": true
+      },
+      "problem": "dev-allowed-contact",
+      "problem_error": null,
+      "result_contract": {
+        "code": null,
+        "wire_code": null
+      },
+      "seed": 4,
+      "split": "development",
+      "status": "succeeded",
+      "supported": true,
+      "verdict": "correct_success"
+    },
+    {
+      "adapter_validation": [
+        {
+          "guarantee": "discrete",
+          "policy": "joint_max_subdivision",
+          "subject": "path",
+          "valid": true,
+          "validator": "ssompl-0.1.0"
+        }
+      ],
+      "budget_sensitive": false,
+      "capability_code": null,
+      "category": "clutter",
+      "code": null,
+      "corpus_mismatch": [],
+      "expected": "feasible",
+      "identities": {
+        "request": "7fb67abf4c5a235a61515daa08f8d7d989a6f1e2814e482b95d4a1ef1e69c254",
+        "snapshot": "9a313ff7de6721ea376e94e3f7f425b404e49277bfa178642ceea77149cc913e",
+        "world": "82e68341b4efb30f2f8c599319b963b12d2495630d66646e212369e5e4b42cce:949dcd533259d9183432eceb112cdeff39d44a5dfa0c147050b1a543a6b53b14"
+      },
+      "options": [
+        {
+          "code": "ompl.options",
+          "message": "planner=RRTConnect; simplify=reduce; resolution=0.01"
+        }
+      ],
+      "oracle": {
+        "code": null,
+        "command": {
+          "collision_free": true,
+          "constraint_satisfied": null,
+          "goal_reached": true,
+          "violations": [],
+          "within_limits": true
+        },
+        "path": {
+          "collision_free": true,
+          "constraint_satisfied": null,
+          "goal_reached": true,
+          "violations": [],
+          "within_limits": true
+        },
+        "trajectory": null
+      },
+      "preparation": {
+        "code": null,
+        "failed_checks": [],
+        "geometry_preserved": false,
+        "prepared": true,
+        "request_matches": true,
+        "source_matches_result": true
+      },
+      "problem": "dev-clutter",
+      "problem_error": null,
+      "result_contract": {
+        "code": null,
+        "wire_code": null
+      },
+      "seed": 0,
+      "split": "development",
+      "status": "succeeded",
+      "supported": true,
+      "verdict": "correct_success"
+    },
+    {
+      "adapter_validation": [
+        {
+          "guarantee": "discrete",
+          "policy": "joint_max_subdivision",
+          "subject": "path",
+          "valid": true,
+          "validator": "ssompl-0.1.0"
+        }
+      ],
+      "budget_sensitive": false,
+      "capability_code": null,
+      "category": "clutter",
+      "code": null,
+      "corpus_mismatch": [],
+      "expected": "feasible",
+      "identities": {
+        "request": "d58b6e13c91156486edca6d9d0744f961ea6a9a23f25312e86ceeafa91d3bb75",
+        "snapshot": "9a313ff7de6721ea376e94e3f7f425b404e49277bfa178642ceea77149cc913e",
+        "world": "82e68341b4efb30f2f8c599319b963b12d2495630d66646e212369e5e4b42cce:949dcd533259d9183432eceb112cdeff39d44a5dfa0c147050b1a543a6b53b14"
+      },
+      "options": [
+        {
+          "code": "ompl.options",
+          "message": "planner=RRTConnect; simplify=reduce; resolution=0.01"
+        }
+      ],
+      "oracle": {
+        "code": null,
+        "command": {
+          "collision_free": true,
+          "constraint_satisfied": null,
+          "goal_reached": true,
+          "violations": [],
+          "within_limits": true
+        },
+        "path": {
+          "collision_free": true,
+          "constraint_satisfied": null,
+          "goal_reached": true,
+          "violations": [],
+          "within_limits": true
+        },
+        "trajectory": null
+      },
+      "preparation": {
+        "code": null,
+        "failed_checks": [],
+        "geometry_preserved": false,
+        "prepared": true,
+        "request_matches": true,
+        "source_matches_result": true
+      },
+      "problem": "dev-clutter",
+      "problem_error": null,
+      "result_contract": {
+        "code": null,
+        "wire_code": null
+      },
+      "seed": 1,
+      "split": "development",
+      "status": "succeeded",
+      "supported": true,
+      "verdict": "correct_success"
+    },
+    {
+      "adapter_validation": [
+        {
+          "guarantee": "discrete",
+          "policy": "joint_max_subdivision",
+          "subject": "path",
+          "valid": true,
+          "validator": "ssompl-0.1.0"
+        }
+      ],
+      "budget_sensitive": false,
+      "capability_code": null,
+      "category": "clutter",
+      "code": null,
+      "corpus_mismatch": [],
+      "expected": "feasible",
+      "identities": {
+        "request": "95e3681174518d2c0c7f4f8820a9311962b1afb3e0682b2853d049661ddb1c60",
+        "snapshot": "9a313ff7de6721ea376e94e3f7f425b404e49277bfa178642ceea77149cc913e",
+        "world": "82e68341b4efb30f2f8c599319b963b12d2495630d66646e212369e5e4b42cce:949dcd533259d9183432eceb112cdeff39d44a5dfa0c147050b1a543a6b53b14"
+      },
+      "options": [
+        {
+          "code": "ompl.options",
+          "message": "planner=RRTConnect; simplify=reduce; resolution=0.01"
+        }
+      ],
+      "oracle": {
+        "code": null,
+        "command": {
+          "collision_free": true,
+          "constraint_satisfied": null,
+          "goal_reached": true,
+          "violations": [],
+          "within_limits": true
+        },
+        "path": {
+          "collision_free": true,
+          "constraint_satisfied": null,
+          "goal_reached": true,
+          "violations": [],
+          "within_limits": true
+        },
+        "trajectory": null
+      },
+      "preparation": {
+        "code": null,
+        "failed_checks": [],
+        "geometry_preserved": false,
+        "prepared": true,
+        "request_matches": true,
+        "source_matches_result": true
+      },
+      "problem": "dev-clutter",
+      "problem_error": null,
+      "result_contract": {
+        "code": null,
+        "wire_code": null
+      },
+      "seed": 2,
+      "split": "development",
+      "status": "succeeded",
+      "supported": true,
+      "verdict": "correct_success"
+    },
+    {
+      "adapter_validation": [
+        {
+          "guarantee": "discrete",
+          "policy": "joint_max_subdivision",
+          "subject": "path",
+          "valid": true,
+          "validator": "ssompl-0.1.0"
+        }
+      ],
+      "budget_sensitive": false,
+      "capability_code": null,
+      "category": "clutter",
+      "code": null,
+      "corpus_mismatch": [],
+      "expected": "feasible",
+      "identities": {
+        "request": "8893f4a1d3c0e022bda4b650274d1c70b5acc2e19fb3b76b3e817d574820457a",
+        "snapshot": "9a313ff7de6721ea376e94e3f7f425b404e49277bfa178642ceea77149cc913e",
+        "world": "82e68341b4efb30f2f8c599319b963b12d2495630d66646e212369e5e4b42cce:949dcd533259d9183432eceb112cdeff39d44a5dfa0c147050b1a543a6b53b14"
+      },
+      "options": [
+        {
+          "code": "ompl.options",
+          "message": "planner=RRTConnect; simplify=reduce; resolution=0.01"
+        }
+      ],
+      "oracle": {
+        "code": null,
+        "command": {
+          "collision_free": true,
+          "constraint_satisfied": null,
+          "goal_reached": true,
+          "violations": [],
+          "within_limits": true
+        },
+        "path": {
+          "collision_free": true,
+          "constraint_satisfied": null,
+          "goal_reached": true,
+          "violations": [],
+          "within_limits": true
+        },
+        "trajectory": null
+      },
+      "preparation": {
+        "code": null,
+        "failed_checks": [],
+        "geometry_preserved": false,
+        "prepared": true,
+        "request_matches": true,
+        "source_matches_result": true
+      },
+      "problem": "dev-clutter",
+      "problem_error": null,
+      "result_contract": {
+        "code": null,
+        "wire_code": null
+      },
+      "seed": 3,
+      "split": "development",
+      "status": "succeeded",
+      "supported": true,
+      "verdict": "correct_success"
+    },
+    {
+      "adapter_validation": [
+        {
+          "guarantee": "discrete",
+          "policy": "joint_max_subdivision",
+          "subject": "path",
+          "valid": true,
+          "validator": "ssompl-0.1.0"
+        }
+      ],
+      "budget_sensitive": false,
+      "capability_code": null,
+      "category": "clutter",
+      "code": null,
+      "corpus_mismatch": [],
+      "expected": "feasible",
+      "identities": {
+        "request": "7fe8d32a555369f672042a2c9aef7565712da72499ba520f95963f4e085587e7",
+        "snapshot": "9a313ff7de6721ea376e94e3f7f425b404e49277bfa178642ceea77149cc913e",
+        "world": "82e68341b4efb30f2f8c599319b963b12d2495630d66646e212369e5e4b42cce:949dcd533259d9183432eceb112cdeff39d44a5dfa0c147050b1a543a6b53b14"
+      },
+      "options": [
+        {
+          "code": "ompl.options",
+          "message": "planner=RRTConnect; simplify=reduce; resolution=0.01"
+        }
+      ],
+      "oracle": {
+        "code": null,
+        "command": {
+          "collision_free": true,
+          "constraint_satisfied": null,
+          "goal_reached": true,
+          "violations": [],
+          "within_limits": true
+        },
+        "path": {
+          "collision_free": true,
+          "constraint_satisfied": null,
+          "goal_reached": true,
+          "violations": [],
+          "within_limits": true
+        },
+        "trajectory": null
+      },
+      "preparation": {
+        "code": null,
+        "failed_checks": [],
+        "geometry_preserved": false,
+        "prepared": true,
+        "request_matches": true,
+        "source_matches_result": true
+      },
+      "problem": "dev-clutter",
+      "problem_error": null,
+      "result_contract": {
+        "code": null,
+        "wire_code": null
+      },
+      "seed": 4,
+      "split": "development",
+      "status": "succeeded",
+      "supported": true,
+      "verdict": "correct_success"
+    },
+    {
+      "adapter_validation": [],
+      "budget_sensitive": false,
+      "capability_code": "unsupported_constraint",
+      "category": "constrained_cartesian",
+      "code": null,
+      "corpus_mismatch": [],
+      "expected": "feasible",
+      "identities": {
+        "request": "02535e91ac45b35d0dfd003adba8ae738f617dfae285c985a857c5690bfef565",
+        "snapshot": "cf7699330b7ac0c225d30612b9b1489a972f13b2b062448fc27a2caa472cb1f0",
+        "world": "82e68341b4efb30f2f8c599319b963b12d2495630d66646e212369e5e4b42cce:40ca4ca188040d3bb37cb114fc8e7137f1f35523c0d22fa00c4e2831bb25d66c"
+      },
+      "options": [],
+      "oracle": {
+        "code": null,
+        "command": null,
+        "path": null,
+        "trajectory": null
+      },
+      "preparation": {
+        "code": null,
+        "failed_checks": [],
+        "geometry_preserved": null,
+        "prepared": null,
+        "request_matches": null,
+        "source_matches_result": null
+      },
+      "problem": "dev-constrained-cartesian",
+      "problem_error": null,
+      "result_contract": {
+        "code": null,
+        "wire_code": null
+      },
+      "seed": 0,
+      "split": "development",
+      "status": null,
+      "supported": false,
+      "verdict": "unsupported"
+    },
+    {
+      "adapter_validation": [],
+      "budget_sensitive": false,
+      "capability_code": "unsupported_constraint",
+      "category": "constrained_cartesian",
+      "code": null,
+      "corpus_mismatch": [],
+      "expected": "feasible",
+      "identities": {
+        "request": "bb44a662fd218a4b74843176470ae65264959ff9be44c9551d371a373e603d7b",
+        "snapshot": "cf7699330b7ac0c225d30612b9b1489a972f13b2b062448fc27a2caa472cb1f0",
+        "world": "82e68341b4efb30f2f8c599319b963b12d2495630d66646e212369e5e4b42cce:40ca4ca188040d3bb37cb114fc8e7137f1f35523c0d22fa00c4e2831bb25d66c"
+      },
+      "options": [],
+      "oracle": {
+        "code": null,
+        "command": null,
+        "path": null,
+        "trajectory": null
+      },
+      "preparation": {
+        "code": null,
+        "failed_checks": [],
+        "geometry_preserved": null,
+        "prepared": null,
+        "request_matches": null,
+        "source_matches_result": null
+      },
+      "problem": "dev-constrained-cartesian",
+      "problem_error": null,
+      "result_contract": {
+        "code": null,
+        "wire_code": null
+      },
+      "seed": 1,
+      "split": "development",
+      "status": null,
+      "supported": false,
+      "verdict": "unsupported"
+    },
+    {
+      "adapter_validation": [],
+      "budget_sensitive": false,
+      "capability_code": "unsupported_constraint",
+      "category": "constrained_cartesian",
+      "code": null,
+      "corpus_mismatch": [],
+      "expected": "feasible",
+      "identities": {
+        "request": "59dd54fcb83731038a633ff54ce28822c3ab2f58c78116bdc43bd896f2f401a4",
+        "snapshot": "cf7699330b7ac0c225d30612b9b1489a972f13b2b062448fc27a2caa472cb1f0",
+        "world": "82e68341b4efb30f2f8c599319b963b12d2495630d66646e212369e5e4b42cce:40ca4ca188040d3bb37cb114fc8e7137f1f35523c0d22fa00c4e2831bb25d66c"
+      },
+      "options": [],
+      "oracle": {
+        "code": null,
+        "command": null,
+        "path": null,
+        "trajectory": null
+      },
+      "preparation": {
+        "code": null,
+        "failed_checks": [],
+        "geometry_preserved": null,
+        "prepared": null,
+        "request_matches": null,
+        "source_matches_result": null
+      },
+      "problem": "dev-constrained-cartesian",
+      "problem_error": null,
+      "result_contract": {
+        "code": null,
+        "wire_code": null
+      },
+      "seed": 2,
+      "split": "development",
+      "status": null,
+      "supported": false,
+      "verdict": "unsupported"
+    },
+    {
+      "adapter_validation": [],
+      "budget_sensitive": false,
+      "capability_code": "unsupported_constraint",
+      "category": "constrained_cartesian",
+      "code": null,
+      "corpus_mismatch": [],
+      "expected": "feasible",
+      "identities": {
+        "request": "6641b2be2fc1a25fe19912e08374332ab52c33268e7fb394ba15df1b7f3b5c2f",
+        "snapshot": "cf7699330b7ac0c225d30612b9b1489a972f13b2b062448fc27a2caa472cb1f0",
+        "world": "82e68341b4efb30f2f8c599319b963b12d2495630d66646e212369e5e4b42cce:40ca4ca188040d3bb37cb114fc8e7137f1f35523c0d22fa00c4e2831bb25d66c"
+      },
+      "options": [],
+      "oracle": {
+        "code": null,
+        "command": null,
+        "path": null,
+        "trajectory": null
+      },
+      "preparation": {
+        "code": null,
+        "failed_checks": [],
+        "geometry_preserved": null,
+        "prepared": null,
+        "request_matches": null,
+        "source_matches_result": null
+      },
+      "problem": "dev-constrained-cartesian",
+      "problem_error": null,
+      "result_contract": {
+        "code": null,
+        "wire_code": null
+      },
+      "seed": 3,
+      "split": "development",
+      "status": null,
+      "supported": false,
+      "verdict": "unsupported"
+    },
+    {
+      "adapter_validation": [],
+      "budget_sensitive": false,
+      "capability_code": "unsupported_constraint",
+      "category": "constrained_cartesian",
+      "code": null,
+      "corpus_mismatch": [],
+      "expected": "feasible",
+      "identities": {
+        "request": "2157c53c859f369bed1ada9c8e218934699efc1f5a3e3b9c1b335cbf16b56ed4",
+        "snapshot": "cf7699330b7ac0c225d30612b9b1489a972f13b2b062448fc27a2caa472cb1f0",
+        "world": "82e68341b4efb30f2f8c599319b963b12d2495630d66646e212369e5e4b42cce:40ca4ca188040d3bb37cb114fc8e7137f1f35523c0d22fa00c4e2831bb25d66c"
+      },
+      "options": [],
+      "oracle": {
+        "code": null,
+        "command": null,
+        "path": null,
+        "trajectory": null
+      },
+      "preparation": {
+        "code": null,
+        "failed_checks": [],
+        "geometry_preserved": null,
+        "prepared": null,
+        "request_matches": null,
+        "source_matches_result": null
+      },
+      "problem": "dev-constrained-cartesian",
+      "problem_error": null,
+      "result_contract": {
+        "code": null,
+        "wire_code": null
+      },
+      "seed": 4,
+      "split": "development",
+      "status": null,
+      "supported": false,
+      "verdict": "unsupported"
+    },
+    {
+      "adapter_validation": [
+        {
+          "guarantee": "discrete",
+          "policy": "joint_max_subdivision",
+          "subject": "path",
+          "valid": true,
+          "validator": "ssompl-0.1.0"
+        }
+      ],
+      "budget_sensitive": false,
+      "capability_code": null,
+      "category": "continuous_joint",
+      "code": null,
+      "corpus_mismatch": [],
+      "expected": "feasible",
+      "identities": {
+        "request": "853ac33e80281a0ba5bf469d114b186e2335862135a5557706804483060ea6a9",
+        "snapshot": "eeb0c3c39b718b5176fc19323d6fc2c8fa16f31468f186a5b13b0380aaed4bd1",
+        "world": "af28efd8d254ff72ef5bfa966807db21a4c15fd6eda7e5976e50d057a142e49d:40ca4ca188040d3bb37cb114fc8e7137f1f35523c0d22fa00c4e2831bb25d66c"
+      },
+      "options": [
+        {
+          "code": "ompl.options",
+          "message": "planner=RRTConnect; simplify=reduce; resolution=0.01"
+        }
+      ],
+      "oracle": {
+        "code": null,
+        "command": {
+          "collision_free": true,
+          "constraint_satisfied": null,
+          "goal_reached": true,
+          "violations": [],
+          "within_limits": true
+        },
+        "path": {
+          "collision_free": true,
+          "constraint_satisfied": null,
+          "goal_reached": true,
+          "violations": [],
+          "within_limits": true
+        },
+        "trajectory": null
+      },
+      "preparation": {
+        "code": null,
+        "failed_checks": [],
+        "geometry_preserved": true,
+        "prepared": true,
+        "request_matches": true,
+        "source_matches_result": true
+      },
+      "problem": "dev-continuous-joint",
+      "problem_error": null,
+      "result_contract": {
+        "code": null,
+        "wire_code": null
+      },
+      "seed": 0,
+      "split": "development",
+      "status": "succeeded",
+      "supported": true,
+      "verdict": "correct_success"
+    },
+    {
+      "adapter_validation": [
+        {
+          "guarantee": "discrete",
+          "policy": "joint_max_subdivision",
+          "subject": "path",
+          "valid": true,
+          "validator": "ssompl-0.1.0"
+        }
+      ],
+      "budget_sensitive": false,
+      "capability_code": null,
+      "category": "continuous_joint",
+      "code": null,
+      "corpus_mismatch": [],
+      "expected": "feasible",
+      "identities": {
+        "request": "da8313c2311b3bcfe1420e03a42cb55adb35e4756009d47bcfd8f5a585f7f21b",
+        "snapshot": "eeb0c3c39b718b5176fc19323d6fc2c8fa16f31468f186a5b13b0380aaed4bd1",
+        "world": "af28efd8d254ff72ef5bfa966807db21a4c15fd6eda7e5976e50d057a142e49d:40ca4ca188040d3bb37cb114fc8e7137f1f35523c0d22fa00c4e2831bb25d66c"
+      },
+      "options": [
+        {
+          "code": "ompl.options",
+          "message": "planner=RRTConnect; simplify=reduce; resolution=0.01"
+        }
+      ],
+      "oracle": {
+        "code": null,
+        "command": {
+          "collision_free": true,
+          "constraint_satisfied": null,
+          "goal_reached": true,
+          "violations": [],
+          "within_limits": true
+        },
+        "path": {
+          "collision_free": true,
+          "constraint_satisfied": null,
+          "goal_reached": true,
+          "violations": [],
+          "within_limits": true
+        },
+        "trajectory": null
+      },
+      "preparation": {
+        "code": null,
+        "failed_checks": [],
+        "geometry_preserved": true,
+        "prepared": true,
+        "request_matches": true,
+        "source_matches_result": true
+      },
+      "problem": "dev-continuous-joint",
+      "problem_error": null,
+      "result_contract": {
+        "code": null,
+        "wire_code": null
+      },
+      "seed": 1,
+      "split": "development",
+      "status": "succeeded",
+      "supported": true,
+      "verdict": "correct_success"
+    },
+    {
+      "adapter_validation": [
+        {
+          "guarantee": "discrete",
+          "policy": "joint_max_subdivision",
+          "subject": "path",
+          "valid": true,
+          "validator": "ssompl-0.1.0"
+        }
+      ],
+      "budget_sensitive": false,
+      "capability_code": null,
+      "category": "continuous_joint",
+      "code": null,
+      "corpus_mismatch": [],
+      "expected": "feasible",
+      "identities": {
+        "request": "ec33e2a101729ba0cea094000ad06b6236e766c2322f430a33648934cc3828b5",
+        "snapshot": "eeb0c3c39b718b5176fc19323d6fc2c8fa16f31468f186a5b13b0380aaed4bd1",
+        "world": "af28efd8d254ff72ef5bfa966807db21a4c15fd6eda7e5976e50d057a142e49d:40ca4ca188040d3bb37cb114fc8e7137f1f35523c0d22fa00c4e2831bb25d66c"
+      },
+      "options": [
+        {
+          "code": "ompl.options",
+          "message": "planner=RRTConnect; simplify=reduce; resolution=0.01"
+        }
+      ],
+      "oracle": {
+        "code": null,
+        "command": {
+          "collision_free": true,
+          "constraint_satisfied": null,
+          "goal_reached": true,
+          "violations": [],
+          "within_limits": true
+        },
+        "path": {
+          "collision_free": true,
+          "constraint_satisfied": null,
+          "goal_reached": true,
+          "violations": [],
+          "within_limits": true
+        },
+        "trajectory": null
+      },
+      "preparation": {
+        "code": null,
+        "failed_checks": [],
+        "geometry_preserved": true,
+        "prepared": true,
+        "request_matches": true,
+        "source_matches_result": true
+      },
+      "problem": "dev-continuous-joint",
+      "problem_error": null,
+      "result_contract": {
+        "code": null,
+        "wire_code": null
+      },
+      "seed": 2,
+      "split": "development",
+      "status": "succeeded",
+      "supported": true,
+      "verdict": "correct_success"
+    },
+    {
+      "adapter_validation": [
+        {
+          "guarantee": "discrete",
+          "policy": "joint_max_subdivision",
+          "subject": "path",
+          "valid": true,
+          "validator": "ssompl-0.1.0"
+        }
+      ],
+      "budget_sensitive": false,
+      "capability_code": null,
+      "category": "continuous_joint",
+      "code": null,
+      "corpus_mismatch": [],
+      "expected": "feasible",
+      "identities": {
+        "request": "06eb2c63a0856439f573bc4ec40bef5b716d5a0712bba515d43de0538e0881bc",
+        "snapshot": "eeb0c3c39b718b5176fc19323d6fc2c8fa16f31468f186a5b13b0380aaed4bd1",
+        "world": "af28efd8d254ff72ef5bfa966807db21a4c15fd6eda7e5976e50d057a142e49d:40ca4ca188040d3bb37cb114fc8e7137f1f35523c0d22fa00c4e2831bb25d66c"
+      },
+      "options": [
+        {
+          "code": "ompl.options",
+          "message": "planner=RRTConnect; simplify=reduce; resolution=0.01"
+        }
+      ],
+      "oracle": {
+        "code": null,
+        "command": {
+          "collision_free": true,
+          "constraint_satisfied": null,
+          "goal_reached": true,
+          "violations": [],
+          "within_limits": true
+        },
+        "path": {
+          "collision_free": true,
+          "constraint_satisfied": null,
+          "goal_reached": true,
+          "violations": [],
+          "within_limits": true
+        },
+        "trajectory": null
+      },
+      "preparation": {
+        "code": null,
+        "failed_checks": [],
+        "geometry_preserved": true,
+        "prepared": true,
+        "request_matches": true,
+        "source_matches_result": true
+      },
+      "problem": "dev-continuous-joint",
+      "problem_error": null,
+      "result_contract": {
+        "code": null,
+        "wire_code": null
+      },
+      "seed": 3,
+      "split": "development",
+      "status": "succeeded",
+      "supported": true,
+      "verdict": "correct_success"
+    },
+    {
+      "adapter_validation": [
+        {
+          "guarantee": "discrete",
+          "policy": "joint_max_subdivision",
+          "subject": "path",
+          "valid": true,
+          "validator": "ssompl-0.1.0"
+        }
+      ],
+      "budget_sensitive": false,
+      "capability_code": null,
+      "category": "continuous_joint",
+      "code": null,
+      "corpus_mismatch": [],
+      "expected": "feasible",
+      "identities": {
+        "request": "46b05449b4b89b4d8715e4228ef4682ccd5777ddf74363311772556b82ca0c53",
+        "snapshot": "eeb0c3c39b718b5176fc19323d6fc2c8fa16f31468f186a5b13b0380aaed4bd1",
+        "world": "af28efd8d254ff72ef5bfa966807db21a4c15fd6eda7e5976e50d057a142e49d:40ca4ca188040d3bb37cb114fc8e7137f1f35523c0d22fa00c4e2831bb25d66c"
+      },
+      "options": [
+        {
+          "code": "ompl.options",
+          "message": "planner=RRTConnect; simplify=reduce; resolution=0.01"
+        }
+      ],
+      "oracle": {
+        "code": null,
+        "command": {
+          "collision_free": true,
+          "constraint_satisfied": null,
+          "goal_reached": true,
+          "violations": [],
+          "within_limits": true
+        },
+        "path": {
+          "collision_free": true,
+          "constraint_satisfied": null,
+          "goal_reached": true,
+          "violations": [],
+          "within_limits": true
+        },
+        "trajectory": null
+      },
+      "preparation": {
+        "code": null,
+        "failed_checks": [],
+        "geometry_preserved": true,
+        "prepared": true,
+        "request_matches": true,
+        "source_matches_result": true
+      },
+      "problem": "dev-continuous-joint",
+      "problem_error": null,
+      "result_contract": {
+        "code": null,
+        "wire_code": null
+      },
+      "seed": 4,
+      "split": "development",
+      "status": "succeeded",
+      "supported": true,
+      "verdict": "correct_success"
+    },
+    {
+      "adapter_validation": [
+        {
+          "guarantee": "discrete",
+          "policy": "joint_max_subdivision",
+          "subject": "path",
+          "valid": true,
+          "validator": "ssompl-0.1.0"
+        }
+      ],
+      "budget_sensitive": false,
+      "capability_code": null,
+      "category": "free_space",
+      "code": null,
+      "corpus_mismatch": [],
+      "expected": "feasible",
+      "identities": {
+        "request": "aa2931322d5bd71421aebf6f020d84906949eeb45d1f2ee3a45e38bc5cf04867",
+        "snapshot": "bd0a5b696116d6a822b0601178e6a11c589fe711d97392b9c2aebe5aee361db8",
+        "world": "82e68341b4efb30f2f8c599319b963b12d2495630d66646e212369e5e4b42cce:40ca4ca188040d3bb37cb114fc8e7137f1f35523c0d22fa00c4e2831bb25d66c"
+      },
+      "options": [
+        {
+          "code": "ompl.options",
+          "message": "planner=RRTConnect; simplify=reduce; resolution=0.01"
+        }
+      ],
+      "oracle": {
+        "code": null,
+        "command": {
+          "collision_free": true,
+          "constraint_satisfied": null,
+          "goal_reached": true,
+          "violations": [],
+          "within_limits": true
+        },
+        "path": {
+          "collision_free": true,
+          "constraint_satisfied": null,
+          "goal_reached": true,
+          "violations": [],
+          "within_limits": true
+        },
+        "trajectory": null
+      },
+      "preparation": {
+        "code": null,
+        "failed_checks": [],
+        "geometry_preserved": false,
+        "prepared": true,
+        "request_matches": true,
+        "source_matches_result": true
+      },
+      "problem": "dev-free-space",
+      "problem_error": null,
+      "result_contract": {
+        "code": null,
+        "wire_code": null
+      },
+      "seed": 0,
+      "split": "development",
+      "status": "succeeded",
+      "supported": true,
+      "verdict": "correct_success"
+    },
+    {
+      "adapter_validation": [
+        {
+          "guarantee": "discrete",
+          "policy": "joint_max_subdivision",
+          "subject": "path",
+          "valid": true,
+          "validator": "ssompl-0.1.0"
+        }
+      ],
+      "budget_sensitive": false,
+      "capability_code": null,
+      "category": "free_space",
+      "code": null,
+      "corpus_mismatch": [],
+      "expected": "feasible",
+      "identities": {
+        "request": "736129dc2e06089b826bfe15538beb6685239d2a18af59244f157b3a9049f20f",
+        "snapshot": "bd0a5b696116d6a822b0601178e6a11c589fe711d97392b9c2aebe5aee361db8",
+        "world": "82e68341b4efb30f2f8c599319b963b12d2495630d66646e212369e5e4b42cce:40ca4ca188040d3bb37cb114fc8e7137f1f35523c0d22fa00c4e2831bb25d66c"
+      },
+      "options": [
+        {
+          "code": "ompl.options",
+          "message": "planner=RRTConnect; simplify=reduce; resolution=0.01"
+        }
+      ],
+      "oracle": {
+        "code": null,
+        "command": {
+          "collision_free": true,
+          "constraint_satisfied": null,
+          "goal_reached": true,
+          "violations": [],
+          "within_limits": true
+        },
+        "path": {
+          "collision_free": true,
+          "constraint_satisfied": null,
+          "goal_reached": true,
+          "violations": [],
+          "within_limits": true
+        },
+        "trajectory": null
+      },
+      "preparation": {
+        "code": null,
+        "failed_checks": [],
+        "geometry_preserved": false,
+        "prepared": true,
+        "request_matches": true,
+        "source_matches_result": true
+      },
+      "problem": "dev-free-space",
+      "problem_error": null,
+      "result_contract": {
+        "code": null,
+        "wire_code": null
+      },
+      "seed": 1,
+      "split": "development",
+      "status": "succeeded",
+      "supported": true,
+      "verdict": "correct_success"
+    },
+    {
+      "adapter_validation": [
+        {
+          "guarantee": "discrete",
+          "policy": "joint_max_subdivision",
+          "subject": "path",
+          "valid": true,
+          "validator": "ssompl-0.1.0"
+        }
+      ],
+      "budget_sensitive": false,
+      "capability_code": null,
+      "category": "free_space",
+      "code": null,
+      "corpus_mismatch": [],
+      "expected": "feasible",
+      "identities": {
+        "request": "53682c48342bfe23a9ca924a08a431f5a72652ffaf788a57ae03454ef5706e33",
+        "snapshot": "bd0a5b696116d6a822b0601178e6a11c589fe711d97392b9c2aebe5aee361db8",
+        "world": "82e68341b4efb30f2f8c599319b963b12d2495630d66646e212369e5e4b42cce:40ca4ca188040d3bb37cb114fc8e7137f1f35523c0d22fa00c4e2831bb25d66c"
+      },
+      "options": [
+        {
+          "code": "ompl.options",
+          "message": "planner=RRTConnect; simplify=reduce; resolution=0.01"
+        }
+      ],
+      "oracle": {
+        "code": null,
+        "command": {
+          "collision_free": true,
+          "constraint_satisfied": null,
+          "goal_reached": true,
+          "violations": [],
+          "within_limits": true
+        },
+        "path": {
+          "collision_free": true,
+          "constraint_satisfied": null,
+          "goal_reached": true,
+          "violations": [],
+          "within_limits": true
+        },
+        "trajectory": null
+      },
+      "preparation": {
+        "code": null,
+        "failed_checks": [],
+        "geometry_preserved": false,
+        "prepared": true,
+        "request_matches": true,
+        "source_matches_result": true
+      },
+      "problem": "dev-free-space",
+      "problem_error": null,
+      "result_contract": {
+        "code": null,
+        "wire_code": null
+      },
+      "seed": 2,
+      "split": "development",
+      "status": "succeeded",
+      "supported": true,
+      "verdict": "correct_success"
+    },
+    {
+      "adapter_validation": [
+        {
+          "guarantee": "discrete",
+          "policy": "joint_max_subdivision",
+          "subject": "path",
+          "valid": true,
+          "validator": "ssompl-0.1.0"
+        }
+      ],
+      "budget_sensitive": false,
+      "capability_code": null,
+      "category": "free_space",
+      "code": null,
+      "corpus_mismatch": [],
+      "expected": "feasible",
+      "identities": {
+        "request": "6a618de92af741c108fb8bad3bbfa502ea45a7877ea9d1e5358a3fff0496db6f",
+        "snapshot": "bd0a5b696116d6a822b0601178e6a11c589fe711d97392b9c2aebe5aee361db8",
+        "world": "82e68341b4efb30f2f8c599319b963b12d2495630d66646e212369e5e4b42cce:40ca4ca188040d3bb37cb114fc8e7137f1f35523c0d22fa00c4e2831bb25d66c"
+      },
+      "options": [
+        {
+          "code": "ompl.options",
+          "message": "planner=RRTConnect; simplify=reduce; resolution=0.01"
+        }
+      ],
+      "oracle": {
+        "code": null,
+        "command": {
+          "collision_free": true,
+          "constraint_satisfied": null,
+          "goal_reached": true,
+          "violations": [],
+          "within_limits": true
+        },
+        "path": {
+          "collision_free": true,
+          "constraint_satisfied": null,
+          "goal_reached": true,
+          "violations": [],
+          "within_limits": true
+        },
+        "trajectory": null
+      },
+      "preparation": {
+        "code": null,
+        "failed_checks": [],
+        "geometry_preserved": false,
+        "prepared": true,
+        "request_matches": true,
+        "source_matches_result": true
+      },
+      "problem": "dev-free-space",
+      "problem_error": null,
+      "result_contract": {
+        "code": null,
+        "wire_code": null
+      },
+      "seed": 3,
+      "split": "development",
+      "status": "succeeded",
+      "supported": true,
+      "verdict": "correct_success"
+    },
+    {
+      "adapter_validation": [
+        {
+          "guarantee": "discrete",
+          "policy": "joint_max_subdivision",
+          "subject": "path",
+          "valid": true,
+          "validator": "ssompl-0.1.0"
+        }
+      ],
+      "budget_sensitive": false,
+      "capability_code": null,
+      "category": "free_space",
+      "code": null,
+      "corpus_mismatch": [],
+      "expected": "feasible",
+      "identities": {
+        "request": "1378363c6a447e354fa00d3e0f7f2472fe967ce7a0f41aed15bdbd8f72faa5b1",
+        "snapshot": "bd0a5b696116d6a822b0601178e6a11c589fe711d97392b9c2aebe5aee361db8",
+        "world": "82e68341b4efb30f2f8c599319b963b12d2495630d66646e212369e5e4b42cce:40ca4ca188040d3bb37cb114fc8e7137f1f35523c0d22fa00c4e2831bb25d66c"
+      },
+      "options": [
+        {
+          "code": "ompl.options",
+          "message": "planner=RRTConnect; simplify=reduce; resolution=0.01"
+        }
+      ],
+      "oracle": {
+        "code": null,
+        "command": {
+          "collision_free": true,
+          "constraint_satisfied": null,
+          "goal_reached": true,
+          "violations": [],
+          "within_limits": true
+        },
+        "path": {
+          "collision_free": true,
+          "constraint_satisfied": null,
+          "goal_reached": true,
+          "violations": [],
+          "within_limits": true
+        },
+        "trajectory": null
+      },
+      "preparation": {
+        "code": null,
+        "failed_checks": [],
+        "geometry_preserved": false,
+        "prepared": true,
+        "request_matches": true,
+        "source_matches_result": true
+      },
+      "problem": "dev-free-space",
+      "problem_error": null,
+      "result_contract": {
+        "code": null,
+        "wire_code": null
+      },
+      "seed": 4,
+      "split": "development",
+      "status": "succeeded",
+      "supported": true,
+      "verdict": "correct_success"
+    },
+    {
+      "adapter_validation": [
+        {
+          "guarantee": "discrete",
+          "policy": "joint_max_subdivision",
+          "subject": "path",
+          "valid": true,
+          "validator": "ssompl-0.1.0"
+        }
+      ],
+      "budget_sensitive": false,
+      "capability_code": null,
+      "category": "held_object",
+      "code": null,
+      "corpus_mismatch": [],
+      "expected": "feasible",
+      "identities": {
+        "request": "e8ec6c420ab3c2629b9110ea085c19a2a21cc8509d6ee3c52172a3c50370028c",
+        "snapshot": "75362bed508ec3179a0b9976b5df0209bc223cbe7f7b265f286768b8e4753e1b",
+        "world": "82e68341b4efb30f2f8c599319b963b12d2495630d66646e212369e5e4b42cce:ea1e3fcc848bbe4ba187667fadd88a00314d34ea8d6ee5ffa26d2e79ea05bb49"
+      },
+      "options": [
+        {
+          "code": "ompl.options",
+          "message": "planner=RRTConnect; simplify=reduce; resolution=0.01"
+        }
+      ],
+      "oracle": {
+        "code": null,
+        "command": {
+          "collision_free": true,
+          "constraint_satisfied": null,
+          "goal_reached": true,
+          "violations": [],
+          "within_limits": true
+        },
+        "path": {
+          "collision_free": true,
+          "constraint_satisfied": null,
+          "goal_reached": true,
+          "violations": [],
+          "within_limits": true
+        },
+        "trajectory": null
+      },
+      "preparation": {
+        "code": null,
+        "failed_checks": [],
+        "geometry_preserved": false,
+        "prepared": true,
+        "request_matches": true,
+        "source_matches_result": true
+      },
+      "problem": "dev-held-object",
+      "problem_error": null,
+      "result_contract": {
+        "code": null,
+        "wire_code": null
+      },
+      "seed": 0,
+      "split": "development",
+      "status": "succeeded",
+      "supported": true,
+      "verdict": "correct_success"
+    },
+    {
+      "adapter_validation": [
+        {
+          "guarantee": "discrete",
+          "policy": "joint_max_subdivision",
+          "subject": "path",
+          "valid": true,
+          "validator": "ssompl-0.1.0"
+        }
+      ],
+      "budget_sensitive": false,
+      "capability_code": null,
+      "category": "held_object",
+      "code": null,
+      "corpus_mismatch": [],
+      "expected": "feasible",
+      "identities": {
+        "request": "b0c18870a39894453021ac6e3edcc24a8b8dc25783d990692f6cd7f31f5c8082",
+        "snapshot": "75362bed508ec3179a0b9976b5df0209bc223cbe7f7b265f286768b8e4753e1b",
+        "world": "82e68341b4efb30f2f8c599319b963b12d2495630d66646e212369e5e4b42cce:ea1e3fcc848bbe4ba187667fadd88a00314d34ea8d6ee5ffa26d2e79ea05bb49"
+      },
+      "options": [
+        {
+          "code": "ompl.options",
+          "message": "planner=RRTConnect; simplify=reduce; resolution=0.01"
+        }
+      ],
+      "oracle": {
+        "code": null,
+        "command": {
+          "collision_free": true,
+          "constraint_satisfied": null,
+          "goal_reached": true,
+          "violations": [],
+          "within_limits": true
+        },
+        "path": {
+          "collision_free": true,
+          "constraint_satisfied": null,
+          "goal_reached": true,
+          "violations": [],
+          "within_limits": true
+        },
+        "trajectory": null
+      },
+      "preparation": {
+        "code": null,
+        "failed_checks": [],
+        "geometry_preserved": false,
+        "prepared": true,
+        "request_matches": true,
+        "source_matches_result": true
+      },
+      "problem": "dev-held-object",
+      "problem_error": null,
+      "result_contract": {
+        "code": null,
+        "wire_code": null
+      },
+      "seed": 1,
+      "split": "development",
+      "status": "succeeded",
+      "supported": true,
+      "verdict": "correct_success"
+    },
+    {
+      "adapter_validation": [
+        {
+          "guarantee": "discrete",
+          "policy": "joint_max_subdivision",
+          "subject": "path",
+          "valid": true,
+          "validator": "ssompl-0.1.0"
+        }
+      ],
+      "budget_sensitive": false,
+      "capability_code": null,
+      "category": "held_object",
+      "code": null,
+      "corpus_mismatch": [],
+      "expected": "feasible",
+      "identities": {
+        "request": "91930a0fd606b239e1ff631c191372a722d114a826591972b1328c6bc67eb394",
+        "snapshot": "75362bed508ec3179a0b9976b5df0209bc223cbe7f7b265f286768b8e4753e1b",
+        "world": "82e68341b4efb30f2f8c599319b963b12d2495630d66646e212369e5e4b42cce:ea1e3fcc848bbe4ba187667fadd88a00314d34ea8d6ee5ffa26d2e79ea05bb49"
+      },
+      "options": [
+        {
+          "code": "ompl.options",
+          "message": "planner=RRTConnect; simplify=reduce; resolution=0.01"
+        }
+      ],
+      "oracle": {
+        "code": null,
+        "command": {
+          "collision_free": true,
+          "constraint_satisfied": null,
+          "goal_reached": true,
+          "violations": [],
+          "within_limits": true
+        },
+        "path": {
+          "collision_free": true,
+          "constraint_satisfied": null,
+          "goal_reached": true,
+          "violations": [],
+          "within_limits": true
+        },
+        "trajectory": null
+      },
+      "preparation": {
+        "code": null,
+        "failed_checks": [],
+        "geometry_preserved": false,
+        "prepared": true,
+        "request_matches": true,
+        "source_matches_result": true
+      },
+      "problem": "dev-held-object",
+      "problem_error": null,
+      "result_contract": {
+        "code": null,
+        "wire_code": null
+      },
+      "seed": 2,
+      "split": "development",
+      "status": "succeeded",
+      "supported": true,
+      "verdict": "correct_success"
+    },
+    {
+      "adapter_validation": [
+        {
+          "guarantee": "discrete",
+          "policy": "joint_max_subdivision",
+          "subject": "path",
+          "valid": true,
+          "validator": "ssompl-0.1.0"
+        }
+      ],
+      "budget_sensitive": false,
+      "capability_code": null,
+      "category": "held_object",
+      "code": null,
+      "corpus_mismatch": [],
+      "expected": "feasible",
+      "identities": {
+        "request": "3586d5bc4798d872395d69782043296befff50c5f33e750acf2b269fc961e512",
+        "snapshot": "75362bed508ec3179a0b9976b5df0209bc223cbe7f7b265f286768b8e4753e1b",
+        "world": "82e68341b4efb30f2f8c599319b963b12d2495630d66646e212369e5e4b42cce:ea1e3fcc848bbe4ba187667fadd88a00314d34ea8d6ee5ffa26d2e79ea05bb49"
+      },
+      "options": [
+        {
+          "code": "ompl.options",
+          "message": "planner=RRTConnect; simplify=reduce; resolution=0.01"
+        }
+      ],
+      "oracle": {
+        "code": null,
+        "command": {
+          "collision_free": true,
+          "constraint_satisfied": null,
+          "goal_reached": true,
+          "violations": [],
+          "within_limits": true
+        },
+        "path": {
+          "collision_free": true,
+          "constraint_satisfied": null,
+          "goal_reached": true,
+          "violations": [],
+          "within_limits": true
+        },
+        "trajectory": null
+      },
+      "preparation": {
+        "code": null,
+        "failed_checks": [],
+        "geometry_preserved": false,
+        "prepared": true,
+        "request_matches": true,
+        "source_matches_result": true
+      },
+      "problem": "dev-held-object",
+      "problem_error": null,
+      "result_contract": {
+        "code": null,
+        "wire_code": null
+      },
+      "seed": 3,
+      "split": "development",
+      "status": "succeeded",
+      "supported": true,
+      "verdict": "correct_success"
+    },
+    {
+      "adapter_validation": [
+        {
+          "guarantee": "discrete",
+          "policy": "joint_max_subdivision",
+          "subject": "path",
+          "valid": true,
+          "validator": "ssompl-0.1.0"
+        }
+      ],
+      "budget_sensitive": false,
+      "capability_code": null,
+      "category": "held_object",
+      "code": null,
+      "corpus_mismatch": [],
+      "expected": "feasible",
+      "identities": {
+        "request": "40256b7de3e53856f0a06fd51f7c98919b77623577788eb3c037fcfd8fdd7de2",
+        "snapshot": "75362bed508ec3179a0b9976b5df0209bc223cbe7f7b265f286768b8e4753e1b",
+        "world": "82e68341b4efb30f2f8c599319b963b12d2495630d66646e212369e5e4b42cce:ea1e3fcc848bbe4ba187667fadd88a00314d34ea8d6ee5ffa26d2e79ea05bb49"
+      },
+      "options": [
+        {
+          "code": "ompl.options",
+          "message": "planner=RRTConnect; simplify=reduce; resolution=0.01"
+        }
+      ],
+      "oracle": {
+        "code": null,
+        "command": {
+          "collision_free": true,
+          "constraint_satisfied": null,
+          "goal_reached": true,
+          "violations": [],
+          "within_limits": true
+        },
+        "path": {
+          "collision_free": true,
+          "constraint_satisfied": null,
+          "goal_reached": true,
+          "violations": [],
+          "within_limits": true
+        },
+        "trajectory": null
+      },
+      "preparation": {
+        "code": null,
+        "failed_checks": [],
+        "geometry_preserved": false,
+        "prepared": true,
+        "request_matches": true,
+        "source_matches_result": true
+      },
+      "problem": "dev-held-object",
+      "problem_error": null,
+      "result_contract": {
+        "code": null,
+        "wire_code": null
+      },
+      "seed": 4,
+      "split": "development",
+      "status": "succeeded",
+      "supported": true,
+      "verdict": "correct_success"
+    },
+    {
+      "adapter_validation": [],
+      "budget_sensitive": false,
+      "capability_code": null,
+      "category": "infeasible",
+      "code": "goals_invalid",
+      "corpus_mismatch": [],
+      "expected": "infeasible",
+      "identities": {
+        "request": "0d801184c3a8266c5116ab4b7d9b1ded8650042f8373b67f2ce59ca208dae7cd",
+        "snapshot": "cf7699330b7ac0c225d30612b9b1489a972f13b2b062448fc27a2caa472cb1f0",
+        "world": "82e68341b4efb30f2f8c599319b963b12d2495630d66646e212369e5e4b42cce:40ca4ca188040d3bb37cb114fc8e7137f1f35523c0d22fa00c4e2831bb25d66c"
+      },
+      "options": [
+        {
+          "code": "ompl.options",
+          "message": "planner=RRTConnect; simplify=reduce; resolution=0.01"
+        }
+      ],
+      "oracle": {
+        "code": null,
+        "command": null,
+        "path": null,
+        "trajectory": null
+      },
+      "preparation": {
+        "code": null,
+        "failed_checks": [],
+        "geometry_preserved": null,
+        "prepared": null,
+        "request_matches": null,
+        "source_matches_result": null
+      },
+      "problem": "dev-infeasible",
+      "problem_error": null,
+      "result_contract": {
+        "code": null,
+        "wire_code": null
+      },
+      "seed": 0,
+      "split": "development",
+      "status": "infeasible",
+      "supported": true,
+      "verdict": "correct_failure"
+    },
+    {
+      "adapter_validation": [],
+      "budget_sensitive": false,
+      "capability_code": null,
+      "category": "infeasible",
+      "code": "goals_invalid",
+      "corpus_mismatch": [],
+      "expected": "infeasible",
+      "identities": {
+        "request": "1adaba9973e1bc73b2db78d56e705c1b911e9810af51400c8fa3a484a6b42d0f",
+        "snapshot": "cf7699330b7ac0c225d30612b9b1489a972f13b2b062448fc27a2caa472cb1f0",
+        "world": "82e68341b4efb30f2f8c599319b963b12d2495630d66646e212369e5e4b42cce:40ca4ca188040d3bb37cb114fc8e7137f1f35523c0d22fa00c4e2831bb25d66c"
+      },
+      "options": [
+        {
+          "code": "ompl.options",
+          "message": "planner=RRTConnect; simplify=reduce; resolution=0.01"
+        }
+      ],
+      "oracle": {
+        "code": null,
+        "command": null,
+        "path": null,
+        "trajectory": null
+      },
+      "preparation": {
+        "code": null,
+        "failed_checks": [],
+        "geometry_preserved": null,
+        "prepared": null,
+        "request_matches": null,
+        "source_matches_result": null
+      },
+      "problem": "dev-infeasible",
+      "problem_error": null,
+      "result_contract": {
+        "code": null,
+        "wire_code": null
+      },
+      "seed": 1,
+      "split": "development",
+      "status": "infeasible",
+      "supported": true,
+      "verdict": "correct_failure"
+    },
+    {
+      "adapter_validation": [],
+      "budget_sensitive": false,
+      "capability_code": null,
+      "category": "infeasible",
+      "code": "goals_invalid",
+      "corpus_mismatch": [],
+      "expected": "infeasible",
+      "identities": {
+        "request": "181eff79d6615125264ad5be32999403ef494130ddc2ba2a9449bcd049a63eb7",
+        "snapshot": "cf7699330b7ac0c225d30612b9b1489a972f13b2b062448fc27a2caa472cb1f0",
+        "world": "82e68341b4efb30f2f8c599319b963b12d2495630d66646e212369e5e4b42cce:40ca4ca188040d3bb37cb114fc8e7137f1f35523c0d22fa00c4e2831bb25d66c"
+      },
+      "options": [
+        {
+          "code": "ompl.options",
+          "message": "planner=RRTConnect; simplify=reduce; resolution=0.01"
+        }
+      ],
+      "oracle": {
+        "code": null,
+        "command": null,
+        "path": null,
+        "trajectory": null
+      },
+      "preparation": {
+        "code": null,
+        "failed_checks": [],
+        "geometry_preserved": null,
+        "prepared": null,
+        "request_matches": null,
+        "source_matches_result": null
+      },
+      "problem": "dev-infeasible",
+      "problem_error": null,
+      "result_contract": {
+        "code": null,
+        "wire_code": null
+      },
+      "seed": 2,
+      "split": "development",
+      "status": "infeasible",
+      "supported": true,
+      "verdict": "correct_failure"
+    },
+    {
+      "adapter_validation": [],
+      "budget_sensitive": false,
+      "capability_code": null,
+      "category": "infeasible",
+      "code": "goals_invalid",
+      "corpus_mismatch": [],
+      "expected": "infeasible",
+      "identities": {
+        "request": "8736a3dbbf676af8d6b868378b80ca2042db12ed6cc80ec94496a9bb7032c6b0",
+        "snapshot": "cf7699330b7ac0c225d30612b9b1489a972f13b2b062448fc27a2caa472cb1f0",
+        "world": "82e68341b4efb30f2f8c599319b963b12d2495630d66646e212369e5e4b42cce:40ca4ca188040d3bb37cb114fc8e7137f1f35523c0d22fa00c4e2831bb25d66c"
+      },
+      "options": [
+        {
+          "code": "ompl.options",
+          "message": "planner=RRTConnect; simplify=reduce; resolution=0.01"
+        }
+      ],
+      "oracle": {
+        "code": null,
+        "command": null,
+        "path": null,
+        "trajectory": null
+      },
+      "preparation": {
+        "code": null,
+        "failed_checks": [],
+        "geometry_preserved": null,
+        "prepared": null,
+        "request_matches": null,
+        "source_matches_result": null
+      },
+      "problem": "dev-infeasible",
+      "problem_error": null,
+      "result_contract": {
+        "code": null,
+        "wire_code": null
+      },
+      "seed": 3,
+      "split": "development",
+      "status": "infeasible",
+      "supported": true,
+      "verdict": "correct_failure"
+    },
+    {
+      "adapter_validation": [],
+      "budget_sensitive": false,
+      "capability_code": null,
+      "category": "infeasible",
+      "code": "goals_invalid",
+      "corpus_mismatch": [],
+      "expected": "infeasible",
+      "identities": {
+        "request": "314e8dec89061d3857e2fcbb7a356df97c637461134cc2b0b00998be12cc936b",
+        "snapshot": "cf7699330b7ac0c225d30612b9b1489a972f13b2b062448fc27a2caa472cb1f0",
+        "world": "82e68341b4efb30f2f8c599319b963b12d2495630d66646e212369e5e4b42cce:40ca4ca188040d3bb37cb114fc8e7137f1f35523c0d22fa00c4e2831bb25d66c"
+      },
+      "options": [
+        {
+          "code": "ompl.options",
+          "message": "planner=RRTConnect; simplify=reduce; resolution=0.01"
+        }
+      ],
+      "oracle": {
+        "code": null,
+        "command": null,
+        "path": null,
+        "trajectory": null
+      },
+      "preparation": {
+        "code": null,
+        "failed_checks": [],
+        "geometry_preserved": null,
+        "prepared": null,
+        "request_matches": null,
+        "source_matches_result": null
+      },
+      "problem": "dev-infeasible",
+      "problem_error": null,
+      "result_contract": {
+        "code": null,
+        "wire_code": null
+      },
+      "seed": 4,
+      "split": "development",
+      "status": "infeasible",
+      "supported": true,
+      "verdict": "correct_failure"
+    },
+    {
+      "adapter_validation": [],
+      "budget_sensitive": false,
+      "capability_code": "unsupported_constraint",
+      "category": "constrained_cartesian",
+      "code": null,
+      "corpus_mismatch": [],
+      "expected": "feasible",
+      "identities": {
+        "request": "72a0ef48f0ae46ff07fb385dd020d8dcf59442b4643101c246af6bb3ba9b1b49",
+        "snapshot": "a353bf95f4e55824bb27ebd86df468441c28bc989d0db3063b9f47684f2005ba",
+        "world": "28f73068e6e7ea3c4ddf59b2c2a56bf8e2921fd20e5e75d8f3061d12a3f2c4f9:65e3daf66225f1874bec1056fb67642b58fc4a1bf7c91852fbc296a0ca6936e9"
+      },
+      "options": [],
+      "oracle": {
+        "code": null,
+        "command": null,
+        "path": null,
+        "trajectory": null
+      },
+      "preparation": {
+        "code": null,
+        "failed_checks": [],
+        "geometry_preserved": null,
+        "prepared": null,
+        "request_matches": null,
+        "source_matches_result": null
+      },
+      "problem": "eval-ada-constrained-cartesian",
+      "problem_error": null,
+      "result_contract": {
+        "code": null,
+        "wire_code": null
+      },
+      "seed": 0,
+      "split": "evaluation",
+      "status": null,
+      "supported": false,
+      "verdict": "unsupported"
+    },
+    {
+      "adapter_validation": [],
+      "budget_sensitive": false,
+      "capability_code": "unsupported_constraint",
+      "category": "constrained_cartesian",
+      "code": null,
+      "corpus_mismatch": [],
+      "expected": "feasible",
+      "identities": {
+        "request": "fd19260705c590637414e5258d651076cac2c1407944911ca0c529f2ef045bd3",
+        "snapshot": "a353bf95f4e55824bb27ebd86df468441c28bc989d0db3063b9f47684f2005ba",
+        "world": "28f73068e6e7ea3c4ddf59b2c2a56bf8e2921fd20e5e75d8f3061d12a3f2c4f9:65e3daf66225f1874bec1056fb67642b58fc4a1bf7c91852fbc296a0ca6936e9"
+      },
+      "options": [],
+      "oracle": {
+        "code": null,
+        "command": null,
+        "path": null,
+        "trajectory": null
+      },
+      "preparation": {
+        "code": null,
+        "failed_checks": [],
+        "geometry_preserved": null,
+        "prepared": null,
+        "request_matches": null,
+        "source_matches_result": null
+      },
+      "problem": "eval-ada-constrained-cartesian",
+      "problem_error": null,
+      "result_contract": {
+        "code": null,
+        "wire_code": null
+      },
+      "seed": 1,
+      "split": "evaluation",
+      "status": null,
+      "supported": false,
+      "verdict": "unsupported"
+    },
+    {
+      "adapter_validation": [],
+      "budget_sensitive": false,
+      "capability_code": "unsupported_constraint",
+      "category": "constrained_cartesian",
+      "code": null,
+      "corpus_mismatch": [],
+      "expected": "feasible",
+      "identities": {
+        "request": "4932fdeb421cc04ef1dc8e0b8c30e6dfe7ddb244bb75e7ff0611bb938ab93b91",
+        "snapshot": "a353bf95f4e55824bb27ebd86df468441c28bc989d0db3063b9f47684f2005ba",
+        "world": "28f73068e6e7ea3c4ddf59b2c2a56bf8e2921fd20e5e75d8f3061d12a3f2c4f9:65e3daf66225f1874bec1056fb67642b58fc4a1bf7c91852fbc296a0ca6936e9"
+      },
+      "options": [],
+      "oracle": {
+        "code": null,
+        "command": null,
+        "path": null,
+        "trajectory": null
+      },
+      "preparation": {
+        "code": null,
+        "failed_checks": [],
+        "geometry_preserved": null,
+        "prepared": null,
+        "request_matches": null,
+        "source_matches_result": null
+      },
+      "problem": "eval-ada-constrained-cartesian",
+      "problem_error": null,
+      "result_contract": {
+        "code": null,
+        "wire_code": null
+      },
+      "seed": 2,
+      "split": "evaluation",
+      "status": null,
+      "supported": false,
+      "verdict": "unsupported"
+    },
+    {
+      "adapter_validation": [],
+      "budget_sensitive": false,
+      "capability_code": "unsupported_constraint",
+      "category": "constrained_cartesian",
+      "code": null,
+      "corpus_mismatch": [],
+      "expected": "feasible",
+      "identities": {
+        "request": "32b367300e784e3b9c16d4b33d11aff5bff78bd62d1b5528a5c50363652d7a7e",
+        "snapshot": "a353bf95f4e55824bb27ebd86df468441c28bc989d0db3063b9f47684f2005ba",
+        "world": "28f73068e6e7ea3c4ddf59b2c2a56bf8e2921fd20e5e75d8f3061d12a3f2c4f9:65e3daf66225f1874bec1056fb67642b58fc4a1bf7c91852fbc296a0ca6936e9"
+      },
+      "options": [],
+      "oracle": {
+        "code": null,
+        "command": null,
+        "path": null,
+        "trajectory": null
+      },
+      "preparation": {
+        "code": null,
+        "failed_checks": [],
+        "geometry_preserved": null,
+        "prepared": null,
+        "request_matches": null,
+        "source_matches_result": null
+      },
+      "problem": "eval-ada-constrained-cartesian",
+      "problem_error": null,
+      "result_contract": {
+        "code": null,
+        "wire_code": null
+      },
+      "seed": 3,
+      "split": "evaluation",
+      "status": null,
+      "supported": false,
+      "verdict": "unsupported"
+    },
+    {
+      "adapter_validation": [],
+      "budget_sensitive": false,
+      "capability_code": "unsupported_constraint",
+      "category": "constrained_cartesian",
+      "code": null,
+      "corpus_mismatch": [],
+      "expected": "feasible",
+      "identities": {
+        "request": "18732eee30111199822253d67b8ded82b4810b814bf8e5ec2f7eab0104cf29a1",
+        "snapshot": "a353bf95f4e55824bb27ebd86df468441c28bc989d0db3063b9f47684f2005ba",
+        "world": "28f73068e6e7ea3c4ddf59b2c2a56bf8e2921fd20e5e75d8f3061d12a3f2c4f9:65e3daf66225f1874bec1056fb67642b58fc4a1bf7c91852fbc296a0ca6936e9"
+      },
+      "options": [],
+      "oracle": {
+        "code": null,
+        "command": null,
+        "path": null,
+        "trajectory": null
+      },
+      "preparation": {
+        "code": null,
+        "failed_checks": [],
+        "geometry_preserved": null,
+        "prepared": null,
+        "request_matches": null,
+        "source_matches_result": null
+      },
+      "problem": "eval-ada-constrained-cartesian",
+      "problem_error": null,
+      "result_contract": {
+        "code": null,
+        "wire_code": null
+      },
+      "seed": 4,
+      "split": "evaluation",
+      "status": null,
+      "supported": false,
+      "verdict": "unsupported"
+    },
+    {
+      "adapter_validation": [
+        {
+          "guarantee": "discrete",
+          "policy": "joint_max_subdivision",
+          "subject": "path",
+          "valid": true,
+          "validator": "ssompl-0.1.0"
+        }
+      ],
+      "budget_sensitive": false,
+      "capability_code": null,
+      "category": "continuous_joint",
+      "code": null,
+      "corpus_mismatch": [],
+      "expected": "feasible",
+      "identities": {
+        "request": "216f706244df574331490c210718f1040a582a12b29b6a83be5311e6409027cb",
+        "snapshot": "2f445cc59a340210ba2bca34525c8c397f368ab5a4a02bd33148a3133cfc473b",
+        "world": "28f73068e6e7ea3c4ddf59b2c2a56bf8e2921fd20e5e75d8f3061d12a3f2c4f9:65e3daf66225f1874bec1056fb67642b58fc4a1bf7c91852fbc296a0ca6936e9"
+      },
+      "options": [
+        {
+          "code": "ompl.options",
+          "message": "planner=RRTConnect; simplify=reduce; resolution=0.01"
+        }
+      ],
+      "oracle": {
+        "code": null,
+        "command": {
+          "collision_free": true,
+          "constraint_satisfied": null,
+          "goal_reached": true,
+          "violations": [],
+          "within_limits": true
+        },
+        "path": {
+          "collision_free": true,
+          "constraint_satisfied": null,
+          "goal_reached": true,
+          "violations": [],
+          "within_limits": true
+        },
+        "trajectory": null
+      },
+      "preparation": {
+        "code": null,
+        "failed_checks": [],
+        "geometry_preserved": true,
+        "prepared": true,
+        "request_matches": true,
+        "source_matches_result": true
+      },
+      "problem": "eval-ada-continuous-joint",
+      "problem_error": null,
+      "result_contract": {
+        "code": null,
+        "wire_code": null
+      },
+      "seed": 0,
+      "split": "evaluation",
+      "status": "succeeded",
+      "supported": true,
+      "verdict": "correct_success"
+    },
+    {
+      "adapter_validation": [
+        {
+          "guarantee": "discrete",
+          "policy": "joint_max_subdivision",
+          "subject": "path",
+          "valid": true,
+          "validator": "ssompl-0.1.0"
+        }
+      ],
+      "budget_sensitive": false,
+      "capability_code": null,
+      "category": "continuous_joint",
+      "code": null,
+      "corpus_mismatch": [],
+      "expected": "feasible",
+      "identities": {
+        "request": "0eff5b6e1f83857e661433185256da757eab8475abcd754eea078b6db62f8625",
+        "snapshot": "2f445cc59a340210ba2bca34525c8c397f368ab5a4a02bd33148a3133cfc473b",
+        "world": "28f73068e6e7ea3c4ddf59b2c2a56bf8e2921fd20e5e75d8f3061d12a3f2c4f9:65e3daf66225f1874bec1056fb67642b58fc4a1bf7c91852fbc296a0ca6936e9"
+      },
+      "options": [
+        {
+          "code": "ompl.options",
+          "message": "planner=RRTConnect; simplify=reduce; resolution=0.01"
+        }
+      ],
+      "oracle": {
+        "code": null,
+        "command": {
+          "collision_free": true,
+          "constraint_satisfied": null,
+          "goal_reached": true,
+          "violations": [],
+          "within_limits": true
+        },
+        "path": {
+          "collision_free": true,
+          "constraint_satisfied": null,
+          "goal_reached": true,
+          "violations": [],
+          "within_limits": true
+        },
+        "trajectory": null
+      },
+      "preparation": {
+        "code": null,
+        "failed_checks": [],
+        "geometry_preserved": true,
+        "prepared": true,
+        "request_matches": true,
+        "source_matches_result": true
+      },
+      "problem": "eval-ada-continuous-joint",
+      "problem_error": null,
+      "result_contract": {
+        "code": null,
+        "wire_code": null
+      },
+      "seed": 1,
+      "split": "evaluation",
+      "status": "succeeded",
+      "supported": true,
+      "verdict": "correct_success"
+    },
+    {
+      "adapter_validation": [
+        {
+          "guarantee": "discrete",
+          "policy": "joint_max_subdivision",
+          "subject": "path",
+          "valid": true,
+          "validator": "ssompl-0.1.0"
+        }
+      ],
+      "budget_sensitive": false,
+      "capability_code": null,
+      "category": "continuous_joint",
+      "code": null,
+      "corpus_mismatch": [],
+      "expected": "feasible",
+      "identities": {
+        "request": "5361e749a2ee23fac8adaa328b6391e2a1fdaff04d8ab3299b101932e2f8fe2f",
+        "snapshot": "2f445cc59a340210ba2bca34525c8c397f368ab5a4a02bd33148a3133cfc473b",
+        "world": "28f73068e6e7ea3c4ddf59b2c2a56bf8e2921fd20e5e75d8f3061d12a3f2c4f9:65e3daf66225f1874bec1056fb67642b58fc4a1bf7c91852fbc296a0ca6936e9"
+      },
+      "options": [
+        {
+          "code": "ompl.options",
+          "message": "planner=RRTConnect; simplify=reduce; resolution=0.01"
+        }
+      ],
+      "oracle": {
+        "code": null,
+        "command": {
+          "collision_free": true,
+          "constraint_satisfied": null,
+          "goal_reached": true,
+          "violations": [],
+          "within_limits": true
+        },
+        "path": {
+          "collision_free": true,
+          "constraint_satisfied": null,
+          "goal_reached": true,
+          "violations": [],
+          "within_limits": true
+        },
+        "trajectory": null
+      },
+      "preparation": {
+        "code": null,
+        "failed_checks": [],
+        "geometry_preserved": true,
+        "prepared": true,
+        "request_matches": true,
+        "source_matches_result": true
+      },
+      "problem": "eval-ada-continuous-joint",
+      "problem_error": null,
+      "result_contract": {
+        "code": null,
+        "wire_code": null
+      },
+      "seed": 2,
+      "split": "evaluation",
+      "status": "succeeded",
+      "supported": true,
+      "verdict": "correct_success"
+    },
+    {
+      "adapter_validation": [
+        {
+          "guarantee": "discrete",
+          "policy": "joint_max_subdivision",
+          "subject": "path",
+          "valid": true,
+          "validator": "ssompl-0.1.0"
+        }
+      ],
+      "budget_sensitive": false,
+      "capability_code": null,
+      "category": "continuous_joint",
+      "code": null,
+      "corpus_mismatch": [],
+      "expected": "feasible",
+      "identities": {
+        "request": "39a0e9b89169f0c956a432831c360993a60bb4346a2d3842826db662370b79cf",
+        "snapshot": "2f445cc59a340210ba2bca34525c8c397f368ab5a4a02bd33148a3133cfc473b",
+        "world": "28f73068e6e7ea3c4ddf59b2c2a56bf8e2921fd20e5e75d8f3061d12a3f2c4f9:65e3daf66225f1874bec1056fb67642b58fc4a1bf7c91852fbc296a0ca6936e9"
+      },
+      "options": [
+        {
+          "code": "ompl.options",
+          "message": "planner=RRTConnect; simplify=reduce; resolution=0.01"
+        }
+      ],
+      "oracle": {
+        "code": null,
+        "command": {
+          "collision_free": true,
+          "constraint_satisfied": null,
+          "goal_reached": true,
+          "violations": [],
+          "within_limits": true
+        },
+        "path": {
+          "collision_free": true,
+          "constraint_satisfied": null,
+          "goal_reached": true,
+          "violations": [],
+          "within_limits": true
+        },
+        "trajectory": null
+      },
+      "preparation": {
+        "code": null,
+        "failed_checks": [],
+        "geometry_preserved": true,
+        "prepared": true,
+        "request_matches": true,
+        "source_matches_result": true
+      },
+      "problem": "eval-ada-continuous-joint",
+      "problem_error": null,
+      "result_contract": {
+        "code": null,
+        "wire_code": null
+      },
+      "seed": 3,
+      "split": "evaluation",
+      "status": "succeeded",
+      "supported": true,
+      "verdict": "correct_success"
+    },
+    {
+      "adapter_validation": [
+        {
+          "guarantee": "discrete",
+          "policy": "joint_max_subdivision",
+          "subject": "path",
+          "valid": true,
+          "validator": "ssompl-0.1.0"
+        }
+      ],
+      "budget_sensitive": false,
+      "capability_code": null,
+      "category": "continuous_joint",
+      "code": null,
+      "corpus_mismatch": [],
+      "expected": "feasible",
+      "identities": {
+        "request": "96e7aad8b6a14a6842c99c173b568ebac3706afcdd0246f88a3ef24f0a6628ee",
+        "snapshot": "2f445cc59a340210ba2bca34525c8c397f368ab5a4a02bd33148a3133cfc473b",
+        "world": "28f73068e6e7ea3c4ddf59b2c2a56bf8e2921fd20e5e75d8f3061d12a3f2c4f9:65e3daf66225f1874bec1056fb67642b58fc4a1bf7c91852fbc296a0ca6936e9"
+      },
+      "options": [
+        {
+          "code": "ompl.options",
+          "message": "planner=RRTConnect; simplify=reduce; resolution=0.01"
+        }
+      ],
+      "oracle": {
+        "code": null,
+        "command": {
+          "collision_free": true,
+          "constraint_satisfied": null,
+          "goal_reached": true,
+          "violations": [],
+          "within_limits": true
+        },
+        "path": {
+          "collision_free": true,
+          "constraint_satisfied": null,
+          "goal_reached": true,
+          "violations": [],
+          "within_limits": true
+        },
+        "trajectory": null
+      },
+      "preparation": {
+        "code": null,
+        "failed_checks": [],
+        "geometry_preserved": true,
+        "prepared": true,
+        "request_matches": true,
+        "source_matches_result": true
+      },
+      "problem": "eval-ada-continuous-joint",
+      "problem_error": null,
+      "result_contract": {
+        "code": null,
+        "wire_code": null
+      },
+      "seed": 4,
+      "split": "evaluation",
+      "status": "succeeded",
+      "supported": true,
+      "verdict": "correct_success"
+    },
+    {
+      "adapter_validation": [
+        {
+          "guarantee": "discrete",
+          "policy": "joint_max_subdivision",
+          "subject": "path",
+          "valid": true,
+          "validator": "ssompl-0.1.0"
+        }
+      ],
+      "budget_sensitive": false,
+      "capability_code": null,
+      "category": "allowed_contact",
+      "code": null,
+      "corpus_mismatch": [],
+      "expected": "feasible",
+      "identities": {
+        "request": "91cbe18398f8e0dd0953db91aa31e5b0912eae1e60ab7cba93b7dae7b54e1ada",
+        "snapshot": "b75581e21097c2db349045be6d8aecd9d28763db5f35debc598a0f4fc0a1306d",
+        "world": "82e68341b4efb30f2f8c599319b963b12d2495630d66646e212369e5e4b42cce:40ca4ca188040d3bb37cb114fc8e7137f1f35523c0d22fa00c4e2831bb25d66c"
+      },
+      "options": [
+        {
+          "code": "ompl.options",
+          "message": "planner=RRTConnect; simplify=reduce; resolution=0.01"
+        }
+      ],
+      "oracle": {
+        "code": null,
+        "command": {
+          "collision_free": true,
+          "constraint_satisfied": null,
+          "goal_reached": true,
+          "violations": [],
+          "within_limits": true
+        },
+        "path": {
+          "collision_free": true,
+          "constraint_satisfied": null,
+          "goal_reached": true,
+          "violations": [],
+          "within_limits": true
+        },
+        "trajectory": null
+      },
+      "preparation": {
+        "code": null,
+        "failed_checks": [],
+        "geometry_preserved": true,
+        "prepared": true,
+        "request_matches": true,
+        "source_matches_result": true
+      },
+      "problem": "eval-allowed-contact",
+      "problem_error": null,
+      "result_contract": {
+        "code": null,
+        "wire_code": null
+      },
+      "seed": 0,
+      "split": "evaluation",
+      "status": "succeeded",
+      "supported": true,
+      "verdict": "correct_success"
+    },
+    {
+      "adapter_validation": [
+        {
+          "guarantee": "discrete",
+          "policy": "joint_max_subdivision",
+          "subject": "path",
+          "valid": true,
+          "validator": "ssompl-0.1.0"
+        }
+      ],
+      "budget_sensitive": false,
+      "capability_code": null,
+      "category": "allowed_contact",
+      "code": null,
+      "corpus_mismatch": [],
+      "expected": "feasible",
+      "identities": {
+        "request": "a63dd6d287701aa2e64176886848b5369b590e4340ce7c9de7e16987e66b2276",
+        "snapshot": "b75581e21097c2db349045be6d8aecd9d28763db5f35debc598a0f4fc0a1306d",
+        "world": "82e68341b4efb30f2f8c599319b963b12d2495630d66646e212369e5e4b42cce:40ca4ca188040d3bb37cb114fc8e7137f1f35523c0d22fa00c4e2831bb25d66c"
+      },
+      "options": [
+        {
+          "code": "ompl.options",
+          "message": "planner=RRTConnect; simplify=reduce; resolution=0.01"
+        }
+      ],
+      "oracle": {
+        "code": null,
+        "command": {
+          "collision_free": true,
+          "constraint_satisfied": null,
+          "goal_reached": true,
+          "violations": [],
+          "within_limits": true
+        },
+        "path": {
+          "collision_free": true,
+          "constraint_satisfied": null,
+          "goal_reached": true,
+          "violations": [],
+          "within_limits": true
+        },
+        "trajectory": null
+      },
+      "preparation": {
+        "code": null,
+        "failed_checks": [],
+        "geometry_preserved": true,
+        "prepared": true,
+        "request_matches": true,
+        "source_matches_result": true
+      },
+      "problem": "eval-allowed-contact",
+      "problem_error": null,
+      "result_contract": {
+        "code": null,
+        "wire_code": null
+      },
+      "seed": 1,
+      "split": "evaluation",
+      "status": "succeeded",
+      "supported": true,
+      "verdict": "correct_success"
+    },
+    {
+      "adapter_validation": [
+        {
+          "guarantee": "discrete",
+          "policy": "joint_max_subdivision",
+          "subject": "path",
+          "valid": true,
+          "validator": "ssompl-0.1.0"
+        }
+      ],
+      "budget_sensitive": false,
+      "capability_code": null,
+      "category": "allowed_contact",
+      "code": null,
+      "corpus_mismatch": [],
+      "expected": "feasible",
+      "identities": {
+        "request": "3abdc70161c1230887597930d26321389e3eeb81f1a97cd2ff2ab9a0a0e53b50",
+        "snapshot": "b75581e21097c2db349045be6d8aecd9d28763db5f35debc598a0f4fc0a1306d",
+        "world": "82e68341b4efb30f2f8c599319b963b12d2495630d66646e212369e5e4b42cce:40ca4ca188040d3bb37cb114fc8e7137f1f35523c0d22fa00c4e2831bb25d66c"
+      },
+      "options": [
+        {
+          "code": "ompl.options",
+          "message": "planner=RRTConnect; simplify=reduce; resolution=0.01"
+        }
+      ],
+      "oracle": {
+        "code": null,
+        "command": {
+          "collision_free": true,
+          "constraint_satisfied": null,
+          "goal_reached": true,
+          "violations": [],
+          "within_limits": true
+        },
+        "path": {
+          "collision_free": true,
+          "constraint_satisfied": null,
+          "goal_reached": true,
+          "violations": [],
+          "within_limits": true
+        },
+        "trajectory": null
+      },
+      "preparation": {
+        "code": null,
+        "failed_checks": [],
+        "geometry_preserved": true,
+        "prepared": true,
+        "request_matches": true,
+        "source_matches_result": true
+      },
+      "problem": "eval-allowed-contact",
+      "problem_error": null,
+      "result_contract": {
+        "code": null,
+        "wire_code": null
+      },
+      "seed": 2,
+      "split": "evaluation",
+      "status": "succeeded",
+      "supported": true,
+      "verdict": "correct_success"
+    },
+    {
+      "adapter_validation": [
+        {
+          "guarantee": "discrete",
+          "policy": "joint_max_subdivision",
+          "subject": "path",
+          "valid": true,
+          "validator": "ssompl-0.1.0"
+        }
+      ],
+      "budget_sensitive": false,
+      "capability_code": null,
+      "category": "allowed_contact",
+      "code": null,
+      "corpus_mismatch": [],
+      "expected": "feasible",
+      "identities": {
+        "request": "3bafb04bba8fd8d6eb79f3932b749855892cb9223abc584194ccacff8b4a5907",
+        "snapshot": "b75581e21097c2db349045be6d8aecd9d28763db5f35debc598a0f4fc0a1306d",
+        "world": "82e68341b4efb30f2f8c599319b963b12d2495630d66646e212369e5e4b42cce:40ca4ca188040d3bb37cb114fc8e7137f1f35523c0d22fa00c4e2831bb25d66c"
+      },
+      "options": [
+        {
+          "code": "ompl.options",
+          "message": "planner=RRTConnect; simplify=reduce; resolution=0.01"
+        }
+      ],
+      "oracle": {
+        "code": null,
+        "command": {
+          "collision_free": true,
+          "constraint_satisfied": null,
+          "goal_reached": true,
+          "violations": [],
+          "within_limits": true
+        },
+        "path": {
+          "collision_free": true,
+          "constraint_satisfied": null,
+          "goal_reached": true,
+          "violations": [],
+          "within_limits": true
+        },
+        "trajectory": null
+      },
+      "preparation": {
+        "code": null,
+        "failed_checks": [],
+        "geometry_preserved": true,
+        "prepared": true,
+        "request_matches": true,
+        "source_matches_result": true
+      },
+      "problem": "eval-allowed-contact",
+      "problem_error": null,
+      "result_contract": {
+        "code": null,
+        "wire_code": null
+      },
+      "seed": 3,
+      "split": "evaluation",
+      "status": "succeeded",
+      "supported": true,
+      "verdict": "correct_success"
+    },
+    {
+      "adapter_validation": [
+        {
+          "guarantee": "discrete",
+          "policy": "joint_max_subdivision",
+          "subject": "path",
+          "valid": true,
+          "validator": "ssompl-0.1.0"
+        }
+      ],
+      "budget_sensitive": false,
+      "capability_code": null,
+      "category": "allowed_contact",
+      "code": null,
+      "corpus_mismatch": [],
+      "expected": "feasible",
+      "identities": {
+        "request": "72d26dffbbe89708fc7794a76cfa254c2234172108683ac259489e1e2aef5c96",
+        "snapshot": "b75581e21097c2db349045be6d8aecd9d28763db5f35debc598a0f4fc0a1306d",
+        "world": "82e68341b4efb30f2f8c599319b963b12d2495630d66646e212369e5e4b42cce:40ca4ca188040d3bb37cb114fc8e7137f1f35523c0d22fa00c4e2831bb25d66c"
+      },
+      "options": [
+        {
+          "code": "ompl.options",
+          "message": "planner=RRTConnect; simplify=reduce; resolution=0.01"
+        }
+      ],
+      "oracle": {
+        "code": null,
+        "command": {
+          "collision_free": true,
+          "constraint_satisfied": null,
+          "goal_reached": true,
+          "violations": [],
+          "within_limits": true
+        },
+        "path": {
+          "collision_free": true,
+          "constraint_satisfied": null,
+          "goal_reached": true,
+          "violations": [],
+          "within_limits": true
+        },
+        "trajectory": null
+      },
+      "preparation": {
+        "code": null,
+        "failed_checks": [],
+        "geometry_preserved": true,
+        "prepared": true,
+        "request_matches": true,
+        "source_matches_result": true
+      },
+      "problem": "eval-allowed-contact",
+      "problem_error": null,
+      "result_contract": {
+        "code": null,
+        "wire_code": null
+      },
+      "seed": 4,
+      "split": "evaluation",
+      "status": "succeeded",
+      "supported": true,
+      "verdict": "correct_success"
+    },
+    {
+      "adapter_validation": [
+        {
+          "guarantee": "discrete",
+          "policy": "joint_max_subdivision",
+          "subject": "path",
+          "valid": true,
+          "validator": "ssompl-0.1.0"
+        }
+      ],
+      "budget_sensitive": false,
+      "capability_code": null,
+      "category": "free_space",
+      "code": null,
+      "corpus_mismatch": [],
+      "expected": "feasible",
+      "identities": {
+        "request": "c9429fb45a9646b3f0e8559cabda15c1186a0fc3747ba8bdee8767d8d6d04096",
+        "snapshot": "cf7699330b7ac0c225d30612b9b1489a972f13b2b062448fc27a2caa472cb1f0",
+        "world": "82e68341b4efb30f2f8c599319b963b12d2495630d66646e212369e5e4b42cce:40ca4ca188040d3bb37cb114fc8e7137f1f35523c0d22fa00c4e2831bb25d66c"
+      },
+      "options": [
+        {
+          "code": "ompl.options",
+          "message": "planner=RRTConnect; simplify=reduce; resolution=0.01"
+        }
+      ],
+      "oracle": {
+        "code": null,
+        "command": {
+          "collision_free": true,
+          "constraint_satisfied": null,
+          "goal_reached": true,
+          "violations": [],
+          "within_limits": true
+        },
+        "path": {
+          "collision_free": true,
+          "constraint_satisfied": null,
+          "goal_reached": true,
+          "violations": [],
+          "within_limits": true
+        },
+        "trajectory": null
+      },
+      "preparation": {
+        "code": null,
+        "failed_checks": [],
+        "geometry_preserved": true,
+        "prepared": true,
+        "request_matches": true,
+        "source_matches_result": true
+      },
+      "problem": "eval-free-space",
+      "problem_error": null,
+      "result_contract": {
+        "code": null,
+        "wire_code": null
+      },
+      "seed": 0,
+      "split": "evaluation",
+      "status": "succeeded",
+      "supported": true,
+      "verdict": "correct_success"
+    },
+    {
+      "adapter_validation": [
+        {
+          "guarantee": "discrete",
+          "policy": "joint_max_subdivision",
+          "subject": "path",
+          "valid": true,
+          "validator": "ssompl-0.1.0"
+        }
+      ],
+      "budget_sensitive": false,
+      "capability_code": null,
+      "category": "free_space",
+      "code": null,
+      "corpus_mismatch": [],
+      "expected": "feasible",
+      "identities": {
+        "request": "c2321c66bad39e8cf3af1268a49d3ffcb55d4abdf7c5b2eb4f1c8d4bb4a3844f",
+        "snapshot": "cf7699330b7ac0c225d30612b9b1489a972f13b2b062448fc27a2caa472cb1f0",
+        "world": "82e68341b4efb30f2f8c599319b963b12d2495630d66646e212369e5e4b42cce:40ca4ca188040d3bb37cb114fc8e7137f1f35523c0d22fa00c4e2831bb25d66c"
+      },
+      "options": [
+        {
+          "code": "ompl.options",
+          "message": "planner=RRTConnect; simplify=reduce; resolution=0.01"
+        }
+      ],
+      "oracle": {
+        "code": null,
+        "command": {
+          "collision_free": true,
+          "constraint_satisfied": null,
+          "goal_reached": true,
+          "violations": [],
+          "within_limits": true
+        },
+        "path": {
+          "collision_free": true,
+          "constraint_satisfied": null,
+          "goal_reached": true,
+          "violations": [],
+          "within_limits": true
+        },
+        "trajectory": null
+      },
+      "preparation": {
+        "code": null,
+        "failed_checks": [],
+        "geometry_preserved": true,
+        "prepared": true,
+        "request_matches": true,
+        "source_matches_result": true
+      },
+      "problem": "eval-free-space",
+      "problem_error": null,
+      "result_contract": {
+        "code": null,
+        "wire_code": null
+      },
+      "seed": 1,
+      "split": "evaluation",
+      "status": "succeeded",
+      "supported": true,
+      "verdict": "correct_success"
+    },
+    {
+      "adapter_validation": [
+        {
+          "guarantee": "discrete",
+          "policy": "joint_max_subdivision",
+          "subject": "path",
+          "valid": true,
+          "validator": "ssompl-0.1.0"
+        }
+      ],
+      "budget_sensitive": false,
+      "capability_code": null,
+      "category": "free_space",
+      "code": null,
+      "corpus_mismatch": [],
+      "expected": "feasible",
+      "identities": {
+        "request": "fe77e4ae505699e1265b7ac52c939b7370c112c064497bb16aea0ac8e3f2c4e2",
+        "snapshot": "cf7699330b7ac0c225d30612b9b1489a972f13b2b062448fc27a2caa472cb1f0",
+        "world": "82e68341b4efb30f2f8c599319b963b12d2495630d66646e212369e5e4b42cce:40ca4ca188040d3bb37cb114fc8e7137f1f35523c0d22fa00c4e2831bb25d66c"
+      },
+      "options": [
+        {
+          "code": "ompl.options",
+          "message": "planner=RRTConnect; simplify=reduce; resolution=0.01"
+        }
+      ],
+      "oracle": {
+        "code": null,
+        "command": {
+          "collision_free": true,
+          "constraint_satisfied": null,
+          "goal_reached": true,
+          "violations": [],
+          "within_limits": true
+        },
+        "path": {
+          "collision_free": true,
+          "constraint_satisfied": null,
+          "goal_reached": true,
+          "violations": [],
+          "within_limits": true
+        },
+        "trajectory": null
+      },
+      "preparation": {
+        "code": null,
+        "failed_checks": [],
+        "geometry_preserved": true,
+        "prepared": true,
+        "request_matches": true,
+        "source_matches_result": true
+      },
+      "problem": "eval-free-space",
+      "problem_error": null,
+      "result_contract": {
+        "code": null,
+        "wire_code": null
+      },
+      "seed": 2,
+      "split": "evaluation",
+      "status": "succeeded",
+      "supported": true,
+      "verdict": "correct_success"
+    },
+    {
+      "adapter_validation": [
+        {
+          "guarantee": "discrete",
+          "policy": "joint_max_subdivision",
+          "subject": "path",
+          "valid": true,
+          "validator": "ssompl-0.1.0"
+        }
+      ],
+      "budget_sensitive": false,
+      "capability_code": null,
+      "category": "free_space",
+      "code": null,
+      "corpus_mismatch": [],
+      "expected": "feasible",
+      "identities": {
+        "request": "e0e484e2cd27cd0360bd613ce98f38e514cca3f8961222885ad9db5c7ed816ae",
+        "snapshot": "cf7699330b7ac0c225d30612b9b1489a972f13b2b062448fc27a2caa472cb1f0",
+        "world": "82e68341b4efb30f2f8c599319b963b12d2495630d66646e212369e5e4b42cce:40ca4ca188040d3bb37cb114fc8e7137f1f35523c0d22fa00c4e2831bb25d66c"
+      },
+      "options": [
+        {
+          "code": "ompl.options",
+          "message": "planner=RRTConnect; simplify=reduce; resolution=0.01"
+        }
+      ],
+      "oracle": {
+        "code": null,
+        "command": {
+          "collision_free": true,
+          "constraint_satisfied": null,
+          "goal_reached": true,
+          "violations": [],
+          "within_limits": true
+        },
+        "path": {
+          "collision_free": true,
+          "constraint_satisfied": null,
+          "goal_reached": true,
+          "violations": [],
+          "within_limits": true
+        },
+        "trajectory": null
+      },
+      "preparation": {
+        "code": null,
+        "failed_checks": [],
+        "geometry_preserved": true,
+        "prepared": true,
+        "request_matches": true,
+        "source_matches_result": true
+      },
+      "problem": "eval-free-space",
+      "problem_error": null,
+      "result_contract": {
+        "code": null,
+        "wire_code": null
+      },
+      "seed": 3,
+      "split": "evaluation",
+      "status": "succeeded",
+      "supported": true,
+      "verdict": "correct_success"
+    },
+    {
+      "adapter_validation": [
+        {
+          "guarantee": "discrete",
+          "policy": "joint_max_subdivision",
+          "subject": "path",
+          "valid": true,
+          "validator": "ssompl-0.1.0"
+        }
+      ],
+      "budget_sensitive": false,
+      "capability_code": null,
+      "category": "free_space",
+      "code": null,
+      "corpus_mismatch": [],
+      "expected": "feasible",
+      "identities": {
+        "request": "0b02e19f7b951e550fa91aed5b887f169afb0ae56222d0040ce073848a36a94d",
+        "snapshot": "cf7699330b7ac0c225d30612b9b1489a972f13b2b062448fc27a2caa472cb1f0",
+        "world": "82e68341b4efb30f2f8c599319b963b12d2495630d66646e212369e5e4b42cce:40ca4ca188040d3bb37cb114fc8e7137f1f35523c0d22fa00c4e2831bb25d66c"
+      },
+      "options": [
+        {
+          "code": "ompl.options",
+          "message": "planner=RRTConnect; simplify=reduce; resolution=0.01"
+        }
+      ],
+      "oracle": {
+        "code": null,
+        "command": {
+          "collision_free": true,
+          "constraint_satisfied": null,
+          "goal_reached": true,
+          "violations": [],
+          "within_limits": true
+        },
+        "path": {
+          "collision_free": true,
+          "constraint_satisfied": null,
+          "goal_reached": true,
+          "violations": [],
+          "within_limits": true
+        },
+        "trajectory": null
+      },
+      "preparation": {
+        "code": null,
+        "failed_checks": [],
+        "geometry_preserved": true,
+        "prepared": true,
+        "request_matches": true,
+        "source_matches_result": true
+      },
+      "problem": "eval-free-space",
+      "problem_error": null,
+      "result_contract": {
+        "code": null,
+        "wire_code": null
+      },
+      "seed": 4,
+      "split": "evaluation",
+      "status": "succeeded",
+      "supported": true,
+      "verdict": "correct_success"
+    },
+    {
+      "adapter_validation": [
+        {
+          "guarantee": "discrete",
+          "policy": "joint_max_subdivision",
+          "subject": "path",
+          "valid": true,
+          "validator": "ssompl-0.1.0"
+        }
+      ],
+      "budget_sensitive": false,
+      "capability_code": null,
+      "category": "clutter",
+      "code": null,
+      "corpus_mismatch": [],
+      "expected": "feasible",
+      "identities": {
+        "request": "e93cddcad7227b9e796bcfd75ddac982107c086a96dcd996d5b4e9f6e405f77a",
+        "snapshot": "c626ac48fb32f50b5fe0ea17560953701d575cee46676c32c027bfc765bac67b",
+        "world": "d73cfbe362591f7077afecc055601a22ba387a9a686de88bf68b9c11c1217239:ed197bd221380e0b40d5cb590a5d3e20dd7a02ae7bef96277545aa9a38c62624"
+      },
+      "options": [
+        {
+          "code": "ompl.options",
+          "message": "planner=RRTConnect; simplify=reduce; resolution=0.01"
+        }
+      ],
+      "oracle": {
+        "code": null,
+        "command": {
+          "collision_free": true,
+          "constraint_satisfied": null,
+          "goal_reached": true,
+          "violations": [],
+          "within_limits": true
+        },
+        "path": {
+          "collision_free": true,
+          "constraint_satisfied": null,
+          "goal_reached": true,
+          "violations": [],
+          "within_limits": true
+        },
+        "trajectory": null
+      },
+      "preparation": {
+        "code": null,
+        "failed_checks": [],
+        "geometry_preserved": false,
+        "prepared": true,
+        "request_matches": true,
+        "source_matches_result": true
+      },
+      "problem": "eval-geodude-clutter",
+      "problem_error": null,
+      "result_contract": {
+        "code": null,
+        "wire_code": null
+      },
+      "seed": 0,
+      "split": "evaluation",
+      "status": "succeeded",
+      "supported": true,
+      "verdict": "correct_success"
+    },
+    {
+      "adapter_validation": [
+        {
+          "guarantee": "discrete",
+          "policy": "joint_max_subdivision",
+          "subject": "path",
+          "valid": true,
+          "validator": "ssompl-0.1.0"
+        }
+      ],
+      "budget_sensitive": false,
+      "capability_code": null,
+      "category": "clutter",
+      "code": null,
+      "corpus_mismatch": [],
+      "expected": "feasible",
+      "identities": {
+        "request": "4ced1d4a0d1cba1a6addd827ec8d41438b7074a75fb7de54f374a67ae6d8ff1c",
+        "snapshot": "c626ac48fb32f50b5fe0ea17560953701d575cee46676c32c027bfc765bac67b",
+        "world": "d73cfbe362591f7077afecc055601a22ba387a9a686de88bf68b9c11c1217239:ed197bd221380e0b40d5cb590a5d3e20dd7a02ae7bef96277545aa9a38c62624"
+      },
+      "options": [
+        {
+          "code": "ompl.options",
+          "message": "planner=RRTConnect; simplify=reduce; resolution=0.01"
+        }
+      ],
+      "oracle": {
+        "code": null,
+        "command": {
+          "collision_free": true,
+          "constraint_satisfied": null,
+          "goal_reached": true,
+          "violations": [],
+          "within_limits": true
+        },
+        "path": {
+          "collision_free": true,
+          "constraint_satisfied": null,
+          "goal_reached": true,
+          "violations": [],
+          "within_limits": true
+        },
+        "trajectory": null
+      },
+      "preparation": {
+        "code": null,
+        "failed_checks": [],
+        "geometry_preserved": false,
+        "prepared": true,
+        "request_matches": true,
+        "source_matches_result": true
+      },
+      "problem": "eval-geodude-clutter",
+      "problem_error": null,
+      "result_contract": {
+        "code": null,
+        "wire_code": null
+      },
+      "seed": 1,
+      "split": "evaluation",
+      "status": "succeeded",
+      "supported": true,
+      "verdict": "correct_success"
+    },
+    {
+      "adapter_validation": [
+        {
+          "guarantee": "discrete",
+          "policy": "joint_max_subdivision",
+          "subject": "path",
+          "valid": true,
+          "validator": "ssompl-0.1.0"
+        }
+      ],
+      "budget_sensitive": false,
+      "capability_code": null,
+      "category": "clutter",
+      "code": null,
+      "corpus_mismatch": [],
+      "expected": "feasible",
+      "identities": {
+        "request": "7681fd3e154ef19f6e491cc2b29be5e4ac3d482ed76581f71cc1056b3ba7289d",
+        "snapshot": "c626ac48fb32f50b5fe0ea17560953701d575cee46676c32c027bfc765bac67b",
+        "world": "d73cfbe362591f7077afecc055601a22ba387a9a686de88bf68b9c11c1217239:ed197bd221380e0b40d5cb590a5d3e20dd7a02ae7bef96277545aa9a38c62624"
+      },
+      "options": [
+        {
+          "code": "ompl.options",
+          "message": "planner=RRTConnect; simplify=reduce; resolution=0.01"
+        }
+      ],
+      "oracle": {
+        "code": null,
+        "command": {
+          "collision_free": true,
+          "constraint_satisfied": null,
+          "goal_reached": true,
+          "violations": [],
+          "within_limits": true
+        },
+        "path": {
+          "collision_free": true,
+          "constraint_satisfied": null,
+          "goal_reached": true,
+          "violations": [],
+          "within_limits": true
+        },
+        "trajectory": null
+      },
+      "preparation": {
+        "code": null,
+        "failed_checks": [],
+        "geometry_preserved": false,
+        "prepared": true,
+        "request_matches": true,
+        "source_matches_result": true
+      },
+      "problem": "eval-geodude-clutter",
+      "problem_error": null,
+      "result_contract": {
+        "code": null,
+        "wire_code": null
+      },
+      "seed": 2,
+      "split": "evaluation",
+      "status": "succeeded",
+      "supported": true,
+      "verdict": "correct_success"
+    },
+    {
+      "adapter_validation": [
+        {
+          "guarantee": "discrete",
+          "policy": "joint_max_subdivision",
+          "subject": "path",
+          "valid": true,
+          "validator": "ssompl-0.1.0"
+        }
+      ],
+      "budget_sensitive": false,
+      "capability_code": null,
+      "category": "clutter",
+      "code": null,
+      "corpus_mismatch": [],
+      "expected": "feasible",
+      "identities": {
+        "request": "0b061e29c67d52bcc417a393c340825c26a74ac0d6850bd22a8f55a56117131a",
+        "snapshot": "c626ac48fb32f50b5fe0ea17560953701d575cee46676c32c027bfc765bac67b",
+        "world": "d73cfbe362591f7077afecc055601a22ba387a9a686de88bf68b9c11c1217239:ed197bd221380e0b40d5cb590a5d3e20dd7a02ae7bef96277545aa9a38c62624"
+      },
+      "options": [
+        {
+          "code": "ompl.options",
+          "message": "planner=RRTConnect; simplify=reduce; resolution=0.01"
+        }
+      ],
+      "oracle": {
+        "code": null,
+        "command": {
+          "collision_free": true,
+          "constraint_satisfied": null,
+          "goal_reached": true,
+          "violations": [],
+          "within_limits": true
+        },
+        "path": {
+          "collision_free": true,
+          "constraint_satisfied": null,
+          "goal_reached": true,
+          "violations": [],
+          "within_limits": true
+        },
+        "trajectory": null
+      },
+      "preparation": {
+        "code": null,
+        "failed_checks": [],
+        "geometry_preserved": false,
+        "prepared": true,
+        "request_matches": true,
+        "source_matches_result": true
+      },
+      "problem": "eval-geodude-clutter",
+      "problem_error": null,
+      "result_contract": {
+        "code": null,
+        "wire_code": null
+      },
+      "seed": 3,
+      "split": "evaluation",
+      "status": "succeeded",
+      "supported": true,
+      "verdict": "correct_success"
+    },
+    {
+      "adapter_validation": [
+        {
+          "guarantee": "discrete",
+          "policy": "joint_max_subdivision",
+          "subject": "path",
+          "valid": true,
+          "validator": "ssompl-0.1.0"
+        }
+      ],
+      "budget_sensitive": false,
+      "capability_code": null,
+      "category": "clutter",
+      "code": null,
+      "corpus_mismatch": [],
+      "expected": "feasible",
+      "identities": {
+        "request": "9407334152a365e4684a660a8546fe08b14e09e38e65ac5e393c11196d50115f",
+        "snapshot": "c626ac48fb32f50b5fe0ea17560953701d575cee46676c32c027bfc765bac67b",
+        "world": "d73cfbe362591f7077afecc055601a22ba387a9a686de88bf68b9c11c1217239:ed197bd221380e0b40d5cb590a5d3e20dd7a02ae7bef96277545aa9a38c62624"
+      },
+      "options": [
+        {
+          "code": "ompl.options",
+          "message": "planner=RRTConnect; simplify=reduce; resolution=0.01"
+        }
+      ],
+      "oracle": {
+        "code": null,
+        "command": {
+          "collision_free": true,
+          "constraint_satisfied": null,
+          "goal_reached": true,
+          "violations": [],
+          "within_limits": true
+        },
+        "path": {
+          "collision_free": true,
+          "constraint_satisfied": null,
+          "goal_reached": true,
+          "violations": [],
+          "within_limits": true
+        },
+        "trajectory": null
+      },
+      "preparation": {
+        "code": null,
+        "failed_checks": [],
+        "geometry_preserved": false,
+        "prepared": true,
+        "request_matches": true,
+        "source_matches_result": true
+      },
+      "problem": "eval-geodude-clutter",
+      "problem_error": null,
+      "result_contract": {
+        "code": null,
+        "wire_code": null
+      },
+      "seed": 4,
+      "split": "evaluation",
+      "status": "succeeded",
+      "supported": true,
+      "verdict": "correct_success"
+    },
+    {
+      "adapter_validation": [
+        {
+          "guarantee": "discrete",
+          "policy": "joint_max_subdivision",
+          "subject": "path",
+          "valid": true,
+          "validator": "ssompl-0.1.0"
+        }
+      ],
+      "budget_sensitive": false,
+      "capability_code": null,
+      "category": "held_object",
+      "code": null,
+      "corpus_mismatch": [],
+      "expected": "feasible",
+      "identities": {
+        "request": "31ea12e31c9ed9366bbb5fb572c6c401c12d5fddc94950223f02045776b9b68a",
+        "snapshot": "8d14675a2865a3190ed9c1687f8a43a1850497224eb90891da40756a9a8b2720",
+        "world": "d73cfbe362591f7077afecc055601a22ba387a9a686de88bf68b9c11c1217239:ed197bd221380e0b40d5cb590a5d3e20dd7a02ae7bef96277545aa9a38c62624"
+      },
+      "options": [
+        {
+          "code": "ompl.options",
+          "message": "planner=RRTConnect; simplify=reduce; resolution=0.01"
+        }
+      ],
+      "oracle": {
+        "code": null,
+        "command": {
+          "collision_free": true,
+          "constraint_satisfied": null,
+          "goal_reached": true,
+          "violations": [],
+          "within_limits": true
+        },
+        "path": {
+          "collision_free": true,
+          "constraint_satisfied": null,
+          "goal_reached": true,
+          "violations": [],
+          "within_limits": true
+        },
+        "trajectory": null
+      },
+      "preparation": {
+        "code": null,
+        "failed_checks": [],
+        "geometry_preserved": false,
+        "prepared": true,
+        "request_matches": true,
+        "source_matches_result": true
+      },
+      "problem": "eval-geodude-held-object",
+      "problem_error": null,
+      "result_contract": {
+        "code": null,
+        "wire_code": null
+      },
+      "seed": 0,
+      "split": "evaluation",
+      "status": "succeeded",
+      "supported": true,
+      "verdict": "correct_success"
+    },
+    {
+      "adapter_validation": [
+        {
+          "guarantee": "discrete",
+          "policy": "joint_max_subdivision",
+          "subject": "path",
+          "valid": true,
+          "validator": "ssompl-0.1.0"
+        }
+      ],
+      "budget_sensitive": false,
+      "capability_code": null,
+      "category": "held_object",
+      "code": null,
+      "corpus_mismatch": [],
+      "expected": "feasible",
+      "identities": {
+        "request": "c3b3e47ef9c424a7c6c8bedfb396bf7858d13855b34e23b52116a49f7ab4186f",
+        "snapshot": "8d14675a2865a3190ed9c1687f8a43a1850497224eb90891da40756a9a8b2720",
+        "world": "d73cfbe362591f7077afecc055601a22ba387a9a686de88bf68b9c11c1217239:ed197bd221380e0b40d5cb590a5d3e20dd7a02ae7bef96277545aa9a38c62624"
+      },
+      "options": [
+        {
+          "code": "ompl.options",
+          "message": "planner=RRTConnect; simplify=reduce; resolution=0.01"
+        }
+      ],
+      "oracle": {
+        "code": null,
+        "command": {
+          "collision_free": true,
+          "constraint_satisfied": null,
+          "goal_reached": true,
+          "violations": [],
+          "within_limits": true
+        },
+        "path": {
+          "collision_free": true,
+          "constraint_satisfied": null,
+          "goal_reached": true,
+          "violations": [],
+          "within_limits": true
+        },
+        "trajectory": null
+      },
+      "preparation": {
+        "code": null,
+        "failed_checks": [],
+        "geometry_preserved": false,
+        "prepared": true,
+        "request_matches": true,
+        "source_matches_result": true
+      },
+      "problem": "eval-geodude-held-object",
+      "problem_error": null,
+      "result_contract": {
+        "code": null,
+        "wire_code": null
+      },
+      "seed": 1,
+      "split": "evaluation",
+      "status": "succeeded",
+      "supported": true,
+      "verdict": "correct_success"
+    },
+    {
+      "adapter_validation": [
+        {
+          "guarantee": "discrete",
+          "policy": "joint_max_subdivision",
+          "subject": "path",
+          "valid": true,
+          "validator": "ssompl-0.1.0"
+        }
+      ],
+      "budget_sensitive": false,
+      "capability_code": null,
+      "category": "held_object",
+      "code": null,
+      "corpus_mismatch": [],
+      "expected": "feasible",
+      "identities": {
+        "request": "3b05f43fb7cd46cc2d964d3e96020842b7703e1df6411db0f91bbd0b0c79732e",
+        "snapshot": "8d14675a2865a3190ed9c1687f8a43a1850497224eb90891da40756a9a8b2720",
+        "world": "d73cfbe362591f7077afecc055601a22ba387a9a686de88bf68b9c11c1217239:ed197bd221380e0b40d5cb590a5d3e20dd7a02ae7bef96277545aa9a38c62624"
+      },
+      "options": [
+        {
+          "code": "ompl.options",
+          "message": "planner=RRTConnect; simplify=reduce; resolution=0.01"
+        }
+      ],
+      "oracle": {
+        "code": null,
+        "command": {
+          "collision_free": true,
+          "constraint_satisfied": null,
+          "goal_reached": true,
+          "violations": [],
+          "within_limits": true
+        },
+        "path": {
+          "collision_free": true,
+          "constraint_satisfied": null,
+          "goal_reached": true,
+          "violations": [],
+          "within_limits": true
+        },
+        "trajectory": null
+      },
+      "preparation": {
+        "code": null,
+        "failed_checks": [],
+        "geometry_preserved": false,
+        "prepared": true,
+        "request_matches": true,
+        "source_matches_result": true
+      },
+      "problem": "eval-geodude-held-object",
+      "problem_error": null,
+      "result_contract": {
+        "code": null,
+        "wire_code": null
+      },
+      "seed": 2,
+      "split": "evaluation",
+      "status": "succeeded",
+      "supported": true,
+      "verdict": "correct_success"
+    },
+    {
+      "adapter_validation": [
+        {
+          "guarantee": "discrete",
+          "policy": "joint_max_subdivision",
+          "subject": "path",
+          "valid": true,
+          "validator": "ssompl-0.1.0"
+        }
+      ],
+      "budget_sensitive": false,
+      "capability_code": null,
+      "category": "held_object",
+      "code": null,
+      "corpus_mismatch": [],
+      "expected": "feasible",
+      "identities": {
+        "request": "5cb7796bd881e7136cf776d6ba706d7ab076c4207086fc7c594363e49693aa34",
+        "snapshot": "8d14675a2865a3190ed9c1687f8a43a1850497224eb90891da40756a9a8b2720",
+        "world": "d73cfbe362591f7077afecc055601a22ba387a9a686de88bf68b9c11c1217239:ed197bd221380e0b40d5cb590a5d3e20dd7a02ae7bef96277545aa9a38c62624"
+      },
+      "options": [
+        {
+          "code": "ompl.options",
+          "message": "planner=RRTConnect; simplify=reduce; resolution=0.01"
+        }
+      ],
+      "oracle": {
+        "code": null,
+        "command": {
+          "collision_free": true,
+          "constraint_satisfied": null,
+          "goal_reached": true,
+          "violations": [],
+          "within_limits": true
+        },
+        "path": {
+          "collision_free": true,
+          "constraint_satisfied": null,
+          "goal_reached": true,
+          "violations": [],
+          "within_limits": true
+        },
+        "trajectory": null
+      },
+      "preparation": {
+        "code": null,
+        "failed_checks": [],
+        "geometry_preserved": false,
+        "prepared": true,
+        "request_matches": true,
+        "source_matches_result": true
+      },
+      "problem": "eval-geodude-held-object",
+      "problem_error": null,
+      "result_contract": {
+        "code": null,
+        "wire_code": null
+      },
+      "seed": 3,
+      "split": "evaluation",
+      "status": "succeeded",
+      "supported": true,
+      "verdict": "correct_success"
+    },
+    {
+      "adapter_validation": [
+        {
+          "guarantee": "discrete",
+          "policy": "joint_max_subdivision",
+          "subject": "path",
+          "valid": true,
+          "validator": "ssompl-0.1.0"
+        }
+      ],
+      "budget_sensitive": false,
+      "capability_code": null,
+      "category": "held_object",
+      "code": null,
+      "corpus_mismatch": [],
+      "expected": "feasible",
+      "identities": {
+        "request": "302a0e477a4fb1c566f37a8dc26689f463ace5a09bb371910a5e2a8a5a2825bc",
+        "snapshot": "8d14675a2865a3190ed9c1687f8a43a1850497224eb90891da40756a9a8b2720",
+        "world": "d73cfbe362591f7077afecc055601a22ba387a9a686de88bf68b9c11c1217239:ed197bd221380e0b40d5cb590a5d3e20dd7a02ae7bef96277545aa9a38c62624"
+      },
+      "options": [
+        {
+          "code": "ompl.options",
+          "message": "planner=RRTConnect; simplify=reduce; resolution=0.01"
+        }
+      ],
+      "oracle": {
+        "code": null,
+        "command": {
+          "collision_free": true,
+          "constraint_satisfied": null,
+          "goal_reached": true,
+          "violations": [],
+          "within_limits": true
+        },
+        "path": {
+          "collision_free": true,
+          "constraint_satisfied": null,
+          "goal_reached": true,
+          "violations": [],
+          "within_limits": true
+        },
+        "trajectory": null
+      },
+      "preparation": {
+        "code": null,
+        "failed_checks": [],
+        "geometry_preserved": false,
+        "prepared": true,
+        "request_matches": true,
+        "source_matches_result": true
+      },
+      "problem": "eval-geodude-held-object",
+      "problem_error": null,
+      "result_contract": {
+        "code": null,
+        "wire_code": null
+      },
+      "seed": 4,
+      "split": "evaluation",
+      "status": "succeeded",
+      "supported": true,
+      "verdict": "correct_success"
+    },
+    {
+      "adapter_validation": [],
+      "budget_sensitive": false,
+      "capability_code": null,
+      "category": "infeasible",
+      "code": "goals_invalid",
+      "corpus_mismatch": [],
+      "expected": "infeasible",
+      "identities": {
+        "request": "dd51c1d612b8dd2b7eeab0ee7e20060f18970c7328a739112f1ca1f4a3ce88ea",
+        "snapshot": "c626ac48fb32f50b5fe0ea17560953701d575cee46676c32c027bfc765bac67b",
+        "world": "d73cfbe362591f7077afecc055601a22ba387a9a686de88bf68b9c11c1217239:ed197bd221380e0b40d5cb590a5d3e20dd7a02ae7bef96277545aa9a38c62624"
+      },
+      "options": [
+        {
+          "code": "ompl.options",
+          "message": "planner=RRTConnect; simplify=reduce; resolution=0.01"
+        }
+      ],
+      "oracle": {
+        "code": null,
+        "command": null,
+        "path": null,
+        "trajectory": null
+      },
+      "preparation": {
+        "code": null,
+        "failed_checks": [],
+        "geometry_preserved": null,
+        "prepared": null,
+        "request_matches": null,
+        "source_matches_result": null
+      },
+      "problem": "eval-geodude-infeasible",
+      "problem_error": null,
+      "result_contract": {
+        "code": null,
+        "wire_code": null
+      },
+      "seed": 0,
+      "split": "evaluation",
+      "status": "infeasible",
+      "supported": true,
+      "verdict": "correct_failure"
+    },
+    {
+      "adapter_validation": [],
+      "budget_sensitive": false,
+      "capability_code": null,
+      "category": "infeasible",
+      "code": "goals_invalid",
+      "corpus_mismatch": [],
+      "expected": "infeasible",
+      "identities": {
+        "request": "cd9581950552c1243493b76c09ed28b0269f915ddd80ed9ec38fca58741bd54e",
+        "snapshot": "c626ac48fb32f50b5fe0ea17560953701d575cee46676c32c027bfc765bac67b",
+        "world": "d73cfbe362591f7077afecc055601a22ba387a9a686de88bf68b9c11c1217239:ed197bd221380e0b40d5cb590a5d3e20dd7a02ae7bef96277545aa9a38c62624"
+      },
+      "options": [
+        {
+          "code": "ompl.options",
+          "message": "planner=RRTConnect; simplify=reduce; resolution=0.01"
+        }
+      ],
+      "oracle": {
+        "code": null,
+        "command": null,
+        "path": null,
+        "trajectory": null
+      },
+      "preparation": {
+        "code": null,
+        "failed_checks": [],
+        "geometry_preserved": null,
+        "prepared": null,
+        "request_matches": null,
+        "source_matches_result": null
+      },
+      "problem": "eval-geodude-infeasible",
+      "problem_error": null,
+      "result_contract": {
+        "code": null,
+        "wire_code": null
+      },
+      "seed": 1,
+      "split": "evaluation",
+      "status": "infeasible",
+      "supported": true,
+      "verdict": "correct_failure"
+    },
+    {
+      "adapter_validation": [],
+      "budget_sensitive": false,
+      "capability_code": null,
+      "category": "infeasible",
+      "code": "goals_invalid",
+      "corpus_mismatch": [],
+      "expected": "infeasible",
+      "identities": {
+        "request": "9ba705bdf575c9fd797e1e51ebab50c8cf692e1d6aea7823168a395550766498",
+        "snapshot": "c626ac48fb32f50b5fe0ea17560953701d575cee46676c32c027bfc765bac67b",
+        "world": "d73cfbe362591f7077afecc055601a22ba387a9a686de88bf68b9c11c1217239:ed197bd221380e0b40d5cb590a5d3e20dd7a02ae7bef96277545aa9a38c62624"
+      },
+      "options": [
+        {
+          "code": "ompl.options",
+          "message": "planner=RRTConnect; simplify=reduce; resolution=0.01"
+        }
+      ],
+      "oracle": {
+        "code": null,
+        "command": null,
+        "path": null,
+        "trajectory": null
+      },
+      "preparation": {
+        "code": null,
+        "failed_checks": [],
+        "geometry_preserved": null,
+        "prepared": null,
+        "request_matches": null,
+        "source_matches_result": null
+      },
+      "problem": "eval-geodude-infeasible",
+      "problem_error": null,
+      "result_contract": {
+        "code": null,
+        "wire_code": null
+      },
+      "seed": 2,
+      "split": "evaluation",
+      "status": "infeasible",
+      "supported": true,
+      "verdict": "correct_failure"
+    },
+    {
+      "adapter_validation": [],
+      "budget_sensitive": false,
+      "capability_code": null,
+      "category": "infeasible",
+      "code": "goals_invalid",
+      "corpus_mismatch": [],
+      "expected": "infeasible",
+      "identities": {
+        "request": "24b5aa363cf6604942a4d39f6be0c7da1de2a3353bb372674224646e4badcd11",
+        "snapshot": "c626ac48fb32f50b5fe0ea17560953701d575cee46676c32c027bfc765bac67b",
+        "world": "d73cfbe362591f7077afecc055601a22ba387a9a686de88bf68b9c11c1217239:ed197bd221380e0b40d5cb590a5d3e20dd7a02ae7bef96277545aa9a38c62624"
+      },
+      "options": [
+        {
+          "code": "ompl.options",
+          "message": "planner=RRTConnect; simplify=reduce; resolution=0.01"
+        }
+      ],
+      "oracle": {
+        "code": null,
+        "command": null,
+        "path": null,
+        "trajectory": null
+      },
+      "preparation": {
+        "code": null,
+        "failed_checks": [],
+        "geometry_preserved": null,
+        "prepared": null,
+        "request_matches": null,
+        "source_matches_result": null
+      },
+      "problem": "eval-geodude-infeasible",
+      "problem_error": null,
+      "result_contract": {
+        "code": null,
+        "wire_code": null
+      },
+      "seed": 3,
+      "split": "evaluation",
+      "status": "infeasible",
+      "supported": true,
+      "verdict": "correct_failure"
+    },
+    {
+      "adapter_validation": [],
+      "budget_sensitive": false,
+      "capability_code": null,
+      "category": "infeasible",
+      "code": "goals_invalid",
+      "corpus_mismatch": [],
+      "expected": "infeasible",
+      "identities": {
+        "request": "2baacbc15d3b8390e9c59dfb8c1c5a44a32d86808f3278cfbf115b308912f9e6",
+        "snapshot": "c626ac48fb32f50b5fe0ea17560953701d575cee46676c32c027bfc765bac67b",
+        "world": "d73cfbe362591f7077afecc055601a22ba387a9a686de88bf68b9c11c1217239:ed197bd221380e0b40d5cb590a5d3e20dd7a02ae7bef96277545aa9a38c62624"
+      },
+      "options": [
+        {
+          "code": "ompl.options",
+          "message": "planner=RRTConnect; simplify=reduce; resolution=0.01"
+        }
+      ],
+      "oracle": {
+        "code": null,
+        "command": null,
+        "path": null,
+        "trajectory": null
+      },
+      "preparation": {
+        "code": null,
+        "failed_checks": [],
+        "geometry_preserved": null,
+        "prepared": null,
+        "request_matches": null,
+        "source_matches_result": null
+      },
+      "problem": "eval-geodude-infeasible",
+      "problem_error": null,
+      "result_contract": {
+        "code": null,
+        "wire_code": null
+      },
+      "seed": 4,
+      "split": "evaluation",
+      "status": "infeasible",
+      "supported": true,
+      "verdict": "correct_failure"
+    }
+  ],
+  "schema": "ssrobot_planning_corpus.Report",
+  "schema_version": 2,
+  "split": "all",
+  "summary": {
+    "dev-allowed-contact": {
+      "correct_success": 5
+    },
+    "dev-clutter": {
+      "correct_success": 5
+    },
+    "dev-constrained-cartesian": {
+      "unsupported": 5
+    },
+    "dev-continuous-joint": {
+      "correct_success": 5
+    },
+    "dev-free-space": {
+      "correct_success": 5
+    },
+    "dev-held-object": {
+      "correct_success": 5
+    },
+    "dev-infeasible": {
+      "correct_failure": 5
+    },
+    "eval-ada-constrained-cartesian": {
+      "unsupported": 5
+    },
+    "eval-ada-continuous-joint": {
+      "correct_success": 5
+    },
+    "eval-allowed-contact": {
+      "correct_success": 5
+    },
+    "eval-free-space": {
+      "correct_success": 5
+    },
+    "eval-geodude-clutter": {
+      "correct_success": 5
+    },
+    "eval-geodude-held-object": {
+      "correct_success": 5
+    },
+    "eval-geodude-infeasible": {
+      "correct_failure": 5
+    }
+  }
+}

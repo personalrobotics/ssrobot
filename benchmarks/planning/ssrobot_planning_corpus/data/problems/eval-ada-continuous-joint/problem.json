@@ -1,0 +1,35 @@
+{
+  "category": "continuous_joint",
+  "expected": "feasible",
+  "id": "eval-ada-continuous-joint",
+  "manipulator": "arm",
+  "schema": "ssrobot_planning_corpus.Problem",
+  "schema_version": 1,
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "split": "evaluation",
+  "summary": "ADA's arm from above_plate to above_plate with joint_1, which has no range, turned 1 + 2 pi rad: 1 rad away modulo a turn. The straight line in raw joint values sweeps the wrist camera through the user's head; the line modulo a turn is free.",
+  "time_budget_s": 10.0,
+  "validation": {
+    "contract": {
+      "fixed_period": true,
+      "interpolation": "linear",
+      "period_ns": 8000000
+    },
+    "distance_tolerance": 1e-09,
+    "goal_tolerance": 0.001,
+    "limit_tolerance": 1e-09,
+    "oracle_step_rad": 0.01,
+    "region_slack": 0.001
+  },
+  "world": {
+    "identity": "28f73068e6e7ea3c4ddf59b2c2a56bf8e2921fd20e5e75d8f3061d12a3f2c4f9:65e3daf66225f1874bec1056fb67642b58fc4a1bf7c91852fbc296a0ca6936e9",
+    "package": "worlds/ada",
+    "scene": "scenes/ada-cylinder/scene.xml"
+  }
+}

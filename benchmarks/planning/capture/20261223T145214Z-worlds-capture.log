@@ -1,0 +1,489 @@
+[2026-12-23T14:52:22Z] start host siddh Linux 7.0.0-38-generic x86_64 commit 86c66daab7a7217e962df50f3b26224fe819afc2 load: 0.05 0.09 0.09 5/1900 366975
+[2026-12-23T14:52:22Z] uv uv 0.13.0 (x86_64-unknown-linux-gnu)
+[2026-12-23T14:52:24Z] checkout 86c66daab7a7217e962df50f3b26224fe819afc2 dirty=0
+[2026-12-23T14:52:24Z] stage capture envs: geodude@88fe6b330fc683d1548dfd133dec7214e361a3c7, ada_assets@fe6e46b26d2cac7943b08be549454e598b06f91e
+Using Python 3.13.3 environment at: geodude-env
+certifi==2026.11.20
+charset-normalizer==3.5.3
+cython==3.3.2
+fast-simplification==0.2.0
+geodude @ git+https://github.com/personalrobotics/geodude@88fe6b330fc683d1548dfd133dec7214e361a3c7
+geodude-assets @ git+https://github.com/personalrobotics/geodude_assets@9b53f79af2dd68a6eb14a41afde77c989a99c5dc
+glfw==2.11.1
+idna==3.22
+imageio==2.39.0
+markdown-it-py==4.4.0
+mdurl==0.1.2
+mpmath==1.3.0
+msgspec==0.23.0
+mujoco==4.0.1
+mujoco-core==4.0.1
+mujoco-studio==4.0.1
+mujoco-studio-wasm==4.0.1
+numpy==2.5.5
+numpy-stl==4.1.4
+packaging==26.4
+pillow==13.0.0
+prl-assets @ git+https://github.com/personalrobotics/prl_assets@5838b06bcb287633d86326920bf3647e90ba4b38
+pygments==2.21.1
+pyopengl==4.0.0
+python-utils==5.0.0
+pyyaml==6.0.5
+requests==2.34.2
+rich==14.3.4
+scipy==1.18.1
+sscbirrt==4.0.0
+ssgrasping==0.1.0
+ssik==8.2.0
+ssmjviser==1.2.0
+ssrobot==0.1.2
+sstsr==4.5.0
+sympy==1.14.0
+tqdm==4.70.2
+trimesh==5.2.6
+typing-extensions==4.16.0
+urllib3==2.8.1
+viser==1.1.1
+websockets==16.1.1
+zstandard==0.26.0
+Using Python 3.13.3 environment at: ada-env
+ada-assets @ git+https://github.com/personalrobotics/ada_assets@fe6e46b26d2cac7943b08be549454e598b06f91e
+glfw==2.11.1
+mujoco==4.0.1
+mujoco-core==4.0.1
+mujoco-studio==4.0.1
+mujoco-studio-wasm==4.0.1
+numpy==2.5.5
+pyopengl==4.0.0
+pyyaml==6.0.5
+scipy==1.18.1
+sscbirrt==4.0.0
+ssrobot==0.1.2
+sstsr==4.5.0
+websockets==17.4
+[2026-12-23T14:52:25Z] stage capture
+wrote ../captured-geodude
+wrote ../captured-ada
+f40249fc73eb6d44f5538c3afd96eb0c47a552a9760dc98e6aff204b444bcec5  ./licenses/geodude_assets-LICENSE.txt
+f40249fc73eb6d44f5538c3afd96eb0c47a552a9760dc98e6aff204b444bcec5  ./licenses/prl_assets-LICENSE.txt
+3d5edd18d1e22a17666e9bb84270171ed5ac90b192d24e0177fd171708ea2316  ./licenses/robotiq_2f140-LICENSE.txt
+5ec71ccf66c8d03261448f2441a586765b97f2248c860a1ae19689fb1c45cee6  ./licenses/universal_robots_ur5e-LICENSE.txt
+8d88fd0874b7c36b4add867556cacc8175c68348d3bef3e2244b78f0fc0debb1  ./scenes/geodude-recycling/scene.xml
+68796ceed347bde053ba8c3b4fdd6fd7b9df384796816afe571c8b3be18186c1  ./worlds/geodude/models/geodude/base-89a0661a7293371ffe78c9605d5b7ccef2a78430.stl
+cc66b120e3678be3d02a2b8e79fe51768ff610e22153e2718e80c76e90bfbab0  ./worlds/geodude/models/geodude/base_mount-492692230394a1ebdce431c652d89a9c9a4211b5.stl
+6a17d97e2c86317a6e6254913f430c6d0c9faeb1ab761b22e393370a0f28b4a6  ./worlds/geodude/models/geodude/coupler-e866eb8db5bf2b3f0922658edc8dd3dff1e96529.stl
+6f1bcbcaf4421f8e71551ce8034e065759450e82e1773d74238d18ce089a4e55  ./worlds/geodude/models/geodude/driver-a0c14c2ec91c3e05ccc3e9499456623628d28b1a.stl
+6bdceefca6ae43f87813c0db4770035538b2a2e6cd81185fcf5f3fc14c74abd2  ./worlds/geodude/models/geodude/follower-90ac7cc434d804e958140d6f37fcc14bdbf74f5b.stl
+79d8273525a335805dbe9a981b166584a6802e7a6d8f94000459359ebf000d01  ./worlds/geodude/models/geodude/geodude.xml
+478fd1f9bfe06a66dde8383d12cee12fc9948864f71434ea0582be0bc271fb51  ./worlds/geodude/models/geodude/spring_link-3730a0af47afa032388b26d12d24919377c589c7.stl
+220b80b1afc35198a4118c07cd9e96497ed54f6524db25d4bac6607f5ca38585  ./worlds/geodude/mujoco.toml
+591d6997ec25948e1ffa2cf0b20859b10c85cac8cb8e4a996d05f9a88b52dda2  ./worlds/geodude/provenance.json
+ddcdbd182ab0d8edf3ad7bf679bfda54332c64ed858cf8a6c2c3fb088abffa57  ./worlds/geodude/ssrobot.toml
+ce6465cddeee6d44722a6a5643d172f2c170a3fead85a590d81e96e9cf6605d5  ./licenses/ada_assets-LICENSE.txt
+fa6e45356518c17cef29a3d570a64e48c4961af64f29a157dc41ee4e9382db14  ./licenses/kinova-ros_BSD-3-Clause.txt
+bad9b6474a24c0192e0b2801897e6cc13bcb3cfdc557842217c4ed7165b62699  ./licenses/personalrobotics_BSD-3-Clause.txt
+e515949bd472fe47414796af20b64940aa81a3376ae59ad2e684577b71f44799  ./scenes/ada-cylinder/scene.xml
+c850187bb7479393a49184d9758b2dda3880d151cbd8ac65d7dff72c573dddc2  ./worlds/ada/models/ada.xml
+84e903640258c2fd0628d54ea24cec356cdadef66473b4b204e35555ee1a1ac1  ./worlds/ada/models/assets/2023_03_09_nanoArmMount.stl
+a0b2b3048efa4c306e45d7cd2143fa63951f39e83d33d65a755b397db7c48da9  ./worlds/ada/models/assets/2023_03_21_jetsonNano.stl
+92ce4494ca6256f3f28f8eeb62fb52451c50ea61c6dcdf908149d79c45210f3d  ./worlds/ada/models/assets/2023_06_06_cameraBackMount.stl
+627d90f610c76d48ab42d26a478f53f5d4cf1dfdcd71595fd4dd1fcd1d26793e  ./worlds/ada/models/assets/2023_06_06_nanoEnclosureTopCameraBack.stl
+aad9f73a911b033f24bf40dfbd30e17cd0a89946e00437de60abf1e297d7f652  ./worlds/ada/models/assets/2023_09_21_nanoEnclosureFrontStabilizer.stl
+83dd38c406674aa9ff19238c3b6c31ccac3c2dd810147bb458248de259dc4521  ./worlds/ada/models/assets/2023_09_28_nanoEnclosureBottom.stl
+6e84dbabc309e74f4ca580e9172b74c58efe8870c340c10bcd38430534e4ef0c  ./worlds/ada/models/assets/arm.stl
+40e5d978391c4205a2e029b638dc70f877d6114218d5371927007cd85e2b0c61  ./worlds/ada/models/assets/base.stl
+65a848b2aa4b1f98f0555d6eee08b677b63b9c42a1600a9e1db79884d40c083a  ./worlds/ada/models/assets/electronics_holder_bottom_plate.stl
+80564c6ff9ef9629c14bedbee3728f3dca2dab35a411b7b80e7b7d1b5cbd1e79  ./worlds/ada/models/assets/electronics_holder_upper_plate.stl
+e50898344ac9e2cc1232402b025ff7dd6bd3a266a07162191009b3b059f35540  ./worlds/ada/models/assets/finger_distal.stl
+1b0d93658dfedd77eea611ccbb75a3c8ce1d6e4dc550918b36f5830fb4c3a432  ./worlds/ada/models/assets/finger_proximal.stl
+f3554755db814a1f2f9dec63b1edb90047f74471693541c7c783323bea136c56  ./worlds/ada/models/assets/forearm.stl
+c6427a2477b379278a0d49031cddee2be54bc9969ab19f6c528d24e7df2a9a4e  ./worlds/ada/models/assets/fork_tool.stl
+bf1eb74ef29ac23f542f49f83b7e8bc01c9ae23571675dcbfcbbb735e23ae05f  ./worlds/ada/models/assets/fr12_h103.stl
+3eff129f19a07504c9c6288d9e2d3f1d5140fe08168e4f4e749fb4590c5c807d  ./worlds/ada/models/assets/fr12_s101.stl
+17b2473f8c0880ed955cdedb552ba8ed2c94497f91564798140e974f7f866cd2  ./worlds/ada/models/assets/ft_hex21.stl
+97ca439dac031b1dc7aa1380f59ea7cf26b40bef7a20addbebd16980e4596c65  ./worlds/ada/models/assets/hand_2finger.stl
+6b14845771432f38a6dc11369b870b7dcae202bb31cf660b67782ecf40fd02e7  ./worlds/ada/models/assets/handle_cover_kg2.stl
+9b1b55f30ec024953550269868ca7192691c55cbeb81c50af81c9440bbbf6897  ./worlds/ada/models/assets/handle_kg2.stl
+78446b7ed001b27609fd64f1e4a32d7244fdcd5c9798122294a7fe4335dc7c5c  ./worlds/ada/models/assets/motor_xc430.stl
+3a31a8cc1e95e79e7d2d2e41e1a9bd7ed4faf6e0f79eee3f4bf3f248a133005b  ./worlds/ada/models/assets/motor_xc430_to_ft_hex21_adapter.stl
+aa8e0056f97619b89405ec81069160e3cf5a53910076333b426ba51331556374  ./worlds/ada/models/assets/shoulder.stl
+9db03fe1d1131177a7479a3292b875cd0adb4a15e729220221a25a04abc576dc  ./worlds/ada/models/assets/u2d2.stl
+7f152223b504372bad1f938fc7802d27f0f826994c5b7e7323dad28ac0eab012  ./worlds/ada/models/assets/wheelchair_collision_00.stl
+66c4faaebed1def0f441801b8ac43f29c57a03f2f223ced8d876b7766abb7ced  ./worlds/ada/models/assets/wheelchair_collision_01.stl
+fd71ea9e88e28727c0e2863fa9d3878ca33bba894367db0c4b18ec170ab40f53  ./worlds/ada/models/assets/wheelchair_collision_02.stl
+98ef1364ba811c8e4b5a6c4eedc717ef775c5647ef03ca67d7b32565f95f9d47  ./worlds/ada/models/assets/wheelchair_collision_03.stl
+0910f6be34b7b39e0a90e95338cc2ede1a004fc8eee037d124c186ab35afa1ab  ./worlds/ada/models/assets/wheelchair_collision_04.stl
+9740f1ef9390193b766c84a2642aca872741d940522b69f029d64326655ff12c  ./worlds/ada/models/assets/wheelchair_collision_05.stl
+de0348924afbc93fe3b4b4552daec7da9cb30522cba9ac7dd43daeef17730ee0  ./worlds/ada/models/assets/wheelchair_collision_06.stl
+0a751be832c75be5b718c891f07bf011cc2c56da0cb49586da003ef3de17db81  ./worlds/ada/models/assets/wheelchair_collision_07.stl
+86bda6714f95e5b6d9ba5e19dd572253ec87d9517bd9fc190f15a666e4c1cde3  ./worlds/ada/models/assets/wheelchair_collision_08.stl
+eafb76e06d93be224d6e7d62086805775b64619f2fa188707b49f29c8ba8d2b1  ./worlds/ada/models/assets/wheelchair_collision_09.stl
+9463c0ca170bbd58a0c7e3d44dbf466a5a53115234c58e07c38dfefd27040b71  ./worlds/ada/models/assets/wheelchair_collision_10.stl
+d1f1d5e70d760f3fdfb53b7edff5c9bf6d73aee85b27b3850b3283639e992ae3  ./worlds/ada/models/assets/wheelchair_collision_11.stl
+0ed395a0d1b6708b0273f44e634de483ffd99c4807e89ac49f9e404776bcb8ed  ./worlds/ada/models/assets/wheelchair_collision_12.stl
+c164462b794277d0903665cfbf39877c1e7908d220dc5637115790e0cde14706  ./worlds/ada/models/assets/wheelchair_collision_13.stl
+9ffea981a721f0e95dff338b9cd0be7181eeb147eb7c47938305d762f101e70c  ./worlds/ada/models/assets/wheelchair_collision_14.stl
+7a9e3cc3fa2b168505d8ad0ad91a9c9552a77b88757d7ed4087abc93d8765ea7  ./worlds/ada/models/assets/wheelchair_collision_15.stl
+b9d0d4fde69902a9ddf0dca4194e82a3b77981f8f3978a5ea433bbf91a1bf0c6  ./worlds/ada/models/assets/wheelchair_collision_16.stl
+444848c89ef54932a2b470f634d18b9bd0203ded7eb9057e756f6424fb50c1d5  ./worlds/ada/models/assets/wheelchair_collision_17.stl
+da7c26f7bda14d7aeb42a96667994ff2a2ad9a9831883076e630564946c52d72  ./worlds/ada/models/assets/wheelchair_collision_18.stl
+bf8c12686332ff5ec6c77734d8e63f9e7fb63b988c66b6bb080efe6c6a7affbe  ./worlds/ada/models/assets/wheelchair_collision_19.stl
+2af61c3b2c37d69428bd6af04c52829d5d122adff425aa6d1dfa1c5d94045766  ./worlds/ada/models/assets/wheelchair_collision_20.stl
+45206e2e88cc52dfd9f199c97e6ac2941646bdfc6dd4a380e5ce8efa79f5a115  ./worlds/ada/models/assets/wheelchair_collision_21.stl
+264dca7d3b0ea7b5dfedf1f5baa5c49dfad05912ff53baee7334ae970a78b689  ./worlds/ada/models/assets/wheelchair_collision_22.stl
+40181ebe60f99fed9668d2a03519250dd7520cc9da51077349a65dfdcfde1795  ./worlds/ada/models/assets/wheelchair_collision_23.stl
+05c7fa7a0c21df3679c86a81cc27dc73d50cd0e4396d5bd88c4a572e2c01e396  ./worlds/ada/models/assets/wheelchair_collision_24.stl
+ceec09014d6c7db6734b68cb12e0eb7233189e76a603bfd8339717d914c42de8  ./worlds/ada/models/assets/wheelchair_collision_25.stl
+1b5615fff10a5024b44056ae89069276f45c3303374183dcf48816bab04de5da  ./worlds/ada/models/assets/wheelchair_collision_26.stl
+7a958a943a1061f185ef7ee4e61ad6660ed5cd31083f07b8fa06f6fd1bda52c7  ./worlds/ada/models/assets/wheelchair_collision_27.stl
+898dae99bdca6f3886dba6a740f81340201c338729d388bbeab591900fedf45c  ./worlds/ada/models/assets/wheelchair_collision_28.stl
+4fd74b5da49d13b93357b1de915e332f0479ea2a79b464873b73dc9f711b83d0  ./worlds/ada/models/assets/wheelchair_collision_29.stl
+dfaf3e4857e87da69ee5b020028596d170684962023697fa877acdf6ea2c4850  ./worlds/ada/models/assets/wheelchair_collision_30.stl
+6a06cc5b046579a7aef563f020b2c15da2a7bb66e8fbb1313dee423b1f4bcd22  ./worlds/ada/models/assets/wheelchair_collision_31.stl
+f2fedb2ca6b4cecbdadba12041419fc2c5142bf8a1aec86cf7ed863a87bc2ba7  ./worlds/ada/models/assets/wheelchair_collision_32.stl
+a0b9057d72d1c4d12af9bd9fadd5044657b474180dd705a0c3476406452ac9f3  ./worlds/ada/models/assets/wheelchair_collision_33.stl
+bb0ac88ed3d6c74369b1d8f0d4f4f6fc05654ca8a5019da8ef1b3d2f0002619e  ./worlds/ada/models/assets/wheelchair_collision_34.stl
+627239574b2073232c576003461e963138cdc401478d09b473c7b5b77619a263  ./worlds/ada/models/assets/wheelchair_collision_35.stl
+bc035f7707c28161b56b9a1dba8a87184ad8406652b0dbc4e9138ba38fcf377f  ./worlds/ada/models/assets/wheelchair_collision_36.stl
+7a9428b311bdf4a3fca858b40bd395c52153259959fd633f9bceeec62be79646  ./worlds/ada/models/assets/wheelchair_collision_37.stl
+76197684cf5f10f91183ff0fb923b72a5eb842511888d1431f03ab675842998a  ./worlds/ada/models/assets/wrist.stl
+f5d4b15b5e256464b641ab48e730da83ce7b4b7a1e9988e04db822ee7cfe901c  ./worlds/ada/mujoco.toml
+33320fc589fd86c93f757249f7e16afcbcab9da91fdb18ead49df72741c34c72  ./worlds/ada/provenance.json
+60027774ff68ae4b11677ca55670545ba875e2f83f936a6bf5e2a8c09507d81b  ./worlds/ada/ssrobot.toml
+[2026-12-23T14:52:37Z] stage capture check: a second capture of each, compared
+the committed Geodude world is what the pinned sources capture to
+the committed ADA world is what the pinned sources capture to
+[2026-12-23T14:52:48Z] stage corpus env
+d1b0934a686cf12d2238df8840e2c86cdd99fbe2580bab5edefd856950db70e1  dist/ssrobot-0.1.3-py3-none-any.whl
+4e72a417be7503f94ffd3ef9464758cda827aa495c7ab4b1acaaa10384e434a1  dist/ssrobot_planning_corpus-0.4.0rc1-py3-none-any.whl
+Using Python 3.13.3 environment at: corpus-env
+cython==3.3.2
+glfw==2.11.1
+mpmath==1.3.0
+mujoco==4.0.1
+mujoco-core==4.0.1
+mujoco-studio==4.0.1
+mujoco-studio-wasm==4.0.1
+numpy==2.5.5
+pyopengl==4.0.0
+pyyaml==6.0.5
+scipy==1.18.1
+sscbirrt==4.0.0
+ssik==8.2.0
+ssrobot @ file:///home/siddh/code/ssrobot/runs/20261223T145214Z-worlds-capture/dist/ssrobot-0.1.3-py3-none-any.whl
+ssrobot-planning-corpus @ file:///home/siddh/code/ssrobot/runs/20261223T145214Z-worlds-capture/dist/ssrobot_planning_corpus-0.4.0rc1-py3-none-any.whl
+sstsr==4.5.0
+sympy==1.14.0
+websockets==17.4
+[2026-12-23T14:52:49Z] stage freeze
+wrote ../frozen
+ee1f026feaabc5d8dcc1550ff670210c68a6419e6756b7caa38b51e9bf3e4a0a  ./corpus.json
+ce6465cddeee6d44722a6a5643d172f2c170a3fead85a590d81e96e9cf6605d5  ./licenses/ada_assets-LICENSE.txt
+f40249fc73eb6d44f5538c3afd96eb0c47a552a9760dc98e6aff204b444bcec5  ./licenses/geodude_assets-LICENSE.txt
+fa6e45356518c17cef29a3d570a64e48c4961af64f29a157dc41ee4e9382db14  ./licenses/kinova-ros_BSD-3-Clause.txt
+c900f5d14c6fe67e0a52f249d18912b2c1cbad6aa2b3c70ac41d861cfdac7990  ./licenses/NOTICE.md
+bad9b6474a24c0192e0b2801897e6cc13bcb3cfdc557842217c4ed7165b62699  ./licenses/personalrobotics_BSD-3-Clause.txt
+f40249fc73eb6d44f5538c3afd96eb0c47a552a9760dc98e6aff204b444bcec5  ./licenses/prl_assets-LICENSE.txt
+3d5edd18d1e22a17666e9bb84270171ed5ac90b192d24e0177fd171708ea2316  ./licenses/robotiq_2f140-LICENSE.txt
+5ec71ccf66c8d03261448f2441a586765b97f2248c860a1ae19689fb1c45cee6  ./licenses/universal_robots_ur5e-LICENSE.txt
+161cacb833a3e234e49f8884b7e187cc8c3442dec8327f13c058ee9c4b1bee90  ./packages/ur5_like/actuators.xml
+161cacb833a3e234e49f8884b7e187cc8c3442dec8327f13c058ee9c4b1bee90  ./packages/ur5_like-allowed/actuators.xml
+0f1dc061161496417201dd51fee7988171c282f93d487b8e9593f8feffdf3ce9  ./packages/ur5_like-allowed/arm.xml
+a0e2410e3057c3625dfa5dfc4fab4172645faba2af8cf397d668be3b96965f60  ./packages/ur5_like-allowed/mujoco.toml
+b49e7ab0077e9b0fae1de7f2467e564483d3bd71c2f089d4f266f6c5a5dc5fdf  ./packages/ur5_like-allowed/ssrobot.toml
+0f1dc061161496417201dd51fee7988171c282f93d487b8e9593f8feffdf3ce9  ./packages/ur5_like/arm.xml
+161cacb833a3e234e49f8884b7e187cc8c3442dec8327f13c058ee9c4b1bee90  ./packages/ur5_like-continuous/actuators.xml
+0c86d40dd11bd90bfb78af2a13b391ba6f018c301a8a8bbe29593f8a8cb3f405  ./packages/ur5_like-continuous/arm.xml
+a0e2410e3057c3625dfa5dfc4fab4172645faba2af8cf397d668be3b96965f60  ./packages/ur5_like-continuous/mujoco.toml
+65fe8e41846d3a214a0d101e304dda5889ae78ce966bcc44a199cf7a87bb79d7  ./packages/ur5_like-continuous/ssrobot.toml
+a0e2410e3057c3625dfa5dfc4fab4172645faba2af8cf397d668be3b96965f60  ./packages/ur5_like/mujoco.toml
+65fe8e41846d3a214a0d101e304dda5889ae78ce966bcc44a199cf7a87bb79d7  ./packages/ur5_like/ssrobot.toml
+2a19fedbe2ad6463b0361372f4186f36a7af17b8dfb592407703a6c5e1d790e3  ./problems/dev-allowed-contact/problem.json
+32c8de32b49bf43fd35203ec2cca17e4e95cd7fc52c9f39c1b1dc676c46a945c  ./problems/dev-allowed-contact/request.json
+3daafd7f7ea770b4413e10a09139ee6d48b0a987d724ec84dae52d9b789b4b52  ./problems/dev-allowed-contact/snapshot.json
+73cd0e965d6c333f0c5fc79d21cb19f9fa4b5092f888de6ff274fcc14e4f149a  ./problems/dev-clutter/problem.json
+e782d456e04fac02c9a608ef1737c7cd2ad71ec9f8038ea3c9d6c3e6ca949e67  ./problems/dev-clutter/request.json
+ccf96f2ea5a1381c860b151b1c864aa1bfa5d427aecc6f76ea08fc5516af2e70  ./problems/dev-clutter/snapshot.json
+651fbdb34443b39ab301557c183e06463426e21cfe8770ee5901b197cd203246  ./problems/dev-constrained-cartesian/problem.json
+058b67c81a4ba31c69ed16f2caf423cc9d5abf3918975aeffb4004feb55ecc72  ./problems/dev-constrained-cartesian/request.json
+5cc5778067386d4e6b97d7fe3034371809774194b9cbd72c7b105a5846d89b2e  ./problems/dev-constrained-cartesian/snapshot.json
+ba8c8104a06a75992a1345798101c1fe2b9a8923ed029be8cee5d9762052e843  ./problems/dev-continuous-joint/problem.json
+5dee0505c7bef147b4b956d0a8d83aaedc5946abb9ba5749bd10a4e0a012719c  ./problems/dev-continuous-joint/request.json
+4e2e0d772b154d0bbc2c8d540026031adf0b493ed11f23c6aa3c9a7e4a1d68f6  ./problems/dev-continuous-joint/snapshot.json
+0da36bd2cedbab5d88d40f67227b1ef25e02614d30ee7d02d0ec94ad26d09038  ./problems/dev-free-space/problem.json
+e41f42f335e731b649350f80afe41f318879bf40a2067a322f9d869e9b758404  ./problems/dev-free-space/request.json
+3ba58a0dd0a409e8613c3662a872c1d99166171af83fcb08229a4b7800314216  ./problems/dev-free-space/snapshot.json
+66d36f83201c1237ca2eeb0244606e56e020ee150842f76e5b0ae2933ee87d15  ./problems/dev-held-object/problem.json
+17e36678716d22b7e42cf7e36b7ddf764ff04f7e88e4c8d3642f93088c203c28  ./problems/dev-held-object/request.json
+bfc57199d864ceb998b8d3505f3bec3c9eb542e80fac802616c5136ff40e6344  ./problems/dev-held-object/snapshot.json
+66dd4ffd88f8e9b82967710f6307b755b70060816d69d1f4e9bf9c101d6e418c  ./problems/dev-infeasible/problem.json
+563f101662b7d9f0ed9237ffb3412490eb9248358d3a892bdbddc31f030ebed8  ./problems/dev-infeasible/request.json
+5cc5778067386d4e6b97d7fe3034371809774194b9cbd72c7b105a5846d89b2e  ./problems/dev-infeasible/snapshot.json
+626fc2950dc44c41004b69bfe0c8086fd3b1b72c77790b26371a40f26a7fc507  ./problems/eval-ada-constrained-cartesian/problem.json
+131b6f3dce394d706962b4362be183a64d26dd0cabc5604fb53b0c69a3e9fbf6  ./problems/eval-ada-constrained-cartesian/request.json
+2b9b430c5012e9f6c1bbe75bed8abdf9fb2633172874dfddeba2e3d555a45650  ./problems/eval-ada-constrained-cartesian/snapshot.json
+158b487ae9f25bee2cbbcc9ee4bd611afb7dde767b12147c70e8cb8279663b19  ./problems/eval-ada-continuous-joint/problem.json
+8a7417cb5835d565bdb90c4137f1338b39c1371b47532e6d23df96a7ab9a2f2f  ./problems/eval-ada-continuous-joint/request.json
+b97544eafc84833e5fee54167aa252b9adb2f2934c1b680defbc1bd2de26e0fd  ./problems/eval-ada-continuous-joint/snapshot.json
+744cd6d632a0f848b6c5c39d67714fbd97d1b28e0047599980514c5631f7dd72  ./problems/eval-allowed-contact/problem.json
+c01ca37551bd6c22d8411dfae9b9af6e29e612678ec35e68b1330a03ac432f8c  ./problems/eval-allowed-contact/request.json
+09b4c8aaf7459b2fb81cc7871b701ed0fb99f3055bd82f2935368f3f21ccb5cd  ./problems/eval-allowed-contact/snapshot.json
+1294ae83ab0535836cf613735f8f7434127e435972e018b3165f9080af110759  ./problems/eval-free-space/problem.json
+17f2fa42e095762a444dad0c82850f1352c47a97956b6dd7f246870f511041a7  ./problems/eval-free-space/request.json
+5cc5778067386d4e6b97d7fe3034371809774194b9cbd72c7b105a5846d89b2e  ./problems/eval-free-space/snapshot.json
+717cb906c06d6cb28b968fae9f1046ef979637b6effb773502693b9aa3234229  ./problems/eval-geodude-clutter/problem.json
+7b81c46bdfc54dbdcbbff4e5978c91962e1bec4d9a88eabcd5b6b8c392b9cec7  ./problems/eval-geodude-clutter/request.json
+073710ed402b6831ada33971cfb32afb0bc50a750719c11fc17d676a179ecb13  ./problems/eval-geodude-clutter/snapshot.json
+4004f6535509f27e95a5a7e5c8c494748cde6f074bf504017f5a0a47f040a4db  ./problems/eval-geodude-held-object/problem.json
+f378bee00c18a51895c60f0190be771828e837929b99b2511f62e6ebe1f4b9e8  ./problems/eval-geodude-held-object/request.json
+57feca239b585db36ce4a850d0a99ca0afdabf55dda31b667bd213990023ab7e  ./problems/eval-geodude-held-object/snapshot.json
+51bbc4aa581e76d88efaea35a9295524262bcadc9dc28bf0ac22296c77325e09  ./problems/eval-geodude-infeasible/problem.json
+70f557ddf2446224f867a65f628428b95cb03dd77bdefa3ea9e419a03c301500  ./problems/eval-geodude-infeasible/request.json
+073710ed402b6831ada33971cfb32afb0bc50a750719c11fc17d676a179ecb13  ./problems/eval-geodude-infeasible/snapshot.json
+e515949bd472fe47414796af20b64940aa81a3376ae59ad2e684577b71f44799  ./scenes/ada-cylinder/scene.xml
+7266782598553815b249fa19bdd44f45fb804efe5cac76c982b51c3128b21197  ./scenes/clutter/scene.xml
+8d88fd0874b7c36b4add867556cacc8175c68348d3bef3e2244b78f0fc0debb1  ./scenes/geodude-recycling/scene.xml
+197ad29578d8e9f918d7ebab4aba51c322244ea29a6be06916ce960ae4678f73  ./scenes/held/scene.xml
+5e6c0fc2065cb957c235dd01d878d8cfd9ea530d3d69be7bc2245791f5298779  ./scenes/pillar/scene.xml
+c850187bb7479393a49184d9758b2dda3880d151cbd8ac65d7dff72c573dddc2  ./worlds/ada/models/ada.xml
+84e903640258c2fd0628d54ea24cec356cdadef66473b4b204e35555ee1a1ac1  ./worlds/ada/models/assets/2023_03_09_nanoArmMount.stl
+a0b2b3048efa4c306e45d7cd2143fa63951f39e83d33d65a755b397db7c48da9  ./worlds/ada/models/assets/2023_03_21_jetsonNano.stl
+92ce4494ca6256f3f28f8eeb62fb52451c50ea61c6dcdf908149d79c45210f3d  ./worlds/ada/models/assets/2023_06_06_cameraBackMount.stl
+627d90f610c76d48ab42d26a478f53f5d4cf1dfdcd71595fd4dd1fcd1d26793e  ./worlds/ada/models/assets/2023_06_06_nanoEnclosureTopCameraBack.stl
+aad9f73a911b033f24bf40dfbd30e17cd0a89946e00437de60abf1e297d7f652  ./worlds/ada/models/assets/2023_09_21_nanoEnclosureFrontStabilizer.stl
+83dd38c406674aa9ff19238c3b6c31ccac3c2dd810147bb458248de259dc4521  ./worlds/ada/models/assets/2023_09_28_nanoEnclosureBottom.stl
+6e84dbabc309e74f4ca580e9172b74c58efe8870c340c10bcd38430534e4ef0c  ./worlds/ada/models/assets/arm.stl
+40e5d978391c4205a2e029b638dc70f877d6114218d5371927007cd85e2b0c61  ./worlds/ada/models/assets/base.stl
+65a848b2aa4b1f98f0555d6eee08b677b63b9c42a1600a9e1db79884d40c083a  ./worlds/ada/models/assets/electronics_holder_bottom_plate.stl
+80564c6ff9ef9629c14bedbee3728f3dca2dab35a411b7b80e7b7d1b5cbd1e79  ./worlds/ada/models/assets/electronics_holder_upper_plate.stl
+e50898344ac9e2cc1232402b025ff7dd6bd3a266a07162191009b3b059f35540  ./worlds/ada/models/assets/finger_distal.stl
+1b0d93658dfedd77eea611ccbb75a3c8ce1d6e4dc550918b36f5830fb4c3a432  ./worlds/ada/models/assets/finger_proximal.stl
+f3554755db814a1f2f9dec63b1edb90047f74471693541c7c783323bea136c56  ./worlds/ada/models/assets/forearm.stl
+c6427a2477b379278a0d49031cddee2be54bc9969ab19f6c528d24e7df2a9a4e  ./worlds/ada/models/assets/fork_tool.stl
+bf1eb74ef29ac23f542f49f83b7e8bc01c9ae23571675dcbfcbbb735e23ae05f  ./worlds/ada/models/assets/fr12_h103.stl
+3eff129f19a07504c9c6288d9e2d3f1d5140fe08168e4f4e749fb4590c5c807d  ./worlds/ada/models/assets/fr12_s101.stl
+17b2473f8c0880ed955cdedb552ba8ed2c94497f91564798140e974f7f866cd2  ./worlds/ada/models/assets/ft_hex21.stl
+97ca439dac031b1dc7aa1380f59ea7cf26b40bef7a20addbebd16980e4596c65  ./worlds/ada/models/assets/hand_2finger.stl
+6b14845771432f38a6dc11369b870b7dcae202bb31cf660b67782ecf40fd02e7  ./worlds/ada/models/assets/handle_cover_kg2.stl
+9b1b55f30ec024953550269868ca7192691c55cbeb81c50af81c9440bbbf6897  ./worlds/ada/models/assets/handle_kg2.stl
+78446b7ed001b27609fd64f1e4a32d7244fdcd5c9798122294a7fe4335dc7c5c  ./worlds/ada/models/assets/motor_xc430.stl
+3a31a8cc1e95e79e7d2d2e41e1a9bd7ed4faf6e0f79eee3f4bf3f248a133005b  ./worlds/ada/models/assets/motor_xc430_to_ft_hex21_adapter.stl
+aa8e0056f97619b89405ec81069160e3cf5a53910076333b426ba51331556374  ./worlds/ada/models/assets/shoulder.stl
+9db03fe1d1131177a7479a3292b875cd0adb4a15e729220221a25a04abc576dc  ./worlds/ada/models/assets/u2d2.stl
+7f152223b504372bad1f938fc7802d27f0f826994c5b7e7323dad28ac0eab012  ./worlds/ada/models/assets/wheelchair_collision_00.stl
+66c4faaebed1def0f441801b8ac43f29c57a03f2f223ced8d876b7766abb7ced  ./worlds/ada/models/assets/wheelchair_collision_01.stl
+fd71ea9e88e28727c0e2863fa9d3878ca33bba894367db0c4b18ec170ab40f53  ./worlds/ada/models/assets/wheelchair_collision_02.stl
+98ef1364ba811c8e4b5a6c4eedc717ef775c5647ef03ca67d7b32565f95f9d47  ./worlds/ada/models/assets/wheelchair_collision_03.stl
+0910f6be34b7b39e0a90e95338cc2ede1a004fc8eee037d124c186ab35afa1ab  ./worlds/ada/models/assets/wheelchair_collision_04.stl
+9740f1ef9390193b766c84a2642aca872741d940522b69f029d64326655ff12c  ./worlds/ada/models/assets/wheelchair_collision_05.stl
+de0348924afbc93fe3b4b4552daec7da9cb30522cba9ac7dd43daeef17730ee0  ./worlds/ada/models/assets/wheelchair_collision_06.stl
+0a751be832c75be5b718c891f07bf011cc2c56da0cb49586da003ef3de17db81  ./worlds/ada/models/assets/wheelchair_collision_07.stl
+86bda6714f95e5b6d9ba5e19dd572253ec87d9517bd9fc190f15a666e4c1cde3  ./worlds/ada/models/assets/wheelchair_collision_08.stl
+eafb76e06d93be224d6e7d62086805775b64619f2fa188707b49f29c8ba8d2b1  ./worlds/ada/models/assets/wheelchair_collision_09.stl
+9463c0ca170bbd58a0c7e3d44dbf466a5a53115234c58e07c38dfefd27040b71  ./worlds/ada/models/assets/wheelchair_collision_10.stl
+d1f1d5e70d760f3fdfb53b7edff5c9bf6d73aee85b27b3850b3283639e992ae3  ./worlds/ada/models/assets/wheelchair_collision_11.stl
+0ed395a0d1b6708b0273f44e634de483ffd99c4807e89ac49f9e404776bcb8ed  ./worlds/ada/models/assets/wheelchair_collision_12.stl
+c164462b794277d0903665cfbf39877c1e7908d220dc5637115790e0cde14706  ./worlds/ada/models/assets/wheelchair_collision_13.stl
+9ffea981a721f0e95dff338b9cd0be7181eeb147eb7c47938305d762f101e70c  ./worlds/ada/models/assets/wheelchair_collision_14.stl
+7a9e3cc3fa2b168505d8ad0ad91a9c9552a77b88757d7ed4087abc93d8765ea7  ./worlds/ada/models/assets/wheelchair_collision_15.stl
+b9d0d4fde69902a9ddf0dca4194e82a3b77981f8f3978a5ea433bbf91a1bf0c6  ./worlds/ada/models/assets/wheelchair_collision_16.stl
+444848c89ef54932a2b470f634d18b9bd0203ded7eb9057e756f6424fb50c1d5  ./worlds/ada/models/assets/wheelchair_collision_17.stl
+da7c26f7bda14d7aeb42a96667994ff2a2ad9a9831883076e630564946c52d72  ./worlds/ada/models/assets/wheelchair_collision_18.stl
+bf8c12686332ff5ec6c77734d8e63f9e7fb63b988c66b6bb080efe6c6a7affbe  ./worlds/ada/models/assets/wheelchair_collision_19.stl
+2af61c3b2c37d69428bd6af04c52829d5d122adff425aa6d1dfa1c5d94045766  ./worlds/ada/models/assets/wheelchair_collision_20.stl
+45206e2e88cc52dfd9f199c97e6ac2941646bdfc6dd4a380e5ce8efa79f5a115  ./worlds/ada/models/assets/wheelchair_collision_21.stl
+264dca7d3b0ea7b5dfedf1f5baa5c49dfad05912ff53baee7334ae970a78b689  ./worlds/ada/models/assets/wheelchair_collision_22.stl
+40181ebe60f99fed9668d2a03519250dd7520cc9da51077349a65dfdcfde1795  ./worlds/ada/models/assets/wheelchair_collision_23.stl
+05c7fa7a0c21df3679c86a81cc27dc73d50cd0e4396d5bd88c4a572e2c01e396  ./worlds/ada/models/assets/wheelchair_collision_24.stl
+ceec09014d6c7db6734b68cb12e0eb7233189e76a603bfd8339717d914c42de8  ./worlds/ada/models/assets/wheelchair_collision_25.stl
+1b5615fff10a5024b44056ae89069276f45c3303374183dcf48816bab04de5da  ./worlds/ada/models/assets/wheelchair_collision_26.stl
+7a958a943a1061f185ef7ee4e61ad6660ed5cd31083f07b8fa06f6fd1bda52c7  ./worlds/ada/models/assets/wheelchair_collision_27.stl
+898dae99bdca6f3886dba6a740f81340201c338729d388bbeab591900fedf45c  ./worlds/ada/models/assets/wheelchair_collision_28.stl
+4fd74b5da49d13b93357b1de915e332f0479ea2a79b464873b73dc9f711b83d0  ./worlds/ada/models/assets/wheelchair_collision_29.stl
+dfaf3e4857e87da69ee5b020028596d170684962023697fa877acdf6ea2c4850  ./worlds/ada/models/assets/wheelchair_collision_30.stl
+6a06cc5b046579a7aef563f020b2c15da2a7bb66e8fbb1313dee423b1f4bcd22  ./worlds/ada/models/assets/wheelchair_collision_31.stl
+f2fedb2ca6b4cecbdadba12041419fc2c5142bf8a1aec86cf7ed863a87bc2ba7  ./worlds/ada/models/assets/wheelchair_collision_32.stl
+a0b9057d72d1c4d12af9bd9fadd5044657b474180dd705a0c3476406452ac9f3  ./worlds/ada/models/assets/wheelchair_collision_33.stl
+bb0ac88ed3d6c74369b1d8f0d4f4f6fc05654ca8a5019da8ef1b3d2f0002619e  ./worlds/ada/models/assets/wheelchair_collision_34.stl
+627239574b2073232c576003461e963138cdc401478d09b473c7b5b77619a263  ./worlds/ada/models/assets/wheelchair_collision_35.stl
+bc035f7707c28161b56b9a1dba8a87184ad8406652b0dbc4e9138ba38fcf377f  ./worlds/ada/models/assets/wheelchair_collision_36.stl
+7a9428b311bdf4a3fca858b40bd395c52153259959fd633f9bceeec62be79646  ./worlds/ada/models/assets/wheelchair_collision_37.stl
+76197684cf5f10f91183ff0fb923b72a5eb842511888d1431f03ab675842998a  ./worlds/ada/models/assets/wrist.stl
+f5d4b15b5e256464b641ab48e730da83ce7b4b7a1e9988e04db822ee7cfe901c  ./worlds/ada/mujoco.toml
+33320fc589fd86c93f757249f7e16afcbcab9da91fdb18ead49df72741c34c72  ./worlds/ada/provenance.json
+60027774ff68ae4b11677ca55670545ba875e2f83f936a6bf5e2a8c09507d81b  ./worlds/ada/ssrobot.toml
+68796ceed347bde053ba8c3b4fdd6fd7b9df384796816afe571c8b3be18186c1  ./worlds/geodude/models/geodude/base-89a0661a7293371ffe78c9605d5b7ccef2a78430.stl
+cc66b120e3678be3d02a2b8e79fe51768ff610e22153e2718e80c76e90bfbab0  ./worlds/geodude/models/geodude/base_mount-492692230394a1ebdce431c652d89a9c9a4211b5.stl
+6a17d97e2c86317a6e6254913f430c6d0c9faeb1ab761b22e393370a0f28b4a6  ./worlds/geodude/models/geodude/coupler-e866eb8db5bf2b3f0922658edc8dd3dff1e96529.stl
+6f1bcbcaf4421f8e71551ce8034e065759450e82e1773d74238d18ce089a4e55  ./worlds/geodude/models/geodude/driver-a0c14c2ec91c3e05ccc3e9499456623628d28b1a.stl
+6bdceefca6ae43f87813c0db4770035538b2a2e6cd81185fcf5f3fc14c74abd2  ./worlds/geodude/models/geodude/follower-90ac7cc434d804e958140d6f37fcc14bdbf74f5b.stl
+79d8273525a335805dbe9a981b166584a6802e7a6d8f94000459359ebf000d01  ./worlds/geodude/models/geodude/geodude.xml
+478fd1f9bfe06a66dde8383d12cee12fc9948864f71434ea0582be0bc271fb51  ./worlds/geodude/models/geodude/spring_link-3730a0af47afa032388b26d12d24919377c589c7.stl
+220b80b1afc35198a4118c07cd9e96497ed54f6524db25d4bac6607f5ca38585  ./worlds/geodude/mujoco.toml
+591d6997ec25948e1ffa2cf0b20859b10c85cac8cb8e4a996d05f9a88b52dda2  ./worlds/geodude/provenance.json
+ddcdbd182ab0d8edf3ad7bf679bfda54332c64ed858cf8a6c2c3fb088abffa57  ./worlds/geodude/ssrobot.toml
+[2026-12-23T14:52:51Z] stage compare with the checkout's committed corpus
+Files frozen/corpus.json and committed-data/corpus.json differ
+Files frozen/licenses/NOTICE.md and committed-data/licenses/NOTICE.md differ
+Files frozen/problems/eval-ada-constrained-cartesian/problem.json and committed-data/problems/eval-ada-constrained-cartesian/problem.json differ
+Files frozen/problems/eval-ada-constrained-cartesian/request.json and committed-data/problems/eval-ada-constrained-cartesian/request.json differ
+Files frozen/problems/eval-ada-constrained-cartesian/snapshot.json and committed-data/problems/eval-ada-constrained-cartesian/snapshot.json differ
+Files frozen/problems/eval-ada-continuous-joint/problem.json and committed-data/problems/eval-ada-continuous-joint/problem.json differ
+Files frozen/problems/eval-ada-continuous-joint/request.json and committed-data/problems/eval-ada-continuous-joint/request.json differ
+Files frozen/problems/eval-ada-continuous-joint/snapshot.json and committed-data/problems/eval-ada-continuous-joint/snapshot.json differ
+Files frozen/problems/eval-geodude-clutter/problem.json and committed-data/problems/eval-geodude-clutter/problem.json differ
+Files frozen/problems/eval-geodude-clutter/request.json and committed-data/problems/eval-geodude-clutter/request.json differ
+Files frozen/problems/eval-geodude-clutter/snapshot.json and committed-data/problems/eval-geodude-clutter/snapshot.json differ
+Files frozen/problems/eval-geodude-held-object/problem.json and committed-data/problems/eval-geodude-held-object/problem.json differ
+Files frozen/problems/eval-geodude-held-object/request.json and committed-data/problems/eval-geodude-held-object/request.json differ
+Files frozen/problems/eval-geodude-held-object/snapshot.json and committed-data/problems/eval-geodude-held-object/snapshot.json differ
+Files frozen/problems/eval-geodude-infeasible/problem.json and committed-data/problems/eval-geodude-infeasible/problem.json differ
+Files frozen/problems/eval-geodude-infeasible/request.json and committed-data/problems/eval-geodude-infeasible/request.json differ
+Files frozen/problems/eval-geodude-infeasible/snapshot.json and committed-data/problems/eval-geodude-infeasible/snapshot.json differ
+Files frozen/scenes/ada-cylinder/scene.xml and committed-data/scenes/ada-cylinder/scene.xml differ
+Files frozen/scenes/geodude-recycling/scene.xml and committed-data/scenes/geodude-recycling/scene.xml differ
+Files frozen/worlds/ada/models/ada.xml and committed-data/worlds/ada/models/ada.xml differ
+Files frozen/worlds/ada/provenance.json and committed-data/worlds/ada/provenance.json differ
+Files frozen/worlds/geodude/models/geodude/geodude.xml and committed-data/worlds/geodude/models/geodude/geodude.xml differ
+Files frozen/worlds/geodude/provenance.json and committed-data/worlds/geodude/provenance.json differ
+== frozen/corpus.json
+5c5
+<       "sha256": "3806b1ce496228fff7198538e3dd1d126a69d32ae42ce69694d60a32f4603ec7"
+---
+>       "sha256": "c900f5d14c6fe67e0a52f249d18912b2c1cbad6aa2b3c70ac41d861cfdac7990"
+169c169
+<       "sha256": "181d436344b0e405d4cf294eeb39d4cde06c4c99db9971116182ffd6639de4a7"
+---
+>       "sha256": "626fc2950dc44c41004b69bfe0c8086fd3b1b72c77790b26371a40f26a7fc507"
+173c173
+<       "sha256": "15fb892129cfed05f49af3d7c2e44c88f2064194cc3b96cf5f565e5ede2820aa"
+---
+>       "sha256": "131b6f3dce394d706962b4362be183a64d26dd0cabc5604fb53b0c69a3e9fbf6"
+177c177
+<       "sha256": "aa16c4ed4ea5eb9e76d4b14f2d70513291afe32ea5d0a3158c9ef626a9c4eb2f"
+---
+>       "sha256": "2b9b430c5012e9f6c1bbe75bed8abdf9fb2633172874dfddeba2e3d555a45650"
+181c181
+<       "sha256": "350bec7bcacee5fa71ec17b19983fe7889bd411b35290c6c66ad59e629f02c50"
+---
+>       "sha256": "158b487ae9f25bee2cbbcc9ee4bd611afb7dde767b12147c70e8cb8279663b19"
+== frozen/licenses/NOTICE.md
+4c4
+< derived from the sources below and were frozen by the scripts in `corpus/capture/` in
+---
+> derived from the sources below and were frozen by the scripts in `benchmarks/planning/capture/` in
+8c8
+< `corpus/tools/freeze.py` writes this notice from the worlds' `provenance.json`.
+---
+> `benchmarks/planning/tools/freeze.py` writes this notice from the worlds' `provenance.json`.
+== frozen/problems/eval-ada-constrained-cartesian/problem.json
+31c31
+<     "identity": "01d8b3cbb87da0ac1a14082e04de10a66863663f900014cbf6675786b0570a37:493b688a316bdbbd3647a0e4ec99ea1fd487f5f30e57b041df80d3ee95181fb3",
+---
+>     "identity": "28f73068e6e7ea3c4ddf59b2c2a56bf8e2921fd20e5e75d8f3061d12a3f2c4f9:65e3daf66225f1874bec1056fb67642b58fc4a1bf7c91852fbc296a0ca6936e9",
+== frozen/problems/eval-ada-constrained-cartesian/request.json
+1c1
+< {"schema":"ssrobot.PlanningRequest","version":3,"robot":"ada","description":"a77932b256b2b074e61b3f8338326d10507e38b992bfcf195ecad9334432b456","snapshot":"6f1da5190270f3d4171c7ba45b5ad1fae9578e48ee4a2142dd59fc529c242036","revision":0,"component":"arm","group":"arm","joints":["j2n6s200_joint_1","j2n6s200_joint_2","j2n6s200_joint_3","j2n6s200_joint_4","j2n6s200_joint_5","j2n6s200_joint_6"],"start":[-0.862,3.8,1.425,-2.939,-2.779,2.757],"frame":"articutool/fork_tip","goal":{"schema":"ssrobot.ConfigurationGoal","version":1,"configurations":[[0.094,4.333,4.793,-6.021,-1.311,-1.866]]},"path_constraint":[{"origin":{"position":[0.0,0.0,0.0],"quat_wxyz":[0.5,0.5,0.5,0.5]},"offset":{"position":[0.0,0.0,0.0],"quat_wxyz":[1.0,0.0,0.0,0.0]},"position_bounds":[[-10.0,10.0],[-10.0,10.0],[-10.0,10.0]],"rotation_bounds":[[-0.05,0.05],[-0.05,0.05],[-3.141592653589793,3.141592653589793]]}],"constraints":["acceleration_limits","collision","position_limits","tsr_path","velocity_limits"],"limits":{"joints":["j2n6s200_joint_1","j2n6s200_joint_2","j2n6s200_joint_3","j2n6s200_joint_4","j2n6s200_joint_5","j2n6s200_joint_6"],"velocity":[0.6283185307179586,0.6283185307179586,0.6283185307179586,0.8377580409572781,0.8377580409572781,0.8377580409572781],"acceleration":[6.28,6.28,6.28,8.38,8.38,8.38],"velocity_scaling":1.0,"acceleration_scaling":1.0,"effective_velocity":[0.6283185307179586,0.6283185307179586,0.6283185307179586,0.8377580409572781,0.8377580409572781,0.8377580409572781],"effective_acceleration":[6.28,6.28,6.28,8.38,8.38,8.38]},"timeout_s":30.0,"seed":0,"clearance_m":0.0}
+---
+> {"schema":"ssrobot.PlanningRequest","version":3,"robot":"ada","description":"a77932b256b2b074e61b3f8338326d10507e38b992bfcf195ecad9334432b456","snapshot":"a353bf95f4e55824bb27ebd86df468441c28bc989d0db3063b9f47684f2005ba","revision":0,"component":"arm","group":"arm","joints":["j2n6s200_joint_1","j2n6s200_joint_2","j2n6s200_joint_3","j2n6s200_joint_4","j2n6s200_joint_5","j2n6s200_joint_6"],"start":[-0.862,3.8,1.425,-2.939,-2.779,2.757],"frame":"articutool/fork_tip","goal":{"schema":"ssrobot.ConfigurationGoal","version":1,"configurations":[[0.094,4.333,4.793,-6.021,-1.311,-1.866]]},"path_constraint":[{"origin":{"position":[0.0,0.0,0.0],"quat_wxyz":[0.5,0.5,0.5,0.5]},"offset":{"position":[0.0,0.0,0.0],"quat_wxyz":[1.0,0.0,0.0,0.0]},"position_bounds":[[-10.0,10.0],[-10.0,10.0],[-10.0,10.0]],"rotation_bounds":[[-0.05,0.05],[-0.05,0.05],[-3.141592653589793,3.141592653589793]]}],"constraints":["acceleration_limits","collision","position_limits","tsr_path","velocity_limits"],"limits":{"joints":["j2n6s200_joint_1","j2n6s200_joint_2","j2n6s200_joint_3","j2n6s200_joint_4","j2n6s200_joint_5","j2n6s200_joint_6"],"velocity":[0.6283185307179586,0.6283185307179586,0.6283185307179586,0.8377580409572781,0.8377580409572781,0.8377580409572781],"acceleration":[6.28,6.28,6.28,8.38,8.38,8.38],"velocity_scaling":1.0,"acceleration_scaling":1.0,"effective_velocity":[0.6283185307179586,0.6283185307179586,0.6283185307179586,0.8377580409572781,0.8377580409572781,0.8377580409572781],"effective_acceleration":[6.28,6.28,6.28,8.38,8.38,8.38]},"timeout_s":30.0,"seed":0,"clearance_m":0.0}
+== frozen/problems/eval-ada-constrained-cartesian/snapshot.json
+1c1
+< {"schema":"ssrobot.SceneSnapshot","version":3,"description":"a77932b256b2b074e61b3f8338326d10507e38b992bfcf195ecad9334432b456","runtime":"mujoco","model":"01d8b3cbb87da0ac1a14082e04de10a66863663f900014cbf6675786b0570a37:493b688a316bdbbd3647a0e4ec99ea1fd487f5f30e57b041df80d3ee95181fb3","stamp":{"clock":"mujoco:ada","time_ns":0},"revision":0,"joints":["j2n6s200_joint_1","j2n6s200_joint_2","j2n6s200_joint_3","j2n6s200_joint_4","j2n6s200_joint_5","j2n6s200_joint_6","j2n6s200_joint_finger_1","j2n6s200_joint_finger_tip_1","j2n6s200_joint_finger_2","j2n6s200_joint_finger_tip_2","articutool/atool_joint1","articutool/atool_joint2"],"positions":[-0.862,3.8,1.425,-2.939,-2.779,2.757,1.33,0.0,1.33,0.0,0.0,0.0],"objects":[{"name":"cylinder","pose":{"position":[0.3082,-0.6416,0.795],"quat_wxyz":[0.2706679362370024,0.0,0.0,0.9626727732169441]},"status":"measured"}],"fixtures":["ada_table","head","user_body"],"attachments":[],"articulated":[]}
+---
+> {"schema":"ssrobot.SceneSnapshot","version":3,"description":"a77932b256b2b074e61b3f8338326d10507e38b992bfcf195ecad9334432b456","runtime":"mujoco","model":"28f73068e6e7ea3c4ddf59b2c2a56bf8e2921fd20e5e75d8f3061d12a3f2c4f9:65e3daf66225f1874bec1056fb67642b58fc4a1bf7c91852fbc296a0ca6936e9","stamp":{"clock":"mujoco:ada","time_ns":0},"revision":0,"joints":["j2n6s200_joint_1","j2n6s200_joint_2","j2n6s200_joint_3","j2n6s200_joint_4","j2n6s200_joint_5","j2n6s200_joint_6","j2n6s200_joint_finger_1","j2n6s200_joint_finger_tip_1","j2n6s200_joint_finger_2","j2n6s200_joint_finger_tip_2","articutool/atool_joint1","articutool/atool_joint2"],"positions":[-0.862,3.8,1.425,-2.939,-2.779,2.757,1.33,0.0,1.33,0.0,0.0,0.0],"objects":[{"name":"cylinder","pose":{"position":[0.3082,-0.6416,0.795],"quat_wxyz":[0.2706679362370024,0.0,0.0,0.9626727732169441]},"status":"measured"}],"fixtures":["ada_table","head","user_body"],"attachments":[],"articulated":[]}
+== frozen/problems/eval-ada-continuous-joint/problem.json
+31c31
+<     "identity": "01d8b3cbb87da0ac1a14082e04de10a66863663f900014cbf6675786b0570a37:493b688a316bdbbd3647a0e4ec99ea1fd487f5f30e57b041df80d3ee95181fb3",
+---
+>     "identity": "28f73068e6e7ea3c4ddf59b2c2a56bf8e2921fd20e5e75d8f3061d12a3f2c4f9:65e3daf66225f1874bec1056fb67642b58fc4a1bf7c91852fbc296a0ca6936e9",
+== frozen/problems/eval-ada-continuous-joint/request.json
+1c1
+< {"schema":"ssrobot.PlanningRequest","version":3,"robot":"ada","description":"a77932b256b2b074e61b3f8338326d10507e38b992bfcf195ecad9334432b456","snapshot":"52824cb02db5f147a6c422c8ead749276fea1f094f87ef265602d4c5f4afff0e","revision":0,"component":"arm","group":"arm","joints":["j2n6s200_joint_1","j2n6s200_joint_2","j2n6s200_joint_3","j2n6s200_joint_4","j2n6s200_joint_5","j2n6s200_joint_6"],"start":[-2.579,3.01,1.77,-2.076,-1.791,2.858],"frame":null,"goal":{"schema":"ssrobot.ConfigurationGoal","version":1,"configurations":[[4.704185307179586,3.01,1.77,-2.076,-1.791,2.858]]},"path_constraint":[],"constraints":["acceleration_limits","collision","position_limits","velocity_limits"],"limits":{"joints":["j2n6s200_joint_1","j2n6s200_joint_2","j2n6s200_joint_3","j2n6s200_joint_4","j2n6s200_joint_5","j2n6s200_joint_6"],"velocity":[0.6283185307179586,0.6283185307179586,0.6283185307179586,0.8377580409572781,0.8377580409572781,0.8377580409572781],"acceleration":[6.28,6.28,6.28,8.38,8.38,8.38],"velocity_scaling":1.0,"acceleration_scaling":1.0,"effective_velocity":[0.6283185307179586,0.6283185307179586,0.6283185307179586,0.8377580409572781,0.8377580409572781,0.8377580409572781],"effective_acceleration":[6.28,6.28,6.28,8.38,8.38,8.38]},"timeout_s":10.0,"seed":0,"clearance_m":0.0}
+---
+> {"schema":"ssrobot.PlanningRequest","version":3,"robot":"ada","description":"a77932b256b2b074e61b3f8338326d10507e38b992bfcf195ecad9334432b456","snapshot":"2f445cc59a340210ba2bca34525c8c397f368ab5a4a02bd33148a3133cfc473b","revision":0,"component":"arm","group":"arm","joints":["j2n6s200_joint_1","j2n6s200_joint_2","j2n6s200_joint_3","j2n6s200_joint_4","j2n6s200_joint_5","j2n6s200_joint_6"],"start":[-2.579,3.01,1.77,-2.076,-1.791,2.858],"frame":null,"goal":{"schema":"ssrobot.ConfigurationGoal","version":1,"configurations":[[4.704185307179586,3.01,1.77,-2.076,-1.791,2.858]]},"path_constraint":[],"constraints":["acceleration_limits","collision","position_limits","velocity_limits"],"limits":{"joints":["j2n6s200_joint_1","j2n6s200_joint_2","j2n6s200_joint_3","j2n6s200_joint_4","j2n6s200_joint_5","j2n6s200_joint_6"],"velocity":[0.6283185307179586,0.6283185307179586,0.6283185307179586,0.8377580409572781,0.8377580409572781,0.8377580409572781],"acceleration":[6.28,6.28,6.28,8.38,8.38,8.38],"velocity_scaling":1.0,"acceleration_scaling":1.0,"effective_velocity":[0.6283185307179586,0.6283185307179586,0.6283185307179586,0.8377580409572781,0.8377580409572781,0.8377580409572781],"effective_acceleration":[6.28,6.28,6.28,8.38,8.38,8.38]},"timeout_s":10.0,"seed":0,"clearance_m":0.0}
+== frozen/problems/eval-ada-continuous-joint/snapshot.json
+1c1
+< {"schema":"ssrobot.SceneSnapshot","version":3,"description":"a77932b256b2b074e61b3f8338326d10507e38b992bfcf195ecad9334432b456","runtime":"mujoco","model":"01d8b3cbb87da0ac1a14082e04de10a66863663f900014cbf6675786b0570a37:493b688a316bdbbd3647a0e4ec99ea1fd487f5f30e57b041df80d3ee95181fb3","stamp":{"clock":"mujoco:ada","time_ns":0},"revision":0,"joints":["j2n6s200_joint_1","j2n6s200_joint_2","j2n6s200_joint_3","j2n6s200_joint_4","j2n6s200_joint_5","j2n6s200_joint_6","j2n6s200_joint_finger_1","j2n6s200_joint_finger_tip_1","j2n6s200_joint_finger_2","j2n6s200_joint_finger_tip_2","articutool/atool_joint1","articutool/atool_joint2"],"positions":[-2.579,3.01,1.77,-2.076,-1.791,2.858,1.33,0.0,1.33,0.0,0.0,0.0],"objects":[{"name":"cylinder","pose":{"position":[0.3082,-0.6416,0.795],"quat_wxyz":[0.2706679362370024,0.0,0.0,0.9626727732169441]},"status":"measured"}],"fixtures":["ada_table","head","user_body"],"attachments":[],"articulated":[]}
+---
+> {"schema":"ssrobot.SceneSnapshot","version":3,"description":"a77932b256b2b074e61b3f8338326d10507e38b992bfcf195ecad9334432b456","runtime":"mujoco","model":"28f73068e6e7ea3c4ddf59b2c2a56bf8e2921fd20e5e75d8f3061d12a3f2c4f9:65e3daf66225f1874bec1056fb67642b58fc4a1bf7c91852fbc296a0ca6936e9","stamp":{"clock":"mujoco:ada","time_ns":0},"revision":0,"joints":["j2n6s200_joint_1","j2n6s200_joint_2","j2n6s200_joint_3","j2n6s200_joint_4","j2n6s200_joint_5","j2n6s200_joint_6","j2n6s200_joint_finger_1","j2n6s200_joint_finger_tip_1","j2n6s200_joint_finger_2","j2n6s200_joint_finger_tip_2","articutool/atool_joint1","articutool/atool_joint2"],"positions":[-2.579,3.01,1.77,-2.076,-1.791,2.858,1.33,0.0,1.33,0.0,0.0,0.0],"objects":[{"name":"cylinder","pose":{"position":[0.3082,-0.6416,0.795],"quat_wxyz":[0.2706679362370024,0.0,0.0,0.9626727732169441]},"status":"measured"}],"fixtures":["ada_table","head","user_body"],"attachments":[],"articulated":[]}
+== frozen/problems/eval-geodude-clutter/problem.json
+31c31
+<     "identity": "66b3f3df511cc27ecf1be1d7ba1396c3f9d311d1449a525697cfe7574f89546e:04ea44067f5e18ddf7d4e3dd99ec65162d75414a519176d6fe4a5fed09d8b34c",
+---
+>     "identity": "d73cfbe362591f7077afecc055601a22ba387a9a686de88bf68b9c11c1217239:ed197bd221380e0b40d5cb590a5d3e20dd7a02ae7bef96277545aa9a38c62624",
+== frozen/problems/eval-geodude-clutter/request.json
+1c1
+< {"schema":"ssrobot.PlanningRequest","version":3,"robot":"geodude","description":"7ffdc4e07f8931250486b653a887a625565041ea26703cf111b5dc7aaeebff24","snapshot":"3a94a67e29d21661fadbe3cbdeeeb404da95ad17d5d1bd942fdb845c8a491b6d","revision":0,"component":"right_arm","group":"right_arm","joints":["right_ur5e/shoulder_pan_joint","right_ur5e/shoulder_lift_joint","right_ur5e/elbow_joint","right_ur5e/wrist_1_joint","right_ur5e/wrist_2_joint","right_ur5e/wrist_3_joint"],"start":[2.5312066078186035,-1.025328592663147,-1.8657585382461548,-0.20165141046557622,0.9150075912475586,-0.06137401262392217],"frame":null,"goal":{"schema":"ssrobot.ConfigurationGoal","version":1,"configurations":[[3.389,-2.145,-1.315,-0.98,1.787,0.038]]},"path_constraint":[],"constraints":["acceleration_limits","collision","position_limits","velocity_limits"],"limits":{"joints":["right_ur5e/shoulder_pan_joint","right_ur5e/shoulder_lift_joint","right_ur5e/elbow_joint","right_ur5e/wrist_1_joint","right_ur5e/wrist_2_joint","right_ur5e/wrist_3_joint"],"velocity":[3.141592653589793,3.141592653589793,3.141592653589793,3.141592653589793,3.141592653589793,3.141592653589793],"acceleration":[5.0,5.0,5.0,5.0,5.0,5.0],"velocity_scaling":1.0,"acceleration_scaling":1.0,"effective_velocity":[3.141592653589793,3.141592653589793,3.141592653589793,3.141592653589793,3.141592653589793,3.141592653589793],"effective_acceleration":[5.0,5.0,5.0,5.0,5.0,5.0]},"timeout_s":10.0,"seed":0,"clearance_m":0.0}
+---
+> {"schema":"ssrobot.PlanningRequest","version":3,"robot":"geodude","description":"7ffdc4e07f8931250486b653a887a625565041ea26703cf111b5dc7aaeebff24","snapshot":"c626ac48fb32f50b5fe0ea17560953701d575cee46676c32c027bfc765bac67b","revision":0,"component":"right_arm","group":"right_arm","joints":["right_ur5e/shoulder_pan_joint","right_ur5e/shoulder_lift_joint","right_ur5e/elbow_joint","right_ur5e/wrist_1_joint","right_ur5e/wrist_2_joint","right_ur5e/wrist_3_joint"],"start":[2.5312066078186035,-1.025328592663147,-1.8657585382461548,-0.20165141046557622,0.9150075912475586,-0.06137401262392217],"frame":null,"goal":{"schema":"ssrobot.ConfigurationGoal","version":1,"configurations":[[3.389,-2.145,-1.315,-0.98,1.787,0.038]]},"path_constraint":[],"constraints":["acceleration_limits","collision","position_limits","velocity_limits"],"limits":{"joints":["right_ur5e/shoulder_pan_joint","right_ur5e/shoulder_lift_joint","right_ur5e/elbow_joint","right_ur5e/wrist_1_joint","right_ur5e/wrist_2_joint","right_ur5e/wrist_3_joint"],"velocity":[3.141592653589793,3.141592653589793,3.141592653589793,3.141592653589793,3.141592653589793,3.141592653589793],"acceleration":[5.0,5.0,5.0,5.0,5.0,5.0],"velocity_scaling":1.0,"acceleration_scaling":1.0,"effective_velocity":[3.141592653589793,3.141592653589793,3.141592653589793,3.141592653589793,3.141592653589793,3.141592653589793],"effective_acceleration":[5.0,5.0,5.0,5.0,5.0,5.0]},"timeout_s":10.0,"seed":0,"clearance_m":0.0}
+== frozen/problems/eval-geodude-clutter/snapshot.json
+1c1
+< {"schema":"ssrobot.SceneSnapshot","version":3,"description":"7ffdc4e07f8931250486b653a887a625565041ea26703cf111b5dc7aaeebff24","runtime":"mujoco","model":"66b3f3df511cc27ecf1be1d7ba1396c3f9d311d1449a525697cfe7574f89546e:04ea44067f5e18ddf7d4e3dd99ec65162d75414a519176d6fe4a5fed09d8b34c","stamp":{"clock":"mujoco:geodude","time_ns":0},"revision":0,"joints":["left_arm_linear_vention","left_ur5e/shoulder_pan_joint","left_ur5e/shoulder_lift_joint","left_ur5e/elbow_joint","left_ur5e/wrist_1_joint","left_ur5e/wrist_2_joint","left_ur5e/wrist_3_joint","left_ur5e/gripper/right_driver_joint","left_ur5e/gripper/right_coupler_joint","left_ur5e/gripper/right_spring_link_joint","left_ur5e/gripper/right_follower_joint","left_ur5e/gripper/left_driver_joint","left_ur5e/gripper/left_coupler_joint","left_ur5e/gripper/left_spring_link_joint","left_ur5e/gripper/left_follower_joint","right_arm_linear_vention","right_ur5e/shoulder_pan_joint","right_ur5e/shoulder_lift_joint","right_ur5e/elbow_joint","right_ur5e/wrist_1_joint","right_ur5e/wrist_2_joint","right_ur5e/wrist_3_joint","right_ur5e/gripper/right_driver_joint","right_ur5e/gripper/right_coupler_joint","right_ur5e/gripper/right_spring_link_joint","right_ur5e/gripper/right_follower_joint","right_ur5e/gripper/left_driver_joint","right_ur5e/gripper/left_coupler_joint","right_ur5e/gripper/left_spring_link_joint","right_ur5e/gripper/left_follower_joint"],"positions":[0.25,-2.589130703602926,-2.1601325474181117,1.8716824690448206,3.44891802846875,-0.8690908590899866,-0.061783615742818654,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.25,2.5312066078186035,-1.025328592663147,-1.8657585382461548,-0.20165141046557622,0.9150075912475586,-0.06137401262392217,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"objects":[{"name":"can_0","pose":{"position":[0.141618,-0.495955,0.8155],"quat_wxyz":[0.2706679362370024,0.0,0.0,0.9626727732169441]},"status":"measured"}],"fixtures":["recycle_bin_0","recycle_bin_1"],"attachments":[],"articulated":[]}
+---
+> {"schema":"ssrobot.SceneSnapshot","version":3,"description":"7ffdc4e07f8931250486b653a887a625565041ea26703cf111b5dc7aaeebff24","runtime":"mujoco","model":"d73cfbe362591f7077afecc055601a22ba387a9a686de88bf68b9c11c1217239:ed197bd221380e0b40d5cb590a5d3e20dd7a02ae7bef96277545aa9a38c62624","stamp":{"clock":"mujoco:geodude","time_ns":0},"revision":0,"joints":["left_arm_linear_vention","left_ur5e/shoulder_pan_joint","left_ur5e/shoulder_lift_joint","left_ur5e/elbow_joint","left_ur5e/wrist_1_joint","left_ur5e/wrist_2_joint","left_ur5e/wrist_3_joint","left_ur5e/gripper/right_driver_joint","left_ur5e/gripper/right_coupler_joint","left_ur5e/gripper/right_spring_link_joint","left_ur5e/gripper/right_follower_joint","left_ur5e/gripper/left_driver_joint","left_ur5e/gripper/left_coupler_joint","left_ur5e/gripper/left_spring_link_joint","left_ur5e/gripper/left_follower_joint","right_arm_linear_vention","right_ur5e/shoulder_pan_joint","right_ur5e/shoulder_lift_joint","right_ur5e/elbow_joint","right_ur5e/wrist_1_joint","right_ur5e/wrist_2_joint","right_ur5e/wrist_3_joint","right_ur5e/gripper/right_driver_joint","right_ur5e/gripper/right_coupler_joint","right_ur5e/gripper/right_spring_link_joint","right_ur5e/gripper/right_follower_joint","right_ur5e/gripper/left_driver_joint","right_ur5e/gripper/left_coupler_joint","right_ur5e/gripper/left_spring_link_joint","right_ur5e/gripper/left_follower_joint"],"positions":[0.25,-2.589130703602926,-2.1601325474181117,1.8716824690448206,3.44891802846875,-0.8690908590899866,-0.061783615742818654,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.25,2.5312066078186035,-1.025328592663147,-1.8657585382461548,-0.20165141046557622,0.9150075912475586,-0.06137401262392217,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"objects":[{"name":"can_0","pose":{"position":[0.141618,-0.495955,0.8155],"quat_wxyz":[0.2706679362370024,0.0,0.0,0.9626727732169441]},"status":"measured"}],"fixtures":["recycle_bin_0","recycle_bin_1"],"attachments":[],"articulated":[]}
+== frozen/problems/eval-geodude-held-object/problem.json
+31c31
+<     "identity": "66b3f3df511cc27ecf1be1d7ba1396c3f9d311d1449a525697cfe7574f89546e:04ea44067f5e18ddf7d4e3dd99ec65162d75414a519176d6fe4a5fed09d8b34c",
+---
+>     "identity": "d73cfbe362591f7077afecc055601a22ba387a9a686de88bf68b9c11c1217239:ed197bd221380e0b40d5cb590a5d3e20dd7a02ae7bef96277545aa9a38c62624",
+== frozen/problems/eval-geodude-held-object/request.json
+1c1
+< {"schema":"ssrobot.PlanningRequest","version":3,"robot":"geodude","description":"7ffdc4e07f8931250486b653a887a625565041ea26703cf111b5dc7aaeebff24","snapshot":"d28200879e0a96493f24559906d0dd1701991669bc46e2b166b4f741fbaa0106","revision":0,"component":"right_arm","group":"right_arm","joints":["right_ur5e/shoulder_pan_joint","right_ur5e/shoulder_lift_joint","right_ur5e/elbow_joint","right_ur5e/wrist_1_joint","right_ur5e/wrist_2_joint","right_ur5e/wrist_3_joint"],"start":[2.5312066078186035,-1.025328592663147,-1.8657585382461548,-0.20165141046557622,0.9150075912475586,-0.06137401262392217],"frame":null,"goal":{"schema":"ssrobot.ConfigurationGoal","version":1,"configurations":[[3.553,-0.17,-0.844,1.015,0.411,-0.643]]},"path_constraint":[],"constraints":["acceleration_limits","collision","position_limits","velocity_limits"],"limits":{"joints":["right_ur5e/shoulder_pan_joint","right_ur5e/shoulder_lift_joint","right_ur5e/elbow_joint","right_ur5e/wrist_1_joint","right_ur5e/wrist_2_joint","right_ur5e/wrist_3_joint"],"velocity":[3.141592653589793,3.141592653589793,3.141592653589793,3.141592653589793,3.141592653589793,3.141592653589793],"acceleration":[5.0,5.0,5.0,5.0,5.0,5.0],"velocity_scaling":1.0,"acceleration_scaling":1.0,"effective_velocity":[3.141592653589793,3.141592653589793,3.141592653589793,3.141592653589793,3.141592653589793,3.141592653589793],"effective_acceleration":[5.0,5.0,5.0,5.0,5.0,5.0]},"timeout_s":10.0,"seed":0,"clearance_m":0.0}
+---
+> {"schema":"ssrobot.PlanningRequest","version":3,"robot":"geodude","description":"7ffdc4e07f8931250486b653a887a625565041ea26703cf111b5dc7aaeebff24","snapshot":"8d14675a2865a3190ed9c1687f8a43a1850497224eb90891da40756a9a8b2720","revision":0,"component":"right_arm","group":"right_arm","joints":["right_ur5e/shoulder_pan_joint","right_ur5e/shoulder_lift_joint","right_ur5e/elbow_joint","right_ur5e/wrist_1_joint","right_ur5e/wrist_2_joint","right_ur5e/wrist_3_joint"],"start":[2.5312066078186035,-1.025328592663147,-1.8657585382461548,-0.20165141046557622,0.9150075912475586,-0.06137401262392217],"frame":null,"goal":{"schema":"ssrobot.ConfigurationGoal","version":1,"configurations":[[3.553,-0.17,-0.844,1.015,0.411,-0.643]]},"path_constraint":[],"constraints":["acceleration_limits","collision","position_limits","velocity_limits"],"limits":{"joints":["right_ur5e/shoulder_pan_joint","right_ur5e/shoulder_lift_joint","right_ur5e/elbow_joint","right_ur5e/wrist_1_joint","right_ur5e/wrist_2_joint","right_ur5e/wrist_3_joint"],"velocity":[3.141592653589793,3.141592653589793,3.141592653589793,3.141592653589793,3.141592653589793,3.141592653589793],"acceleration":[5.0,5.0,5.0,5.0,5.0,5.0],"velocity_scaling":1.0,"acceleration_scaling":1.0,"effective_velocity":[3.141592653589793,3.141592653589793,3.141592653589793,3.141592653589793,3.141592653589793,3.141592653589793],"effective_acceleration":[5.0,5.0,5.0,5.0,5.0,5.0]},"timeout_s":10.0,"seed":0,"clearance_m":0.0}
+== frozen/problems/eval-geodude-held-object/snapshot.json
+1c1
+< {"schema":"ssrobot.SceneSnapshot","version":3,"description":"7ffdc4e07f8931250486b653a887a625565041ea26703cf111b5dc7aaeebff24","runtime":"mujoco","model":"66b3f3df511cc27ecf1be1d7ba1396c3f9d311d1449a525697cfe7574f89546e:04ea44067f5e18ddf7d4e3dd99ec65162d75414a519176d6fe4a5fed09d8b34c","stamp":{"clock":"mujoco:geodude","time_ns":0},"revision":0,"joints":["left_arm_linear_vention","left_ur5e/shoulder_pan_joint","left_ur5e/shoulder_lift_joint","left_ur5e/elbow_joint","left_ur5e/wrist_1_joint","left_ur5e/wrist_2_joint","left_ur5e/wrist_3_joint","left_ur5e/gripper/right_driver_joint","left_ur5e/gripper/right_coupler_joint","left_ur5e/gripper/right_spring_link_joint","left_ur5e/gripper/right_follower_joint","left_ur5e/gripper/left_driver_joint","left_ur5e/gripper/left_coupler_joint","left_ur5e/gripper/left_spring_link_joint","left_ur5e/gripper/left_follower_joint","right_arm_linear_vention","right_ur5e/shoulder_pan_joint","right_ur5e/shoulder_lift_joint","right_ur5e/elbow_joint","right_ur5e/wrist_1_joint","right_ur5e/wrist_2_joint","right_ur5e/wrist_3_joint","right_ur5e/gripper/right_driver_joint","right_ur5e/gripper/right_coupler_joint","right_ur5e/gripper/right_spring_link_joint","right_ur5e/gripper/right_follower_joint","right_ur5e/gripper/left_driver_joint","right_ur5e/gripper/left_coupler_joint","right_ur5e/gripper/left_spring_link_joint","right_ur5e/gripper/left_follower_joint"],"positions":[0.25,-2.589130703602926,-2.1601325474181117,1.8716824690448206,3.44891802846875,-0.8690908590899866,-0.061783615742818654,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.25,2.5312066078186035,-1.025328592663147,-1.8657585382461548,-0.20165141046557622,0.9150075912475586,-0.06137401262392217,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"objects":[{"name":"can_0","pose":{"position":[0.20640882765424165,-0.08503879168634415,0.9362462794662626],"quat_wxyz":[0.5867532959802947,-0.552538880734403,-0.4141223786957799,-0.4229941020822666]},"status":"measured"}],"fixtures":["recycle_bin_0","recycle_bin_1"],"attachments":[{"object":"can_0","end_effector":"right_hand","transform":{"position":[0.0,0.0,0.04],"quat_wxyz":[0.7071067811865476,0.0,0.7071067811865476,0.0]},"allow":["right_ur5e/gripper/left_follower","right_ur5e/gripper/left_pad","right_ur5e/gripper/right_follower","right_ur5e/gripper/right_pad"],"held":true}],"articulated":[]}
+---
+> {"schema":"ssrobot.SceneSnapshot","version":3,"description":"7ffdc4e07f8931250486b653a887a625565041ea26703cf111b5dc7aaeebff24","runtime":"mujoco","model":"d73cfbe362591f7077afecc055601a22ba387a9a686de88bf68b9c11c1217239:ed197bd221380e0b40d5cb590a5d3e20dd7a02ae7bef96277545aa9a38c62624","stamp":{"clock":"mujoco:geodude","time_ns":0},"revision":0,"joints":["left_arm_linear_vention","left_ur5e/shoulder_pan_joint","left_ur5e/shoulder_lift_joint","left_ur5e/elbow_joint","left_ur5e/wrist_1_joint","left_ur5e/wrist_2_joint","left_ur5e/wrist_3_joint","left_ur5e/gripper/right_driver_joint","left_ur5e/gripper/right_coupler_joint","left_ur5e/gripper/right_spring_link_joint","left_ur5e/gripper/right_follower_joint","left_ur5e/gripper/left_driver_joint","left_ur5e/gripper/left_coupler_joint","left_ur5e/gripper/left_spring_link_joint","left_ur5e/gripper/left_follower_joint","right_arm_linear_vention","right_ur5e/shoulder_pan_joint","right_ur5e/shoulder_lift_joint","right_ur5e/elbow_joint","right_ur5e/wrist_1_joint","right_ur5e/wrist_2_joint","right_ur5e/wrist_3_joint","right_ur5e/gripper/right_driver_joint","right_ur5e/gripper/right_coupler_joint","right_ur5e/gripper/right_spring_link_joint","right_ur5e/gripper/right_follower_joint","right_ur5e/gripper/left_driver_joint","right_ur5e/gripper/left_coupler_joint","right_ur5e/gripper/left_spring_link_joint","right_ur5e/gripper/left_follower_joint"],"positions":[0.25,-2.589130703602926,-2.1601325474181117,1.8716824690448206,3.44891802846875,-0.8690908590899866,-0.061783615742818654,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.25,2.5312066078186035,-1.025328592663147,-1.8657585382461548,-0.20165141046557622,0.9150075912475586,-0.06137401262392217,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"objects":[{"name":"can_0","pose":{"position":[0.20640882765424165,-0.08503879168634415,0.9362462794662626],"quat_wxyz":[0.5867532959802947,-0.552538880734403,-0.4141223786957799,-0.4229941020822666]},"status":"measured"}],"fixtures":["recycle_bin_0","recycle_bin_1"],"attachments":[{"object":"can_0","end_effector":"right_hand","transform":{"position":[0.0,0.0,0.04],"quat_wxyz":[0.7071067811865476,0.0,0.7071067811865476,0.0]},"allow":["right_ur5e/gripper/left_follower","right_ur5e/gripper/left_pad","right_ur5e/gripper/right_follower","right_ur5e/gripper/right_pad"],"held":true}],"articulated":[]}
+== frozen/problems/eval-geodude-infeasible/problem.json
+31c31
+<     "identity": "66b3f3df511cc27ecf1be1d7ba1396c3f9d311d1449a525697cfe7574f89546e:04ea44067f5e18ddf7d4e3dd99ec65162d75414a519176d6fe4a5fed09d8b34c",
+---
+>     "identity": "d73cfbe362591f7077afecc055601a22ba387a9a686de88bf68b9c11c1217239:ed197bd221380e0b40d5cb590a5d3e20dd7a02ae7bef96277545aa9a38c62624",
+== frozen/problems/eval-geodude-infeasible/request.json
+1c1
+< {"schema":"ssrobot.PlanningRequest","version":3,"robot":"geodude","description":"7ffdc4e07f8931250486b653a887a625565041ea26703cf111b5dc7aaeebff24","snapshot":"3a94a67e29d21661fadbe3cbdeeeb404da95ad17d5d1bd942fdb845c8a491b6d","revision":0,"component":"right_arm","group":"right_arm","joints":["right_ur5e/shoulder_pan_joint","right_ur5e/shoulder_lift_joint","right_ur5e/elbow_joint","right_ur5e/wrist_1_joint","right_ur5e/wrist_2_joint","right_ur5e/wrist_3_joint"],"start":[2.5312066078186035,-1.025328592663147,-1.8657585382461548,-0.20165141046557622,0.9150075912475586,-0.06137401262392217],"frame":null,"goal":{"schema":"ssrobot.ConfigurationGoal","version":1,"configurations":[[3.013,-1.659,-1.632,0.15,1.699,0.485]]},"path_constraint":[],"constraints":["acceleration_limits","collision","position_limits","velocity_limits"],"limits":{"joints":["right_ur5e/shoulder_pan_joint","right_ur5e/shoulder_lift_joint","right_ur5e/elbow_joint","right_ur5e/wrist_1_joint","right_ur5e/wrist_2_joint","right_ur5e/wrist_3_joint"],"velocity":[3.141592653589793,3.141592653589793,3.141592653589793,3.141592653589793,3.141592653589793,3.141592653589793],"acceleration":[5.0,5.0,5.0,5.0,5.0,5.0],"velocity_scaling":1.0,"acceleration_scaling":1.0,"effective_velocity":[3.141592653589793,3.141592653589793,3.141592653589793,3.141592653589793,3.141592653589793,3.141592653589793],"effective_acceleration":[5.0,5.0,5.0,5.0,5.0,5.0]},"timeout_s":10.0,"seed":0,"clearance_m":0.0}
+---
+> {"schema":"ssrobot.PlanningRequest","version":3,"robot":"geodude","description":"7ffdc4e07f8931250486b653a887a625565041ea26703cf111b5dc7aaeebff24","snapshot":"c626ac48fb32f50b5fe0ea17560953701d575cee46676c32c027bfc765bac67b","revision":0,"component":"right_arm","group":"right_arm","joints":["right_ur5e/shoulder_pan_joint","right_ur5e/shoulder_lift_joint","right_ur5e/elbow_joint","right_ur5e/wrist_1_joint","right_ur5e/wrist_2_joint","right_ur5e/wrist_3_joint"],"start":[2.5312066078186035,-1.025328592663147,-1.8657585382461548,-0.20165141046557622,0.9150075912475586,-0.06137401262392217],"frame":null,"goal":{"schema":"ssrobot.ConfigurationGoal","version":1,"configurations":[[3.013,-1.659,-1.632,0.15,1.699,0.485]]},"path_constraint":[],"constraints":["acceleration_limits","collision","position_limits","velocity_limits"],"limits":{"joints":["right_ur5e/shoulder_pan_joint","right_ur5e/shoulder_lift_joint","right_ur5e/elbow_joint","right_ur5e/wrist_1_joint","right_ur5e/wrist_2_joint","right_ur5e/wrist_3_joint"],"velocity":[3.141592653589793,3.141592653589793,3.141592653589793,3.141592653589793,3.141592653589793,3.141592653589793],"acceleration":[5.0,5.0,5.0,5.0,5.0,5.0],"velocity_scaling":1.0,"acceleration_scaling":1.0,"effective_velocity":[3.141592653589793,3.141592653589793,3.141592653589793,3.141592653589793,3.141592653589793,3.141592653589793],"effective_acceleration":[5.0,5.0,5.0,5.0,5.0,5.0]},"timeout_s":10.0,"seed":0,"clearance_m":0.0}
+== frozen/problems/eval-geodude-infeasible/snapshot.json
+1c1
+< {"schema":"ssrobot.SceneSnapshot","version":3,"description":"7ffdc4e07f8931250486b653a887a625565041ea26703cf111b5dc7aaeebff24","runtime":"mujoco","model":"66b3f3df511cc27ecf1be1d7ba1396c3f9d311d1449a525697cfe7574f89546e:04ea44067f5e18ddf7d4e3dd99ec65162d75414a519176d6fe4a5fed09d8b34c","stamp":{"clock":"mujoco:geodude","time_ns":0},"revision":0,"joints":["left_arm_linear_vention","left_ur5e/shoulder_pan_joint","left_ur5e/shoulder_lift_joint","left_ur5e/elbow_joint","left_ur5e/wrist_1_joint","left_ur5e/wrist_2_joint","left_ur5e/wrist_3_joint","left_ur5e/gripper/right_driver_joint","left_ur5e/gripper/right_coupler_joint","left_ur5e/gripper/right_spring_link_joint","left_ur5e/gripper/right_follower_joint","left_ur5e/gripper/left_driver_joint","left_ur5e/gripper/left_coupler_joint","left_ur5e/gripper/left_spring_link_joint","left_ur5e/gripper/left_follower_joint","right_arm_linear_vention","right_ur5e/shoulder_pan_joint","right_ur5e/shoulder_lift_joint","right_ur5e/elbow_joint","right_ur5e/wrist_1_joint","right_ur5e/wrist_2_joint","right_ur5e/wrist_3_joint","right_ur5e/gripper/right_driver_joint","right_ur5e/gripper/right_coupler_joint","right_ur5e/gripper/right_spring_link_joint","right_ur5e/gripper/right_follower_joint","right_ur5e/gripper/left_driver_joint","right_ur5e/gripper/left_coupler_joint","right_ur5e/gripper/left_spring_link_joint","right_ur5e/gripper/left_follower_joint"],"positions":[0.25,-2.589130703602926,-2.1601325474181117,1.8716824690448206,3.44891802846875,-0.8690908590899866,-0.061783615742818654,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.25,2.5312066078186035,-1.025328592663147,-1.8657585382461548,-0.20165141046557622,0.9150075912475586,-0.06137401262392217,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"objects":[{"name":"can_0","pose":{"position":[0.141618,-0.495955,0.8155],"quat_wxyz":[0.2706679362370024,0.0,0.0,0.9626727732169441]},"status":"measured"}],"fixtures":["recycle_bin_0","recycle_bin_1"],"attachments":[],"articulated":[]}
+---
+> {"schema":"ssrobot.SceneSnapshot","version":3,"description":"7ffdc4e07f8931250486b653a887a625565041ea26703cf111b5dc7aaeebff24","runtime":"mujoco","model":"d73cfbe362591f7077afecc055601a22ba387a9a686de88bf68b9c11c1217239:ed197bd221380e0b40d5cb590a5d3e20dd7a02ae7bef96277545aa9a38c62624","stamp":{"clock":"mujoco:geodude","time_ns":0},"revision":0,"joints":["left_arm_linear_vention","left_ur5e/shoulder_pan_joint","left_ur5e/shoulder_lift_joint","left_ur5e/elbow_joint","left_ur5e/wrist_1_joint","left_ur5e/wrist_2_joint","left_ur5e/wrist_3_joint","left_ur5e/gripper/right_driver_joint","left_ur5e/gripper/right_coupler_joint","left_ur5e/gripper/right_spring_link_joint","left_ur5e/gripper/right_follower_joint","left_ur5e/gripper/left_driver_joint","left_ur5e/gripper/left_coupler_joint","left_ur5e/gripper/left_spring_link_joint","left_ur5e/gripper/left_follower_joint","right_arm_linear_vention","right_ur5e/shoulder_pan_joint","right_ur5e/shoulder_lift_joint","right_ur5e/elbow_joint","right_ur5e/wrist_1_joint","right_ur5e/wrist_2_joint","right_ur5e/wrist_3_joint","right_ur5e/gripper/right_driver_joint","right_ur5e/gripper/right_coupler_joint","right_ur5e/gripper/right_spring_link_joint","right_ur5e/gripper/right_follower_joint","right_ur5e/gripper/left_driver_joint","right_ur5e/gripper/left_coupler_joint","right_ur5e/gripper/left_spring_link_joint","right_ur5e/gripper/left_follower_joint"],"positions":[0.25,-2.589130703602926,-2.1601325474181117,1.8716824690448206,3.44891802846875,-0.8690908590899866,-0.061783615742818654,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.25,2.5312066078186035,-1.025328592663147,-1.8657585382461548,-0.20165141046557622,0.9150075912475586,-0.06137401262392217,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"objects":[{"name":"can_0","pose":{"position":[0.141618,-0.495955,0.8155],"quat_wxyz":[0.2706679362370024,0.0,0.0,0.9626727732169441]},"status":"measured"}],"fixtures":["recycle_bin_0","recycle_bin_1"],"attachments":[],"articulated":[]}
+== frozen/scenes/ada-cylinder/scene.xml
+1c1
+< <!-- Collision geometry only, frozen for the ssrobot planning corpus by corpus/capture/ada_world.py from ssrobot's references/scenes/ada-cylinder.xml: the hospital table, a 4 cm cylinder on it, a floor, and the seated user's head. See worlds/ada/provenance.json. -->
+---
+> <!-- Collision geometry only, frozen for the ssrobot planning corpus by benchmarks/planning/capture/ada_world.py from ssrobot's references/scenes/ada-cylinder.xml: the hospital table, a 4 cm cylinder on it, a floor, and the seated user's head. See worlds/ada/provenance.json. -->
+== frozen/scenes/geodude-recycling/scene.xml
+1c1
+< <!-- Collision geometry only, frozen for the ssrobot planning corpus by corpus/capture/geodude_world.py: the recycling scene at seed 0 with {'can': 1}, as personalrobotics/geodude@88fe6b330fc683d1548dfd133dec7214e361a3c7 stages it from personalrobotics/prl_assets@5838b06bcb287633d86326920bf3647e90ba4b38. -->
+---
+> <!-- Collision geometry only, frozen for the ssrobot planning corpus by benchmarks/planning/capture/geodude_world.py: the recycling scene at seed 0 with {'can': 1}, as personalrobotics/geodude@88fe6b330fc683d1548dfd133dec7214e361a3c7 stages it from personalrobotics/prl_assets@5838b06bcb287633d86326920bf3647e90ba4b38. -->
+== frozen/worlds/ada/models/ada.xml
+1c1
+< <!-- Collision geometry only, frozen for the ssrobot planning corpus by corpus/capture/ada_world.py from personalrobotics/ada_assets@fe6e46b26d2cac7943b08be549454e598b06f91e src/ada_assets/models/ada.xml. Visual-only geoms and the meshes only they used are removed; see provenance.json. -->
+---
+> <!-- Collision geometry only, frozen for the ssrobot planning corpus by benchmarks/planning/capture/ada_world.py from personalrobotics/ada_assets@fe6e46b26d2cac7943b08be549454e598b06f91e src/ada_assets/models/ada.xml. Visual-only geoms and the meshes only they used are removed; see provenance.json. -->
+== frozen/worlds/ada/provenance.json
+4,5c4,5
+<     "script": "corpus/capture/ada_world.py",
+<     "sha256": "d93d3b9e68258c080692e4fe6c43364c7316ecd507511a30e16a9b12fa2ae111"
+---
+>     "script": "benchmarks/planning/capture/ada_world.py",
+>     "sha256": "fe226389eedd2272eb0ed04d0bf717aecdf4dce2db6860e88c1d1f3dad319af2"
+== frozen/worlds/geodude/models/geodude/geodude.xml
+1c1
+< <!-- Collision geometry only, frozen for the ssrobot planning corpus by corpus/capture/geodude_world.py from personalrobotics/geodude_assets@9b53f79af2dd68a6eb14a41afde77c989a99c5dc src/geodude_assets/models/geodude/geodude.xml. Visual-only geoms and the meshes only they used are removed; see provenance.json. -->
+---
+> <!-- Collision geometry only, frozen for the ssrobot planning corpus by benchmarks/planning/capture/geodude_world.py from personalrobotics/geodude_assets@9b53f79af2dd68a6eb14a41afde77c989a99c5dc src/geodude_assets/models/geodude/geodude.xml. Visual-only geoms and the meshes only they used are removed; see provenance.json. -->
+== frozen/worlds/geodude/provenance.json
+4,5c4,5
+<     "script": "corpus/capture/geodude_world.py",
+<     "sha256": "a058f32751e3b620d0735381c4da9a00e4bd29cfb5a6ea9f63f76cc34ae355a3"
+---
+>     "script": "benchmarks/planning/capture/geodude_world.py",
+>     "sha256": "ad30d05fb178d8746702885cb51c675b6baa13cdfa8f42c75774c3b9e0a421aa"
+[2026-12-23T14:52:51Z] end
+EXIT=0

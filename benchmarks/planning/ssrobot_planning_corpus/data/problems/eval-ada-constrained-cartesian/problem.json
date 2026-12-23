@@ -1,0 +1,35 @@
+{
+  "category": "constrained_cartesian",
+  "expected": "feasible",
+  "id": "eval-ada-constrained-cartesian",
+  "manipulator": "arm",
+  "schema": "ssrobot_planning_corpus.Problem",
+  "schema_version": 1,
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "split": "evaluation",
+  "summary": "ADA's arm, the fork level throughout (its tine within 0.05 rad of horizontal, across the user's front: a TSR path constraint, free to turn about the tine), from over the plate on the table to in front of the user's mouth, where staging holds the fork tip.",
+  "time_budget_s": 30.0,
+  "validation": {
+    "contract": {
+      "fixed_period": true,
+      "interpolation": "linear",
+      "period_ns": 8000000
+    },
+    "distance_tolerance": 1e-09,
+    "goal_tolerance": 0.001,
+    "limit_tolerance": 1e-09,
+    "oracle_step_rad": 0.01,
+    "region_slack": 0.001
+  },
+  "world": {
+    "identity": "28f73068e6e7ea3c4ddf59b2c2a56bf8e2921fd20e5e75d8f3061d12a3f2c4f9:65e3daf66225f1874bec1056fb67642b58fc4a1bf7c91852fbc296a0ca6936e9",
+    "package": "worlds/ada",
+    "scene": "scenes/ada-cylinder/scene.xml"
+  }
+}
