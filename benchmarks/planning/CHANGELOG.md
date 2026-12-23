@@ -1,14 +1,18 @@
 # Changelog
 
-The changes to `ssrobot-planning-corpus`, released apart from ssrobot with `corpus-v*`
-tags ([Releasing](README.md#releasing)). A release's section names its known
+The changes to `ssrobot-planning-corpus`, released apart from ssrobot as a bundle on a
+`corpus-v*` GitHub Release ([Releasing](README.md#releasing)). A release's section names its known
 limitations, and the release report repeats them with the exact files they apply to.
 
-## 0.4.0 — Unreleased
+## 0.4.0 — 2026-12-23
 
 The first release of the corpus: frozen planning problems, an oracle independent of
 every adapter's validator, and semantic reports of what an adapter did with each
-problem ([README](README.md)).
+problem ([README](README.md)). It is one bundle on the GitHub Release, not a PyPI
+package: the corpus wheel, `requirements.txt` with every dependency pinned by hash from
+PyPI (ssrobot 0.1.3, ssompl 0.1.0), the reference reports, and `reproduce.py`, which
+installs them into a new environment and checks every report
+([Install a release](README.md#install-a-release)).
 
 - **Problems.** 14 problems, 7 of them in the evaluation split, each run at seeds 0 to
   4: nine on the `ur5_like` example arm by a table and a pillar, three on Geodude's
@@ -35,8 +39,8 @@ problem ([README](README.md)).
 - **Reports.** Report schema 2: `semantic.json` (verdicts, codes, identities),
   `report.json` (measurements and costs), `environment.json` (timing and versions,
   labelled nondeterministic), and each record's result and prepared command. The
-  committed reports for corpus 0.4.0 are in the repository's `corpus/reports/0.4.0/`,
-  and each GitHub Release carries them as a tarball.
+  committed reports for corpus 0.4.0 are in the repository's
+  `benchmarks/planning/reports/0.4.0/`, and the bundle carries them.
 - **Versioning.** Evaluation problems are append-only: one dropped or changed needs a
   breaking version, and any change to the corpus's files a new minor number
   (`tools/append_only.py`, against the last `corpus-v*` tag).
@@ -54,22 +58,22 @@ problem ([README](README.md)).
   command for seed 1 of the same two problems preserves its path's geometry there and
   not on Linux, a 1e-9 tolerance decided by round-off. The committed reports are
   Linux's.
-- sscbirrt's committed reports hold seven `incorrect` records, motions its own
-  validation calls valid that the oracle does not. Five come inside the clearance or
+- sscbirrt's committed reports hold five `incorrect` records, motions its own
+  validation calls valid that the oracle does not. All come inside the clearance or
   into the environment between the states sscbirrt checks: `dev-free-space`,
   `dev-clutter` and `dev-held-object` (2.7 to 4.2 mm inside the 5 mm clearance of the
   pillar), and `eval-geodude-held-object` seeds 0 and 4 (the gripper's follower 5.1 to
   7.4 mm into the bin)
   ([personalrobotics/sscbirrt#295](https://github.com/personalrobotics/sscbirrt/issues/295)).
-  Two leave `eval-ada-constrained-cartesian`'s path constraint by more than the
-  oracle's 1 mrad slack
-  ([personalrobotics/sscbirrt#296](https://github.com/personalrobotics/sscbirrt/issues/296)).
-  ssrobot's preparation refuses all but one, the constrained seed 2, whose prepared
-  command stays within the slack.
+  ssrobot's preparation refuses all five. Two more, which left
+  `eval-ada-constrained-cartesian`'s path constraint
+  ([personalrobotics/sscbirrt#296](https://github.com/personalrobotics/sscbirrt/issues/296)),
+  are correct since ssrobot 0.1.3 keeps a path constraint exactly
+  (personalrobotics/ssrobot#338).
 - ADA's world ships vendor CAD with no published redistribution terms (the Jetson
   Nano, the ROBOTIS FR12 frames, XC430 and U2D2, the Resense Hex21) and the
   wheelchair's convex parts. ADA's maintainer cleared them for redistribution on
-  2026-10-10, which covers this distribution on PyPI; `licenses/NOTICE.md` records
+  2026-10-10, which covers this distribution; `licenses/NOTICE.md` records
   each mesh's source and its license or clearance.
 - The problems are few and chosen to exercise ssrobot's planning contract, not to
   sample tasks: the corpus ranks no planner, and its times and memory are one

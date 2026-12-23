@@ -5,8 +5,8 @@
   "distances_identical": true,
   "distances_within_tolerance": true,
   "frame_mismatches": 0,
-  "frozen_model_sha256": "c2fc06c0b7d8163add5fe0e4bd5ac9a4af779197bd66795eec526d3a0d8005c9",
-  "frozen_scene_sha256": "b1847f0629b5bb8828eefeb81047c08ebe57606d2aa6da4f416077f99b24c379",
+  "frozen_model_sha256": "79d8273525a335805dbe9a981b166584a6802e7a6d8f94000459359ebf000d01",
+  "frozen_scene_sha256": "8d88fd0874b7c36b4add867556cacc8175c68348d3bef3e2244b78f0fc0debb1",
   "geoms": {
     "frozen": 59,
     "original": 125

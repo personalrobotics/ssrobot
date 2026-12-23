@@ -337,11 +337,11 @@ jobs:
       - name: The planning corpus, as its own wheel, verifies and regenerates its committed reports
         working-directory: ${{ runner.temp }}
         run: |
-          uv build --wheel --out-dir "$GITHUB_WORKSPACE/dist-corpus" "$GITHUB_WORKSPACE/corpus"
+          uv build --wheel --out-dir "$GITHUB_WORKSPACE/dist-corpus" "$GITHUB_WORKSPACE/benchmarks/planning"
           uv venv --no-project "$GITHUB_WORKSPACE/clean-corpus"
           uv pip install --python "$GITHUB_WORKSPACE/clean-corpus" "$(echo $GITHUB_WORKSPACE/dist/*.whl)[mujoco,planning]" "$(echo $GITHUB_WORKSPACE/dist-corpus/*.whl)[ssompl]" "$GITHUB_WORKSPACE"/dist-example/*.whl
           corpus="$GITHUB_WORKSPACE/clean-corpus/bin/python -P -m ssrobot_planning_corpus"
-          reports="$GITHUB_WORKSPACE/corpus/reports/0.4.0"
+          reports="$GITHUB_WORKSPACE/benchmarks/planning/reports/0.4.0"
           out="$GITHUB_WORKSPACE/artifacts/planning-corpus"
           mkdir -p "$out"
           uv pip freeze --python "$GITHUB_WORKSPACE/clean-corpus" > "$out/environment.txt"
@@ -355,15 +355,29 @@ jobs:
           $corpus check "$reports/ssompl" --adapter ssompl
           $corpus planted --out "$out/planted"
           $corpus crosscheck
-          (cd "$GITHUB_WORKSPACE" && clean-corpus/bin/python -P corpus/tools/freeze.py --check)
+          (cd "$GITHUB_WORKSPACE" && clean-corpus/bin/python -P benchmarks/planning/tools/freeze.py --check)
           # Evaluation problems are append-only against the last corpus-v* tag, fetched
           # shallow; with none, the bootstrap passes. A shallow fetch of a glob that
           # matches nothing fails, so the tags are listed first.
           tags=$(git -C "$GITHUB_WORKSPACE" ls-remote --tags origin 'refs/tags/corpus-v*')
           if [ -n "$tags" ]; then git -C "$GITHUB_WORKSPACE" fetch --force --depth=1 origin '+refs/tags/corpus-v*:refs/tags/corpus-v*'; fi
-          python3 "$GITHUB_WORKSPACE/corpus/tools/append_only.py" --out "$out/append-only.json"
+          python3 "$GITHUB_WORKSPACE/benchmarks/planning/tools/append_only.py" --out "$out/append-only.json"
           for adapter in sscbirrt ssompl planner_adapter; do diff "$reports/$adapter/semantic.json" "$out/$adapter/semantic.json"; done
           diff "$reports/planted.json" "$out/planted/planted.json"
+      # The corpus as it is released (corpus-release.yml): its bundle, extracted, and
+      # reproduce.py run from it alone, which installs requirements.txt by hash from PyPI,
+      # with ssrobot as released, not the wheel built here, and verifies every reference
+      # report. The release workflow also replans the evaluation split.
+      - name: The planning corpus's release bundle verifies with released dependencies
+        working-directory: ${{ runner.temp }}
+        run: |
+          wheel=$(echo "$GITHUB_WORKSPACE"/dist-corpus/ssrobot_planning_corpus-*.whl)
+          python3 "$GITHUB_WORKSPACE/scripts/release/corpus.py" bundle "$wheel" bundle
+          mkdir work && tar -xzf bundle/ssrobot-planning-corpus-*.tar.gz -C work
+          python=$(uv python find 3.13)
+          cd work/ssrobot-planning-corpus-*
+          "$python" -I reproduce.py --verify-only --out "$GITHUB_WORKSPACE/artifacts/planning-corpus-bundle"
+          cp "$RUNNER_TEMP"/bundle/* "$GITHUB_WORKSPACE/artifacts/planning-corpus-bundle/"
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         if: always()
         with:

@@ -10,8 +10,8 @@ $GITHUB_OUTPUT); ``index`` is ``testpypi``, ``pypi``, or ``none`` (build and ver
 The options name the distribution, its pyproject.toml and CHANGELOG.md (relative to the
 repository root), and its tags' prefix; their defaults are ssrobot's own (``ssrobot``,
 ``pyproject.toml``, ``CHANGELOG.md``, ``v``). The planning corpus's release passes
-``--name ssrobot-planning-corpus --pyproject corpus/pyproject.toml --changelog
-corpus/CHANGELOG.md --tag-prefix corpus-v``.
+``--name ssrobot-planning-corpus --pyproject benchmarks/planning/pyproject.toml
+--changelog benchmarks/planning/CHANGELOG.md --tag-prefix corpus-v``.
 
 A tag must be annotated, be the prefix plus the package's version exactly (``vX.Y.Z``
 or ``vX.Y.ZrcN`` for ssrobot), and name a version the index does not have. A release

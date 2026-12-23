@@ -12,9 +12,13 @@ sample a distribution of tasks, so a count of successes says little about a plan
 general. Planning time and memory are recorded as facts about one machine, never as
 correctness claims, and path costs are compared only where they mean the same thing.
 
-The corpus is its own distribution, `ssrobot-planning-corpus`, released apart from
-ssrobot. It depends on `ssrobot[mujoco,planning]`; `ssompl`, the second reference
-adapter, is its `ssompl` extra.
+The corpus lives in ssrobot's `benchmarks/planning/` and is released apart from ssrobot,
+only on GitHub: each release is one bundle, `ssrobot-planning-corpus-X.Y.Z.tar.gz`, on
+the `corpus-vX.Y.Z` Release, with the corpus wheel, every dependency pinned by hash, the
+reference reports, and `reproduce.py` ([Install a release](#install-a-release)). It is
+not published to PyPI. The wheel, `ssrobot-planning-corpus`, depends on
+`ssrobot[mujoco,planning]`; `ssompl`, the second reference adapter, is its `ssompl`
+extra.
 
 ## The problems
 
@@ -79,8 +83,7 @@ a change is a new corpus version, whose reports are generated again.
 
 ### Versions
 
-The corpus version is `corpus.json`'s `version` and the distribution's; a release
-candidate of the distribution, `0.4.0rc1`, carries corpus `0.4.0`. Its minor number
+The corpus version is `corpus.json`'s `version` and the distribution's. Its minor number
 moves whenever a problem is added, changed or dropped, or a world's files change, and
 every report is generated again; its patch number moves for a release that changes no
 corpus file. Evaluation problems are append-only: dropping or changing one is a breaking
@@ -247,7 +250,7 @@ ada_assets' `models/assets/PROVENANCE.md`: its immediate source, changes, origin
 origin, and license or clearance. Its vendor CAD (the Jetson Nano, the ROBOTIS FR12
 frames, XC430 and U2D2, and the Resense Hex21) and the wheelchair's convex parts have no
 published redistribution terms; ADA's maintainer cleared them for redistribution on
-2026-10-10, which covers this distribution on PyPI. The ATI Nano25, the wheelchair's own
+2026-10-10, which covers this distribution. The ATI Nano25, the wheelchair's own
 mesh and `tom.stl`, cleared too, are not shipped: no collision geom uses them.
 
 ## Licenses
@@ -343,13 +346,34 @@ that ended `timeout` is `budget_sensitive`.
 - `records/<problem>/<seed>/result.json` and `prepared.json`: the adapter's result and
   the prepared command, in ssrobot's wire format.
 
+## Install a release
+
+From the `corpus-vX.Y.Z` GitHub Release, download the bundle and `SHA256SUMS`; then, with
+Python 3.11 to 3.13 on Linux x86-64:
+
+```sh
+sha256sum -c SHA256SUMS
+tar -xzf ssrobot-planning-corpus-0.4.0.tar.gz
+cd ssrobot-planning-corpus-0.4.0
+python3 reproduce.py
+```
+
+`reproduce.py` ([`tools/reproduce.py`](tools/reproduce.py)) checks every bundled file
+against `MANIFEST.sha256`; installs `requirements.txt` by hash, from PyPI, and the
+bundled wheel without dependencies into a new environment, `env/`; verifies every
+reference report; and, unless `--verify-only`, plans sscbirrt's evaluation split twice
+and requires the reference records, the planted matrix's reference outcomes, and the
+crosscheck. It writes `reproduced/verify.json`, the commands it ran, and the
+environment's `pip freeze`. To run an adapter of your own, install it into `env/` and run
+`env/bin/python -m ssrobot_planning_corpus run --adapter module:factory --out DIR`.
+
 ## Run it
 
-From the repository root:
+From the repository root, with ssrobot built from the checkout:
 
 ```sh
 uv build --wheel --out-dir dist
-uv build --wheel --out-dir dist corpus
+uv build --wheel --out-dir dist benchmarks/planning
 uv build --wheel --out-dir dist examples/planner_adapter
 uv venv --no-project --python 3.13 corpus-env
 uv pip install --python corpus-env "$(echo dist/ssrobot-0*.whl)[mujoco,planning]" "$(echo dist/ssrobot_planning_corpus-*.whl)[ssompl]" dist/ssrobot_planner_adapter_example-*.whl
@@ -357,7 +381,7 @@ py="corpus-env/bin/python -P -m ssrobot_planning_corpus"
 $py run --adapter sscbirrt --out runs/sscbirrt
 $py run --adapter ssompl --out runs/ssompl
 $py run --adapter planner_adapter:make --processor rest_to_rest --out runs/planner_adapter
-diff corpus/reports/0.4.0/sscbirrt/semantic.json runs/sscbirrt/semantic.json
+diff benchmarks/planning/reports/0.4.0/sscbirrt/semantic.json runs/sscbirrt/semantic.json
 ```
 
 `--adapter` is `sscbirrt` (`CBiRRT.from_package`, as the planner conformance kit builds
@@ -369,10 +393,10 @@ it), `ssompl` (`ssompl.make`), or any `module:factory`, called as
 Verify and regenerate:
 
 ```sh
-$py verify corpus/reports/0.4.0/ssompl
-$py check corpus/reports/0.4.0/ssompl --adapter ssompl
+$py verify benchmarks/planning/reports/0.4.0/ssompl
+$py check benchmarks/planning/reports/0.4.0/ssompl --adapter ssompl
 $py planted --out runs/planted
-diff corpus/reports/0.4.0/planted.json runs/planted/planted.json
+diff benchmarks/planning/reports/0.4.0/planted.json runs/planted/planted.json
 $py crosscheck
 ```
 
@@ -413,31 +437,41 @@ exactly that record:
 (`sscbirrt/`, `ssompl/`, `planner_adapter/`, each with its records), `planted.json`,
 `geodude-equivalence.json`, `ada-equivalence.json`, and the script and log that
 generated them,
-[`20261222T161029Z-corpus-reports.sh`](reports/0.4.0/20261222T161029Z-corpus-reports.sh)
+[`20261223T150013Z-corpus-reports.sh`](reports/0.4.0/20261223T150013Z-corpus-reports.sh)
 and its `.log`. They were generated on Linux x86-64 with Python 3.13 from a clean
-checkout of `606e604`, ssrobot 0.1.3, and the wheels built from it. The script
+checkout of `9dea53c`, ssrobot 0.1.3, and the wheels built from it. The script
 captured Geodude's and ADA's worlds again and found the committed bytes, ran both
 equivalence checks, ran every adapter and the planted matrix twice, and the two runs
-were byte-identical but for `environment.json`. Every run verifies, the crosscheck agrees, and the corpus rebuilds
-from its sources to the same bytes. Last, it compared each run with the reports
-committed at `a71deac`, made with ssrobot 0.1.3rc1 and, for sscbirrt, the fix for
-ssrobot#338: the stored results and commands,
-`planted.json` and both equivalence results are the same bytes, and so are every
-`semantic.json` and `report.json` but for sscbirrt's `adapter_distribution`, which names
-the ssrobot that carries the adapter. Before that fix, the reports at `2a75ec0`, made
-with ssrobot 0.1.2, were checked the same way. Those reports, of report schema 2, were themselves
-compared with schema 1's, committed at `7fd4117`: every verdict was the same, and only
-the findings' pair fields differed. Where schema 1's worst pair is still checked it is
-now the closest environment pair, at the same distance, in all 259 such findings; in the
-other 55 it was a pair now left out as rigid, among them the Robotiq drivers at 7.0 mm
-and ADA's finger tips at 4.36 mm. The worlds were captured and frozen on
+were byte-identical but for `environment.json`. Every run verifies, the crosscheck
+agrees, and the corpus rebuilds from its sources to the same bytes.
+
+They follow the corpus's move from `corpus/` to `benchmarks/planning/`. The worlds were
+captured again there by
+[`capture/20261223T145214Z-worlds-capture.sh`](capture/20261223T145214Z-worlds-capture.sh),
+whose `.log` lists every file's sha256 and every difference from the frozen corpus
+before: the capture scripts' path and sha256 in each `provenance.json` and the worlds'
+and scenes' header comments, hence the Geodude and ADA problems' model identities and
+the manifest. Compared with the reports committed at `86c66da`, before the recapture,
+every verdict, record and summary is the same, but for the identities and fingerprints
+of those five problems and `corpus_manifest_sha256`; `planted.json` differs only in the
+manifest, and the equivalence results only in the frozen files' sha256. Those reports
+were themselves the ones made at `606e604` for ssrobot 0.1.3, which differ from
+`a71deac`'s, made with ssrobot 0.1.3rc1 and, for sscbirrt, the fix for ssrobot#338, only
+in sscbirrt's `adapter_distribution`; the reports at `2a75ec0`, made with ssrobot 0.1.2
+before that fix, were checked the same way. Those reports, of report schema 2, were
+themselves compared with schema 1's, committed at `7fd4117`: every verdict was the same,
+and only the findings' pair fields differed. Where schema 1's worst pair is still checked
+it is now the closest environment pair, at the same distance, in all 259 such findings;
+in the other 55 it was a pair now left out as rigid, among them the Robotiq drivers at
+7.0 mm and ADA's finger tips at 4.36 mm. The worlds were first captured and frozen on
 Linux by
-[`capture/20261212T191220Z-worlds-capture.sh`](capture/20261212T191220Z-worlds-capture.sh),
-whose `.log` lists every file's sha256; Geodude's were first captured for 0.2.0 by
+[`capture/20261212T191220Z-worlds-capture.sh`](capture/20261212T191220Z-worlds-capture.sh);
+Geodude's were first captured for 0.2.0 by
 [`capture/20261212T165341Z-geodude-capture.sh`](capture/20261212T165341Z-geodude-capture.sh).
 0.4.0's problems were frozen on Linux by
 [`capture/20261214T020806Z-corpus-freeze.sh`](capture/20261214T020806Z-corpus-freeze.sh),
-whose `.log` lists every file's sha256 and the three that differ from 0.3.0's.
+whose `.log` lists every file's sha256 and the three that differ from 0.3.0's. Those three
+scripts and their logs ran before the move, under `corpus/`, and are kept as they ran.
 
 Verdicts per problem, over seeds 0 to 4:
 
@@ -516,48 +550,33 @@ records, and the summary, are the only ones that changed.
 
 ## Releasing
 
-The corpus is released apart from ssrobot, from an annotated `corpus-v*` tag, by
-[`corpus-release.yml`](../.github/workflows/corpus-release.yml), which publishes only
-through PyPI's Trusted Publishing. `corpus-vX.Y.ZrcN` publishes to TestPyPI and
-`corpus-vX.Y.Z` to PyPI; each publish job waits in its protected environment, `testpypi`
-or `pypi`, for a maintainer's approval. Before it publishes, the run builds the wheel
-and the sdist once, installs the wheel in a clean environment with ssrobot from PyPI,
-runs `verify` on every committed report, `tools/freeze.py --check` and
-`tools/append_only.py`, and writes the sha256 of every file. After publishing it
-installs the release back from the index, runs `verify` again and sscbirrt's
-evaluation split (twice, the same bytes, its records the committed ones), and, for a
-release, creates the GitHub Release with the wheel, the sdist, `SHA256SUMS`, the
-reports tarball, the environments' `pip freeze` and the commands run.
+The corpus is released apart from ssrobot, from an annotated `corpus-vX.Y.Z` tag, by
+[`corpus-release.yml`](../../.github/workflows/corpus-release.yml), only as a GitHub
+Release. The run builds the corpus wheel and the bundle
+([`scripts/release/corpus.py`](../../scripts/release/corpus.py) `bundle`) twice and
+requires the same bytes; then, on a fresh runner with nothing from the checkout, extracts
+the bundle and runs `reproduce.py` in full, with every dependency from PyPI by hash. From
+the checkout it runs `tools/freeze.py --check` and `tools/append_only.py`. It writes the
+release report, with the sha256 of every file and what was reproduced, and creates the
+Release with the bundle, its `SHA256SUMS` and the report. Its only write permission is the
+Release job's `contents: write`; the tag is the gate.
 
-The guard refuses a tag that is not the version in `pyproject.toml` exactly, a release
-whose `CHANGELOG.md` section is not dated, or a release not on `main`; the append-only
-check refuses a `corpus.json` version other than the distribution's without its `rcN`.
+`requirements.txt` is `uv pip compile --universal --generate-hashes` of the wheel's
+dependencies and its `ssompl` extra, from PyPI alone, constrained to the versions
+ssrobot's `uv.lock` verifies, for Python 3.11 to 3.13. ssrobot in it is the newest release
+the wheel allows, so a release reproduces with released ssrobot, never the checkout's.
+CI builds the bundle on every change and runs `reproduce.py --verify-only` from it.
 
-A release candidate, from the repository root:
+The guard refuses a tag that is not `corpus-v` plus the version in `pyproject.toml`
+exactly, a release whose `CHANGELOG.md` section is not dated, a release not on `main`, and
+any `rc` tag: there are no release candidates by tag. A manual run is the candidate: it
+does everything but create the Release, and the bundle and the report are its artifacts.
 
 ```sh
-# In a pull request: corpus/pyproject.toml's version = "0.4.0rc1" (corpus.json stays 0.4.0),
-# and CHANGELOG.md's section "## 0.4.0 — Unreleased". After it merges:
+gh workflow run corpus-release.yml --ref BRANCH        # the candidate, from any branch
+# In a pull request: pyproject.toml's version = corpus.json's, "0.4.0", and CHANGELOG.md's
+# section dated "## 0.4.0 — YYYY-MM-DD". After it merges:
 git switch main && git pull
-git tag -a corpus-v0.4.0rc1 -m "ssrobot-planning-corpus 0.4.0rc1"
-git push origin corpus-v0.4.0rc1
+git tag -a corpus-v0.4.0 -m "ssrobot-planning-corpus 0.4.0"
+git push origin corpus-v0.4.0
 ```
-
-A release is the same with `version = "0.4.0"`, the section dated
-`## 0.4.0 — YYYY-MM-DD`, and the tag `corpus-v0.4.0`. A dry run, which builds and
-verifies and publishes nothing, from any branch:
-
-```sh
-gh workflow run corpus-release.yml --ref BRANCH
-```
-
-The owner's one-time setup:
-
-1. On [PyPI](https://pypi.org/manage/account/publishing/), add a pending trusted
-   publisher: project `ssrobot-planning-corpus`, owner `personalrobotics`, repository
-   `ssrobot`, workflow `corpus-release.yml`, environment `pypi`.
-2. On [TestPyPI](https://test.pypi.org/manage/account/publishing/), the same with
-   environment `testpypi`.
-3. In the repository's Settings, Environments, give both `testpypi` and `pypi` the tag
-   rule `corpus-v*` among their deployment branches and tags, beside ssrobot's `v*`.
-   Neither allows a branch, so a dry run can never reach a publish job's credentials.

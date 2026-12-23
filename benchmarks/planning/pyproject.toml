@@ -6,7 +6,7 @@
 # ssrobot itself.
 [project]
 name = "ssrobot-planning-corpus"
-version = "0.4.0rc1"
+version = "0.4.0"
 description = "Frozen planning problems, an independent oracle, and semantic reports for ssrobot planner adapters."
 requires-python = ">=3.11,<3.14"  # ompl 2.0.1, which ssompl needs, has wheels for cp311 to cp313
 # The corpus is MIT; its Geodude world carries the Robotiq 2F-140 (BSD-2-Clause) and UR5e
@@ -14,7 +14,7 @@ requires-python = ">=3.11,<3.14"  # ompl 2.0.1, which ssompl needs, has wheels f
 # (BSD-3-Clause) and vendor CAD its maintainer cleared for redistribution. data/licenses/
 # holds the texts and NOTICE.md, which lists every ADA mesh's source and license.
 license = "MIT AND BSD-2-Clause AND BSD-3-Clause"
-dependencies = ["ssrobot[mujoco,planning]>=0.1.2,<0.2"]
+dependencies = ["ssrobot[mujoco,planning]>=0.1.3,<0.2"]
 
 [project.optional-dependencies]
 ssompl = ["ssompl==0.1.0"]

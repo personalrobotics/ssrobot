@@ -1,52 +1,86 @@
-"""The planning corpus's release checks and report (corpus-release.yml).
+"""Build the planning corpus's release bundle, and its release report (corpus-release.yml).
 
 Usage:
-  python scripts/release/corpus.py verify PYTHON REPORTS_DIR OUT_DIR [--wheel WHEEL]
-                                          [--evaluation ADAPTER]
+  python scripts/release/corpus.py bundle WHEEL OUT_DIR
   python scripts/release/corpus.py report ARTIFACTS_DIR OUT_DIR
-  python scripts/release/corpus.py installed RELEASE_REPORT PUBLISHED_JSON VERIFY_JSON
 
-``verify`` runs, with PYTHON, the interpreter of a clean environment with
-ssrobot-planning-corpus installed, ``python -m ssrobot_planning_corpus verify`` on each
-committed report in REPORTS_DIR (``corpus/reports/<corpus version>``). With
-``--evaluation ADAPTER`` it also runs the adapter on the evaluation split twice: the two
-runs must be the same bytes but for ``environment.json``, the first must verify, and its
-records and summary must be the committed report's for the evaluation problems. Writes
-OUT_DIR/verify.json, with the installed versions and WHEEL's sha256 when given, and
-OUT_DIR/commands.txt, every command run, and exits non-zero unless all of it passed.
+``bundle`` assembles ``ssrobot-planning-corpus-<version>/`` from WHEEL (the corpus wheel
+built from this checkout) and writes it to OUT_DIR as a deterministic
+``ssrobot-planning-corpus-<version>.tar.gz`` (sorted entries, no owners, mtime 0) with
+``SHA256SUMS``. The bundle holds:
 
-``report`` reads the guard's VERSION, TAG and INDEX from the environment and the release
-run's artifacts, one directory each: ``dist`` (the wheel, the sdist and their
-SHA256SUMS) and ``corpus-verify`` (``verify`` from the built wheel, the environment it
-ran in, the append-only comparison, ``freeze --check``'s output, and the reports
-tarball). It requires the files to match SHA256SUMS and the verified wheel to be the
-built one, and writes OUT_DIR/release-report.json with the sha256 of every file the
-release carries.
+- the wheel;
+- ``requirements.txt``: the corpus's dependencies and its ``ssompl`` extra, resolved
+  from PyPI alone by ``uv pip compile --universal --generate-hashes`` for Python 3.11 to
+  3.13, constrained to the versions ssrobot's own ``uv.lock`` verifies;
+- ``reports/``: ``benchmarks/planning/reports/<corpus version>/``, the reference reports;
+- ``reproduce.py`` (``benchmarks/planning/tools/reproduce.py``), which installs the
+  requirements by hash and the wheel into a new environment and checks every report;
+- ``README.md``, and ``MANIFEST.sha256``, every other file's sha256.
 
-``installed`` runs after publication: the index's files (scripts/release/published.py)
-must be the report's, and ``verify``, run from the environment that installed the
-release from the index, must have passed on the released version. It adds that to the
-report. Standard library only.
+``report`` reads the guard's VERSION and TAG from the environment and the release run's
+artifacts, one directory each: ``bundle`` (the tarball and its SHA256SUMS),
+``reproduce`` (``reproduce.py``'s output from the extracted bundle, the full run) and
+``checks`` (``freeze.py --check``'s output and ``append_only.py``'s JSON). It requires
+the tarball to match SHA256SUMS, the full reproduction to have passed on this version's
+wheel, and both checks to have passed, and writes OUT_DIR/release-report.json with the
+sha256 of every file the release carries. Standard library only, but ``bundle`` runs
+``uv``.
 """
 
 from __future__ import annotations
 
 import argparse
+import gzip
 import hashlib
+import io
 import json
 import os
-import shlex
+import shutil
 import subprocess
 import sys
+import tarfile
 import tempfile
+import tomllib
 from pathlib import Path
 from typing import Any
 
 ROOT = Path(__file__).resolve().parents[2]
+CORPUS = ROOT / "benchmarks" / "planning"
 DIST = "ssrobot-planning-corpus"
 STEM = "ssrobot_planning_corpus"
-VERSIONS = (DIST, "ssrobot", "mujoco", "sscbirrt", "ssik", "sstsr", "numpy")
-VERIFY_FILES = ("verify.json", "commands.txt", "environment.txt", "append-only.json")
+INDEX = "https://pypi.org/simple"
+README = """\
+# ssrobot-planning-corpus {version}
+
+Frozen planning problems for ssrobot planner adapters, an oracle independent of every
+adapter's validator, and the reference reports of ssrobot's adapters on them
+(personalrobotics/ssrobot, `benchmarks/planning/`, tag `corpus-v{version}`).
+
+- `{wheel}`: the corpus (problems, frozen worlds, oracle) and its
+  `python -m ssrobot_planning_corpus` command: `run`, `verify`, `check`, `planted`,
+  `crosscheck`.
+- `requirements.txt`: every dependency, pinned with its hashes, from PyPI.
+- `reports/`: the reference reports, and the script and log that generated them.
+- `reproduce.py`: installs `requirements.txt` by hash and the wheel into a new
+  environment, verifies every report, plans sscbirrt's evaluation split twice and
+  compares it with the reference, and runs the planted matrix and the crosscheck.
+- `MANIFEST.sha256`: every other file's sha256.
+
+With Python 3.11 to 3.13 on Linux x86-64, the platform the release verified:
+
+```sh
+sha256sum -c SHA256SUMS                     # beside the tarball, from the GitHub Release
+tar -xzf ssrobot-planning-corpus-{version}.tar.gz
+cd ssrobot-planning-corpus-{version}
+python3 reproduce.py                        # or --verify-only, which plans nothing
+```
+
+`reproduce.py` writes `reproduced/verify.json`, the commands it ran, and the
+environment's `pip freeze`, and exits non-zero unless every check passed. To run an
+adapter of your own, install it into the same environment and see the corpus README:
+`python -m ssrobot_planning_corpus run --adapter module:factory --out DIR`.
+"""
 
 
 def _sha256(path: Path) -> str:
@@ -59,219 +93,161 @@ def _load(path: Path) -> Any:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-def _tree(root: Path) -> dict[str, bytes]:
-    return {
-        p.relative_to(root).as_posix(): p.read_bytes()
-        for p in sorted(root.rglob("*"))
-        if p.is_file() and p.name != "environment.json"
-    }
+def _requirements(work: Path) -> str:
+    """The corpus's dependencies, pinned with hashes, from PyPI, as ssrobot's lock has them."""
+    project = tomllib.loads((CORPUS / "pyproject.toml").read_text(encoding="utf-8"))["project"]
+    wanted = [*project["dependencies"], *project["optional-dependencies"]["ssompl"]]
+    (work / "requirements.in").write_text("\n".join(wanted) + "\n", encoding="utf-8")
+    constraints = subprocess.run(
+        ["uv", "export", "--frozen", "--all-extras", "--no-emit-project", "--no-hashes"],
+        cwd=ROOT,
+        check=True,
+        capture_output=True,
+        text=True,
+    ).stdout
+    (work / "constraints.txt").write_text(constraints, encoding="utf-8")
+    return subprocess.run(
+        [
+            "uv",
+            "pip",
+            "compile",
+            "--quiet",
+            "--universal",
+            "--python-version",
+            "3.11",
+            "--generate-hashes",
+            "--no-header",
+            "--index-url",
+            INDEX,
+            "--constraints",
+            "constraints.txt",
+            "requirements.in",
+        ],
+        cwd=work,  # so the annotations name the files, not the temporary directory
+        check=True,
+        capture_output=True,
+        text=True,
+    ).stdout
 
 
-def verify(
-    python: str, reports: Path, out: Path, wheel: Path | None, evaluation: str | None
-) -> int:
+def _tar(tree: Path, out: Path) -> None:
+    """``tree`` as a gzipped tarball whose bytes depend only on the files."""
+    buffer = io.BytesIO()
+    with tarfile.open(fileobj=buffer, mode="w", format=tarfile.PAX_FORMAT) as tar:
+        for path in [tree, *sorted(tree.rglob("*"))]:
+            info = tar.gettarinfo(str(path), arcname=path.relative_to(tree.parent).as_posix())
+            info.uid = info.gid = 0
+            info.uname = info.gname = ""
+            info.mtime = 0
+            info.mode = 0o755 if path.is_dir() or path.name == "reproduce.py" else 0o644
+            if path.is_file():
+                with path.open("rb") as handle:
+                    tar.addfile(info, handle)
+            else:
+                tar.addfile(info)
+    with out.open("wb") as raw, gzip.GzipFile(fileobj=raw, mode="wb", mtime=0) as gz:
+        gz.write(buffer.getvalue())
+
+
+def bundle(wheel: Path, out: Path) -> int:
+    parts = wheel.name.split("-")
+    if parts[0] != STEM or len(parts) != 5:
+        raise SystemExit(f"{wheel.name} is not a {STEM} wheel")
+    version = parts[1]
+    corpus = json.loads((CORPUS / STEM / "data" / "corpus.json").read_text())["version"]
+    if corpus != version:
+        raise SystemExit(f"the wheel is {version}, the corpus {corpus}")
+    name = f"{DIST}-{version}"
     out.mkdir(parents=True, exist_ok=True)
-    commands: list[dict[str, Any]] = []
-    log = (out / "commands.txt").open("w", encoding="utf-8")
-
-    def run(*args: str) -> int:
-        argv = [python, "-P", *args]
-        print(f"$ {shlex.join(argv)}", flush=True)
-        code = subprocess.run(argv, check=False).returncode
-        commands.append({"argv": argv, "exit": code})
-        log.write(f"{shlex.join(argv)}\n# exit {code}\n")
-        log.flush()
-        return code
-
-    probe = (
-        "import importlib.metadata as m, json, platform\n"
-        f"names = {list(VERSIONS)!r}\n"
-        "def v(n):\n"
-        "    try:\n"
-        "        return m.version(n)\n"
-        "    except m.PackageNotFoundError:\n"
-        "        return None\n"
-        "print(json.dumps({'python': platform.python_version(), "
-        "'versions': {n: v(n) for n in names}}))\n"
-    )
-    found = json.loads(
-        subprocess.run([python, "-P", "-c", probe], check=True, capture_output=True).stdout
-    )
-    adapters = sorted(p.parent.name for p in reports.glob("*/semantic.json"))
-    if not adapters:
-        raise SystemExit(f"{reports} holds no committed report")
-    failures = [
-        f"{a}'s committed report does not verify"
-        for a in adapters
-        if run("-m", STEM, "verify", str(reports / a))
-    ]
-    comparison: dict[str, Any] | None = None
-    if evaluation is not None:
-        comparison = {"adapter": evaluation, "split": "evaluation", "problems": []}
-        committed = _load(reports / evaluation / "semantic.json")
-        with tempfile.TemporaryDirectory() as tmp:
-            runs = [Path(tmp) / "first", Path(tmp) / "second"]
-            for target in runs:
-                split = ("--adapter", evaluation, "--split", "evaluation")
-                if run("-m", STEM, "run", *split, "--out", str(target)):
-                    failures.append(f"{evaluation} evaluation run")
-            if not failures:
-                if _tree(runs[0]) != _tree(runs[1]):
-                    failures.append(f"two {evaluation} evaluation runs differ")
-                if run("-m", STEM, "verify", str(runs[0])):
-                    failures.append(f"the {evaluation} evaluation run does not verify")
-                mine = _load(runs[0] / "semantic.json")
-                problems = sorted(mine["summary"])
-                theirs = [r for r in committed["records"] if r["problem"] in problems]
-                same_header = {
-                    k: mine[k] == committed[k]
-                    for k in (
-                        "schema",
-                        "schema_version",
-                        "corpus",
-                        "corpus_manifest_sha256",
-                        "adapter",
-                        "planner",
-                        "processor",
-                    )
-                }
-                comparison.update(
-                    problems=problems,
-                    records=len(mine["records"]),
-                    header=same_header,
-                    adapter_distribution=mine["adapter_distribution"],
-                    records_match=mine["records"] == theirs,
-                    summary_match=mine["summary"] == {p: committed["summary"][p] for p in problems},
-                )
-                if not (
-                    problems
-                    and all(same_header.values())
-                    and comparison["records_match"]
-                    and comparison["summary_match"]
-                ):
-                    failures.append(
-                        f"the {evaluation} evaluation run is not the committed report's"
-                    )
-    log.close()
-    result = {
-        **found,
-        "wheel": None if wheel is None else {"wheel": wheel.name, "sha256": _sha256(wheel)},
-        "reports": str(reports.relative_to(ROOT)) if reports.is_relative_to(ROOT) else str(reports),
-        "verified": adapters,
-        "evaluation": comparison,
-        "commands": commands,
-        "failures": failures,
-    }
-    (out / "verify.json").write_text(json.dumps(result, indent=2, sort_keys=True) + "\n")
-    print(json.dumps({k: result[k] for k in ("versions", "verified", "failures")}, indent=2))
-    return 1 if failures else 0
+    tarball = out / f"{name}.tar.gz"
+    with tempfile.TemporaryDirectory() as tmp:
+        work, tree = Path(tmp), Path(tmp) / name
+        tree.mkdir()
+        shutil.copy2(wheel, tree / wheel.name)
+        shutil.copy2(CORPUS / "tools" / "reproduce.py", tree / "reproduce.py")
+        shutil.copytree(CORPUS / "reports" / corpus, tree / "reports")
+        (tree / "requirements.txt").write_text(_requirements(work), encoding="utf-8")
+        (tree / "README.md").write_text(
+            README.format(version=version, wheel=wheel.name), encoding="utf-8"
+        )
+        listed = sorted(p for p in tree.rglob("*") if p.is_file())
+        (tree / "MANIFEST.sha256").write_text(
+            "".join(f"{_sha256(p)}  {p.relative_to(tree).as_posix()}\n" for p in listed),
+            encoding="utf-8",
+        )
+        _tar(tree, tarball)
+    (out / "SHA256SUMS").write_text(f"{_sha256(tarball)}  {tarball.name}\n", encoding="utf-8")
+    print(f"wrote {tarball} ({tarball.stat().st_size} bytes), sha256 {_sha256(tarball)}")
+    return 0
 
 
 def report(artifacts: Path, out: Path) -> int:
-    version, tag, index = os.environ["VERSION"], os.environ.get("TAG", ""), os.environ["INDEX"]
-    dist, checked = artifacts / "dist", artifacts / "corpus-verify"
-    sums = dict(line.split()[::-1] for line in (dist / "SHA256SUMS").read_text().splitlines())
-    wheel, sdist = f"{STEM}-{version}-py3-none-any.whl", f"{STEM}-{version}.tar.gz"
-    if sorted(sums) != sorted((wheel, sdist)):
-        raise SystemExit(f"SHA256SUMS lists {sorted(sums)}, not {wheel} and {sdist}")
-    for name in (wheel, sdist):
-        if _sha256(dist / name) != sums[name]:
-            raise SystemExit(f"{name} does not match SHA256SUMS")
-    verified = _load(checked / "verify.json")
-    if verified["wheel"] != {"wheel": wheel, "sha256": sums[wheel]}:
-        raise SystemExit(f"verify checked {verified['wheel']}, not the built {wheel}")
+    version, tag = os.environ["VERSION"], os.environ.get("TAG", "")
+    built, reproduced, checks = (artifacts / d for d in ("bundle", "reproduce", "checks"))
+    name = f"{DIST}-{version}.tar.gz"
+    sums = dict(line.split()[::-1] for line in (built / "SHA256SUMS").read_text().splitlines())
+    if list(sums) != [name] or _sha256(built / name) != sums[name]:
+        raise SystemExit(f"SHA256SUMS {sums} is not {name}'s")
+    verified = _load(reproduced / "verify.json")
     if verified["failures"] or any(c["exit"] for c in verified["commands"]):
-        raise SystemExit(f"verify failed: {verified['failures']}")
+        raise SystemExit(f"the reproduction failed: {verified['failures']}")
+    if verified["verify_only"] or not verified["evaluation"] or not verified["planted_match"]:
+        raise SystemExit("the reproduction was not the full one")
     if verified["versions"][DIST] != version:
-        raise SystemExit(f"verify ran {DIST} {verified['versions'][DIST]}, not {version}")
-    append_only = _load(checked / "append-only.json")
+        raise SystemExit(f"reproduced {DIST} {verified['versions'][DIST]}, not {version}")
+    append_only = _load(checks / "append-only.json")
     if append_only["violations"]:
         raise SystemExit(f"the append-only check failed: {append_only['violations']}")
-    tarballs = sorted(checked.glob("corpus-reports-*.tar.gz"))
-    if len(tarballs) != 1:
-        raise SystemExit(f"expected one reports tarball, found {tarballs}")
-    files = {wheel: dist / wheel, sdist: dist / sdist, tarballs[0].name: tarballs[0]}
-    files |= {f"verify-{n}": checked / n for n in (*VERIFY_FILES, "freeze-check.txt")}
-    for name, path in files.items():
+    files = {
+        name: built / name,
+        "reproduce-verify.json": reproduced / "verify.json",
+        "reproduce-commands.txt": reproduced / "commands.txt",
+        "reproduce-environment.txt": reproduced / "environment.txt",
+        "freeze-check.txt": checks / "freeze-check.txt",
+        "append-only.json": checks / "append-only.json",
+    }
+    for label, path in files.items():
         if not path.is_file():
-            raise SystemExit(f"missing {name} ({path})")
+            raise SystemExit(f"missing {label} ({path})")
     server, repo, run_id = (
         os.environ.get(k, "") for k in ("GITHUB_SERVER_URL", "GITHUB_REPOSITORY", "GITHUB_RUN_ID")
     )
+    kept = ("python", "platform", "versions", "wheel", "requirements_sha256", "verified")
     result = {
         "distribution": DIST,
         "tag": tag,
         "commit": os.environ.get("GITHUB_SHA", ""),
         "version": version,
         "corpus_version": append_only["corpus_version"],
-        "index": index,
         "run": f"{server}/{repo}/actions/runs/{run_id}" if run_id else "",
-        "artifacts": {n: sums[n] for n in (wheel, sdist)},
-        "files": {name: _sha256(path) for name, path in sorted(files.items())},
-        "verified": {
-            "python": verified["python"],
-            "versions": verified["versions"],
-            "reports": verified["verified"],
-            "append_only": append_only,
+        "bundle": {name: sums[name]},
+        "files": {label: _sha256(path) for label, path in sorted(files.items())},
+        "reproduced": {
+            **{k: verified[k] for k in kept},
+            "evaluation": verified["evaluation"],
+            "planted_match": verified["planted_match"],
         },
+        "append_only": append_only,
     }
     out.mkdir(parents=True, exist_ok=True)
     (out / "release-report.json").write_text(json.dumps(result, indent=2, sort_keys=True) + "\n")
-    print(json.dumps({k: result[k] for k in ("tag", "version", "index", "files")}, indent=2))
-    return 0
-
-
-def installed(report_path: Path, published_path: Path, verify_path: Path) -> int:
-    report_data = _load(report_path)
-    published, verified = _load(published_path), _load(verify_path)
-    if (
-        published["version"] != report_data["version"]
-        or published["files"] != report_data["artifacts"]
-    ):
-        raise SystemExit(
-            f"the index's files {published} are not the report's {report_data['artifacts']}"
-        )
-    if verified["versions"][DIST] != report_data["version"]:
-        raise SystemExit(
-            f"installed {DIST} {verified['versions'][DIST]}, not {report_data['version']}"
-        )
-    if verified["failures"] or any(c["exit"] for c in verified["commands"]):
-        raise SystemExit(f"the installed release failed: {verified['failures']}")
-    report_data["installed_from_index"] = {
-        "index": published["index"],
-        "index_files": published["files"],
-        "python": verified["python"],
-        "versions": verified["versions"],
-        "verified": verified["verified"],
-        "evaluation": verified["evaluation"],
-    }
-    report_path.write_text(json.dumps(report_data, indent=2, sort_keys=True) + "\n")
-    print(json.dumps(report_data["installed_from_index"], indent=2))
+    print(json.dumps({k: result[k] for k in ("tag", "version", "bundle")}, indent=2))
     return 0
 
 
 def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     commands = parser.add_subparsers(dest="command", required=True)
-    p = commands.add_parser("verify")
-    p.add_argument("python")
-    p.add_argument("reports", type=Path)
+    p = commands.add_parser("bundle")
+    p.add_argument("wheel", type=Path)
     p.add_argument("out", type=Path)
-    p.add_argument("--wheel", type=Path)
-    p.add_argument("--evaluation", help="also run this adapter on the evaluation split")
     p = commands.add_parser("report")
     p.add_argument("artifacts", type=Path)
     p.add_argument("out", type=Path)
-    p = commands.add_parser("installed")
-    p.add_argument("report", type=Path)
-    p.add_argument("published", type=Path)
-    p.add_argument("verify", type=Path)
     args = parser.parse_args(argv)
-    if args.command == "verify":
-        return verify(args.python, args.reports.resolve(), args.out, args.wheel, args.evaluation)
-    if args.command == "report":
-        return report(args.artifacts, args.out)
-    return installed(args.report, args.published, args.verify)
+    if args.command == "bundle":
+        return bundle(args.wheel.resolve(), args.out)
+    return report(args.artifacts, args.out)
 
 
 if __name__ == "__main__":
