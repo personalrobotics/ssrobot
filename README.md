@@ -220,7 +220,9 @@ boundary does not imply that every decision source or runtime is already support
 | Physical hardware through ROS 2 | Planned for M7 | [Architecture](docs/architecture.md) |
 | Teleoperation | Not scheduled | [Architecture](docs/architecture.md) |
 
-MuJoCo is currently the only simulated runtime and sscbirrt the only planner adapter.
+MuJoCo is currently the only simulated runtime, and sscbirrt the only planner adapter
+released with ssrobot. The OMPL adapter, [ssompl](https://github.com/personalrobotics/ssompl),
+is released on its own and passes the [planner conformance kit](docs/planner-adapters.md).
 The neutral contracts make other integrations possible. They do not count as supported
 until a complete reference application demonstrates them. Each release's
 [known limitations](CHANGELOG.md) are in the changelog, and
