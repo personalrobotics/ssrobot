@@ -88,7 +88,7 @@ PROHIBITED = frozenset(
         # Planning and kinematics belong in the planning integration.
         "sscbirrt",
         "ssik",
-        "sstsr",
+        "tsr",  # sstsr
         "ompl",
         "moveit",
         "moveit_py",

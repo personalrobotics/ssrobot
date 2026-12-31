@@ -101,7 +101,7 @@ Until 1.0:
 
 ## Not yet covered
 
-- ssgrasping is released (0.1.0, from PyPI), but each ssrobot release checks it at the
+- ssgrasping is released (0.1.1, from PyPI), but each ssrobot release checks it at the
   commit `stack/stack.toml` names, so that a change to ssrobot is caught before
   ssgrasping's next release.
 - Geodude is not released. It names ssrobot, ssgrasping, sstsr and ssmjviser by release
