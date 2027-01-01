@@ -102,20 +102,22 @@ personalrobotics/geodude#213 records what it replaced, removed and deferred:
 | --- | --- |
 | mj_manipulator | Retired: archived after the cutover (mj_manipulator#182) |
 | mj_manipulator_ros | Archived. Its replacement, `Ros2Runtime`, is M7 (#35) |
-| mj_environment | Not archived and still maintained. No consumer found in Geodude, ada_mj, ssgrasping, mj_assembly, mj_franka, mj_viser or ada_assets, and Geodude, ada_mj and ssgrasping each forbid importing it. Undecided |
+| mj_environment | Retired: archived (mj_environment#69). No consumer found in Geodude, ada_mj, ssgrasping, mj_assembly, mj_franka, mj_viser or ada_assets, and Geodude, ada_mj and ssgrasping each forbid importing it |
 | asset_manager | Retained: prl_assets reads its metadata format and pins it |
 
-## Open decisions
+## Maintainer decisions
 
-These are for the maintainer, and the gate requires them before M6 starts:
+The gate required these before M6. The maintainer decided them on 2027-01-01:
 
-- **mj_environment.** Archive it, or name the consumer that keeps it.
-- **Milestone M4.** Close it. Its 16 issues are all closed, and v0.1 shipped.
-- **Unmilestoned issues to close, defer or schedule:**
-  - stale evidence: #173 measured MuJoCo 3 and sscbirrt 3.11;
-  - speculative work with no named consumer: #71, #66, #176, #118, #119;
-  - parked behind other work: #156 waits on ssgrasping#7, #143 behind #242;
-  - real defects needing a milestone: #231, #302, #308.
-- **Branch protection.** `main` requires no status checks. A `corpus-v*` tag can
-  therefore be cut on a commit whose CI failed, because the corpus release runs only its
-  own checks. Make CI required, or record that keeping `main` green is a discipline.
+- **mj_environment is retired.** Its README names its successors in ssrobot's MuJoCo
+  runtime (mj_environment#70), and the repository is archived (mj_environment#69). Its
+  last release is `v1.1.0`.
+- **Milestone M4 is closed.**
+- **Unmilestoned issues are triaged:**
+  - Closed as not planned: #173, whose evidence predates MuJoCo 4, and #71, #66, #176,
+    #118 and #119, which name no consumer.
+  - Moved to *Post-v0.1 simulation capabilities*: #143.
+  - Left with ssgrasping#7: #156.
+  - Scheduled in M6: the defects #231, #302 and #308.
+- **CI is required on `main`.** Every job in ci.yml is a required status check, so a
+  merge, and so a `corpus-v*` tag on main, waits for green CI.
